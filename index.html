@@ -3,85 +3,62 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>WKF Karate Scoreboard Pro</title>
+<title>WKF Karate Scoreboard</title>
 <style>
-:root{
-  --bg:#050811;--panel:#0d1424;--panel2:#131d33;--line:rgba(255,255,255,.14);
-  --txt:#f5f8ff;--mut:#9aa8c7;--aka:#ff1f4b;--aka-d:rgba(255,31,75,.18);
-  --ao:#1677ff;--ao-d:rgba(22,119,255,.20);--ok:#16d67e;--warn:#ffb703;
-}
+:root{--bg:#070b14;--card:rgba(16,24,42,.86);--line:rgba(255,255,255,.12);--txt:#f4f7ff;--mut:#93a2c2;--aka:#ff2a4b;--ao:#1d7bff;--ok:#18d17b;--warn:#ffb020}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 50% -10%,#1b2c55 0%,var(--bg) 62%);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+html,body{margin:0;min-height:100%;background:radial-gradient(circle at 20% 0%,#142344,var(--bg) 60%);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 button,input{font:inherit;color:inherit}
-.wrap{max-width:1320px;margin:0 auto;padding:16px}
+.wrap{max-width:1280px;margin:0 auto;padding:14px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.card{background:linear-gradient(180deg,rgba(19,29,51,.92),rgba(10,16,30,.94));border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 12px 32px rgba(0,0,0,.35)}
-.btn{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:10px 14px;cursor:pointer;font-weight:800;letter-spacing:.3px;transition:.12s}
-.btn:hover{filter:brightness(1.08)}
-.btn:active{transform:scale(.97)}
-.btn.ok{background:rgba(22,214,126,.18);border-color:var(--ok);color:#a7ffd6}
-.btn.aka{background:var(--aka-d);border-color:var(--aka);color:#ff9bb0}
-.btn.ao{background:var(--ao-d);border-color:var(--ao);color:#9ec8ff}
-.btn.warn{background:rgba(255,183,3,.18);border-color:var(--warn);color:#ffe08a}
-input{background:#070c18;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;backdrop-filter:blur(10px)}
+.btn{border:1px solid var(--line);background:#16223b;border-radius:12px;padding:10px 14px;cursor:pointer;font-weight:700}
+.btn:active{transform:scale(.98)}
+.btn.ok{background:#0f3d2b;border-color:#18d17b}
+.btn.aka{background:rgba(255,42,75,.2);border-color:var(--aka)}
+.btn.ao{background:rgba(29,123,255,.22);border-color:var(--ao)}
+.btn.warn{background:rgba(255,176,32,.2);border-color:var(--warn)}
+input{background:#0c1322;border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-width:0}
 .mut{color:var(--mut);font-size:13px}
-.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:800;border:1px solid var(--line);background:rgba(255,255,255,.05)}
-.dot{width:8px;height:8px;border-radius:50%;background:#64748b}
-.dot.on{background:var(--ok);box-shadow:0 0 10px var(--ok)}
-
-/* TV */
-.tv{min-height:100vh;display:flex;flex-direction:column;justify-content:space-between;padding:18px 22px;gap:16px}
-.tv-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.clock-box{background:rgba(6,10,20,.78);border:2px solid rgba(255,255,255,.16);border-radius:24px;padding:12px 24px;text-align:center}
-.clock{font-size:clamp(68px,16vw,176px);font-weight:950;line-height:.98;letter-spacing:4px;font-variant-numeric:tabular-nums;text-shadow:0 0 28px rgba(255,255,255,.16)}
-.zones{display:grid;grid-template-columns:1fr 1fr;gap:18px;flex:1}
-.zone{border-radius:24px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;border:2px solid var(--line);position:relative;overflow:hidden}
-.zone.aka{background:linear-gradient(180deg,rgba(255,31,75,.28),rgba(255,31,75,.06));border-color:var(--aka);box-shadow:0 0 42px rgba(255,31,75,.2)}
-.zone.ao{background:linear-gradient(180deg,rgba(22,119,255,.30),rgba(22,119,255,.07));border-color:var(--ao);box-shadow:0 0 42px rgba(22,119,255,.2)}
-.z-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.z-name{font-size:clamp(26px,4vw,46px);font-weight:950;letter-spacing:1.5px}
-.score{font-size:clamp(92px,21vw,224px);font-weight:950;line-height:.92;text-align:center;font-variant-numeric:tabular-nums}
-.senshu{padding:6px 14px;border-radius:999px;font-weight:900;font-size:14px;background:rgba(255,183,3,.24);border:1px solid var(--warn);color:#ffe494}
-.pens{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.pen{padding:8px 4px;border-radius:10px;text-align:center;font-weight:900;font-size:13px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.25);opacity:.38}
-.pen.on{opacity:1;background:rgba(255,255,255,.22);border-color:#fff}
-.votes-strip{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-.v-chip{padding:5px 10px;border-radius:999px;font-size:12px;font-weight:800;border:1px solid var(--line);background:rgba(0,0,0,.35)}
-
-/* Flash */
-.flash{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;pointer-events:none;font-weight:950}
-.flash.show{display:flex;animation:flashIn .18s ease-out}
-.flash.aka{background:rgba(255,31,75,.94)}
-.flash.ao{background:rgba(22,119,255,.94)}
-.flash .big{font-size:clamp(56px,14vw,148px);line-height:1}
-@keyframes flashIn{from{opacity:.2;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
-
-/* Judge & Hub */
-.j-btn{min-height:84px;font-size:21px;border-radius:16px}
-.qr{width:138px;height:138px;border-radius:12px;background:#fff;padding:6px}
-.banner-win{margin-top:8px;padding:10px 16px;border-radius:14px;text-align:center;font-weight:950;font-size:22px;background:rgba(255,183,3,.2);border:1px solid var(--warn);color:#ffe494;display:none}
-.banner-win.show{display:block}
-@media(max-width:820px){.grid2,.grid3,.grid4,.zones{grid-template-columns:1fr}}
+.badge{padding:4px 9px;border-radius:999px;font-size:12px;border:1px solid var(--line);background:#0f182c}
+.tv{min-height:100vh;display:flex;flex-direction:column;justify-content:space-between;padding:18px;gap:14px}
+.tv-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.clock{font-size:clamp(64px,16vw,170px);font-weight:900;line-height:1;letter-spacing:3px;text-align:center;font-variant-numeric:tabular-nums}
+.zones{display:grid;grid-template-columns:1fr 1fr;gap:16px;flex:1;align-items:stretch}
+.zone{border-radius:22px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;border:2px solid var(--line)}
+.zone.aka{background:linear-gradient(180deg,rgba(255,42,75,.22),rgba(255,42,75,.06));border-color:rgba(255,42,75,.65);box-shadow:0 0 36px rgba(255,42,75,.18)}
+.zone.ao{background:linear-gradient(180deg,rgba(29,123,255,.24),rgba(29,123,255,.07));border-color:rgba(29,123,255,.68);box-shadow:0 0 36px rgba(29,123,255,.18)}
+.score{font-size:clamp(84px,20vw,210px);font-weight:900;line-height:.95;text-align:center;font-variant-numeric:tabular-nums}
+.senshu{display:inline-block;padding:6px 12px;border-radius:999px;font-weight:800;font-size:14px;background:rgba(255,176,32,.22);border:1px solid var(--warn);color:#ffd27d}
+.pen-row{display:flex;gap:6px;flex-wrap:wrap}
+.pen{padding:5px 9px;border-radius:8px;font-size:12px;font-weight:800;border:1px solid var(--line);opacity:.35}
+.pen.on{opacity:1;background:rgba(255,255,255,.16)}
+.flash{position:fixed;inset:0;z-index:99;display:none;align-items:center;justify-content:center;flex-direction:column;font-weight:900;text-align:center;pointer-events:none}
+.flash.show{display:flex;animation:pop .2s ease-out}
+.flash.aka{background:rgba(255,42,75,.92)}
+.flash.ao{background:rgba(29,123,255,.92)}
+.flash .big{font-size:clamp(54px,14vw,140px);line-height:1}
+@keyframes pop{from{transform:scale(.92);opacity:.4}to{transform:scale(1);opacity:1}}
+.j-btn{min-height:76px;font-size:20px;border-radius:16px}
+.qr{width:132px;height:132px;border-radius:10px;background:#fff;padding:6px}
+@media(max-width:760px){.grid2,.grid4,.zones{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div id="app"></div>
-<div id="flash" class="flash"><div class="big" id="flashMain"></div><div id="flashSub" style="font-size:24px;margin-top:10px"></div></div>
+<div id="flash" class="flash"><div class="big" id="flashMain"></div><div id="flashSub" style="font-size:24px;margin-top:8px"></div></div>
 
 <script>
 (() => {
-  const PEN_LABELS = ['C1','C2','C3','HC','H'];
-  const PTS = { YUKO:1, WAZARI:2, IPPON:3 };
   const qs = new URLSearchParams(location.search);
   const role = (qs.get('role') || 'hub').toLowerCase();
   const room = (qs.get('room') || 'tatami1').replace(/[^a-zA-Z0-9_-]/g,'') || 'tatami1';
 
-  const LS_BASE = 'wkf_base_url_v2';
-  const LS_DB   = 'wkf_fb_url_v2';
-  const LS_STATE= 'wkf_state_v2_' + room;
+  const LS_BASE = 'wkf_base_url_v1';
+  const LS_DB   = 'wkf_fb_url_v1';
+  const LS_STATE= 'wkf_state_' + room;
 
   if (qs.get('base')) localStorage.setItem(LS_BASE, qs.get('base'));
   if (qs.get('db'))   localStorage.setItem(LS_DB, qs.get('db'));
@@ -90,34 +67,36 @@ input{background:#070c18;border:1px solid var(--line);border-radius:10px;padding
     room,
     durationSec: 180,
     timerRemaining: 180,
-    timerEndAt: null,      // єдина мітка часу завершення під час відліку
+    timerEndAt: null,      // мс epoch (у шкалі серверного часу Firebase) — єдине джерело правди
     running: false,
     akaScore: 0,
     aoScore: 0,
     senshu: null,          // 'aka' | 'ao' | null
-    akaPen: [0,0,0,0,0],
+    akaPen: [0,0,0,0,0],   // C1,C2,C3,HC,H
     aoPen:  [0,0,0,0,0],
-    votes: {},             // j1..j4: {side,type,ts}
-    lastFlash: null,       // {side,label,sub,ts}
+    votes: {},             // j1..j4: {type,ts}
+    lastFlash: null,       // {side,label,ts}
     phase: 'NORMAL',       // NORMAL | HANTAI_READY | HANTAI_VOTING | FINAL_DECISION | FINISHED
-    hantaiVotes: {},
-    winner: null,
+    hantaiVotes: {},       // j1..j4: 'aka' | 'ao'
+    winner: null,          // 'aka' | 'ao' | 'DRAW' | null
     updatedAt: Date.now()
   });
 
   let state = loadLocalState();
+  const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('wkf_' + room) : null;
+  let fbPollTimer = null;
   let lastFlashTs = 0;
-  let pollId = null;
-  let lastSyncOk = false;
-  const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('wkf_bc_' + room) : null;
+  let serverOffsetMs = 0;
+  let finishingInFlight = false;
+
+  function nowServer(){
+    return Date.now() + serverOffsetMs;
+  }
 
   function loadLocalState(){
     try {
       const raw = JSON.parse(localStorage.getItem(LS_STATE) || 'null');
-      const st = Object.assign(defaultState(), raw || {});
-      st.akaPen = Array.isArray(st.akaPen) ? st.akaPen.slice(0,5) : [0,0,0,0,0];
-      st.aoPen  = Array.isArray(st.aoPen)  ? st.aoPen.slice(0,5)  : [0,0,0,0,0];
-      return st;
+      return Object.assign(defaultState(), raw || {});
     } catch { return defaultState(); }
   }
 
@@ -140,8 +119,8 @@ input{background:#070c18;border:1px solid var(--line);border-radius:10px;padding
     return u.toString();
   }
 
-  function computeRemaining(st = state, now = Date.now()){
-    if (st.running && typeof st.timerEndAt === 'number'){
+  function computeRemaining(st = state, now = nowServer()){
+    if (st.running && typeof st.timerEndAt === 'number' && Number.isFinite(st.timerEndAt)){
       return Math.max(0, (st.timerEndAt - now) / 1000);
     }
     return Math.max(0, Number(st.timerRemaining ?? st.durationSec ?? 180));
@@ -154,17 +133,31 @@ input{background:#070c18;border:1px solid var(--line);border-radius:10px;padding
     return String(m).padStart(2,'0') + ':' + String(r).padStart(2,'0');
   }
 
-  async function fbPatch(patch){
+  async function syncServerOffset(){
+    const db = getDbUrl();
+    if (!db) { serverOffsetMs = 0; return; }
+    try {
+      const t0 = Date.now();
+      const res = await fetch(`${db}/.info/serverTimeOffset.json?t=${t0}`, {cache:'no-store'});
+      if (!res.ok) return;
+      const val = await res.json();
+      if (typeof val === 'number' && Number.isFinite(val)){
+        const rtt = (Date.now() - t0) / 2;
+        serverOffsetMs = val + rtt * 0;
+      }
+    } catch {}
+  }
+
+  async function fbPut(patch){
     const db = getDbUrl();
     if (!db) return;
     try {
-      const res = await fetch(`${db}/rooms/${encodeURIComponent(room)}.json`, {
+      await fetch(`${db}/rooms/${encodeURIComponent(room)}.json`, {
         method: 'PATCH',
         headers: {'Content-Type':'application/json'},
         body: JSON.stringify(patch)
       });
-      lastSyncOk = res.ok;
-    } catch { lastSyncOk = false; }
+    } catch {}
   }
 
   async function fbGet(){
@@ -172,37 +165,42 @@ input{background:#070c18;border:1px solid var(--line);border-radius:10px;padding
     if (!db) return null;
     try {
       const res = await fetch(`${db}/rooms/${encodeURIComponent(room)}.json?t=${Date.now()}`, {cache:'no-store'});
-      lastSyncOk = res.ok;
       if (!res.ok) return null;
       return await res.json();
-    } catch { lastSyncOk = false; return null; }
+    } catch { return null; }
   }
 
-  function applyRemote(remote){
+  function applyRemoteState(remote){
     if (!remote || typeof remote !== 'object') return;
-    const rTs = Number(remote.updatedAt || 0);
-    const lTs = Number(state.updatedAt || 0);
-    if (rTs <= lTs) return;
-    state = Object.assign(defaultState(), remote);
+    const rTime = Number(remote.updatedAt || 0);
+    const lTime = Number(state.updatedAt || 0);
+    if (rTime < lTime) return;
+    const merged = Object.assign(defaultState(), remote);
+    if (merged.running && typeof merged.timerEndAt === 'number'){
+      merged.timerRemaining = computeRemaining(merged, nowServer());
+    }
+    state = merged;
+    if (!state.running) finishingInFlight = false;
     localStorage.setItem(LS_STATE, JSON.stringify(state));
-    maybeFlash(state.lastFlash);
+    maybeTriggerFlash(state.lastFlash);
     renderDynamic();
   }
 
-  function commit(patch){
-    const now = Date.now();
+  function saveAndSync(patch){
+    const now = nowServer();
     const nextPatch = Object.assign({}, patch, { room, updatedAt: now });
     state = Object.assign({}, state, nextPatch);
+    if (!state.running) finishingInFlight = false;
     localStorage.setItem(LS_STATE, JSON.stringify(state));
     if (bc) bc.postMessage({type:'state', state});
-    fbPatch(nextPatch);
-    maybeFlash(state.lastFlash);
+    fbPut(nextPatch);
+    maybeTriggerFlash(state.lastFlash);
     renderDynamic();
   }
 
-  function maybeFlash(fl){
+  function maybeTriggerFlash(fl){
     if (!fl || !fl.ts || fl.ts === lastFlashTs) return;
-    if (Date.now() - fl.ts > 4500) return;
+    if (nowServer() - fl.ts > 4000) return;
     lastFlashTs = fl.ts;
     const el = document.getElementById('flash');
     el.className = 'flash show ' + (fl.side === 'ao' ? 'ao' : 'aka');
@@ -213,66 +211,73 @@ input{background:#070c18;border:1px solid var(--line);border-radius:10px;padding
   }
 
   if (bc){
-    bc.onmessage = (e) => {
-      if (e.data && e.data.type === 'state') applyRemote(e.data.state);
+    bc.onmessage = (ev) => {
+      if (ev.data && ev.data.type === 'state') applyRemoteState(ev.data.state);
     };
   }
 
-  function startPoll(){
-    clearInterval(pollId);
-    if (!getDbUrl()) return;
-    pollId = setInterval(async () => {
-      const remote = await fbGet();
-      if (remote) applyRemote(remote);
-      renderSyncBadge();
-    }, 450);
+  function startSyncLoop(){
+    clearInterval(fbPollTimer);
+    if (getDbUrl()){
+      syncServerOffset();
+      fbPollTimer = setInterval(async () => {
+        const remote = await fbGet();
+        if (remote) applyRemoteState(remote);
+      }, 450);
+      setInterval(syncServerOffset, 30000);
+    }
   }
 
-  // --- Таймер (без перезапису щосекунди) ---
+  // --- Логіка таймера та регламенту ---
   function startTimer(){
     const rem = computeRemaining(state);
     if (rem <= 0) return;
-    commit({
+    finishingInFlight = false;
+    saveAndSync({
       running: true,
       timerRemaining: rem,
-      timerEndAt: Date.now() + rem * 1000,
-      winner: null,
-      phase: state.phase === 'FINISHED' ? 'NORMAL' : state.phase
+      timerEndAt: nowServer() + rem * 1000,
+      phase: state.phase === 'HANTAI_READY' ? 'HANTAI_READY' : 'NORMAL'
     });
   }
 
   function pauseTimer(){
     const rem = computeRemaining(state);
-    commit({
+    finishingInFlight = false;
+    saveAndSync({
       running: false,
       timerRemaining: rem,
       timerEndAt: null
     });
   }
 
-  function adjTime(d){
-    const rem = computeRemaining(state);
-    const next = Math.max(0, Math.min(600, rem + d));
-    commit({
+  function adjustTime(deltaSec){
+    const base = computeRemaining(state);
+    const next = Math.max(0, Math.min(600, base + deltaSec));
+    finishingInFlight = false;
+    saveAndSync({
       timerRemaining: next,
-      timerEndAt: state.running ? Date.now() + next * 1000 : null
+      timerEndAt: state.running ? nowServer() + next * 1000 : null
     });
   }
 
-  function setTime(min, sec){
+  function setExactTime(min, sec){
     const total = Math.max(0, Math.min(600, (Number(min)||0)*60 + (Number(sec)||0)));
-    commit({
+    finishingInFlight = false;
+    saveAndSync({
       durationSec: total,
       timerRemaining: total,
-      timerEndAt: state.running ? Date.now() + total * 1000 : null
+      timerEndAt: state.running ? nowServer() + total * 1000 : null
     });
   }
 
-  function checkAutoFinish(){
-    if (!state.running) return;
-    if (computeRemaining(state) <= 0){
+  function checkTimerFinish(){
+    if (!state.running || finishingInFlight) return;
+    const rem = computeRemaining(state);
+    if (rem <= 0){
+      finishingInFlight = true;
       const tied = state.akaScore === state.aoScore && !state.senshu;
-      commit({
+      saveAndSync({
         running: false,
         timerRemaining: 0,
         timerEndAt: null,
@@ -282,122 +287,113 @@ input{background:#070c18;border:1px solid var(--line);border-radius:10px;padding
     }
   }
 
-  // --- Судді / Регламент ---
-  function sendVote(jRole, side, type){
-    const now = Date.now();
+  // --- Суддівські голоси (збіг 2+ за 1.5 сек) ---
+  const PTS = { YUKO:1, WAZARI:2, IPPON:3 };
+  function judgeVote(jRole, side, type){
+    const now = nowServer();
     const votes = Object.assign({}, state.votes, { [jRole]: { side, type, ts: now } });
-    const matches = Object.entries(votes).filter(([,v]) => v && v.side === side && v.type === type && (now - v.ts) <= 1600);
-    if (matches.length >= 2){
+    const match = Object.entries(votes).filter(([,v]) => v && v.side === side && v.type === type && (now - v.ts) <= 1500);
+    let patch = { votes };
+    if (match.length >= 2){
+      const add = PTS[type] || 1;
       const cleared = Object.assign({}, votes);
-      for (const [k] of matches) delete cleared[k];
-      commit({
+      for (const [k] of match) delete cleared[k];
+      patch = {
         votes: cleared,
-        akaScore: side === 'aka' ? state.akaScore + PTS[type] : state.akaScore,
-        aoScore:  side === 'ao'  ? state.aoScore + PTS[type]  : state.aoScore,
-        lastFlash: { side, label: `${side.toUpperCase()} ${type}`, sub: `Підтверджено (${matches.length} судді)`, ts: now }
-      });
-    } else {
-      commit({ votes });
+        akaScore: side === 'aka' ? state.akaScore + add : state.akaScore,
+        aoScore:  side === 'ao'  ? state.aoScore + add : state.aoScore,
+        lastFlash: { side, label: `${side.toUpperCase()} ${type}`, sub: `Підтверджено (${match.length} судді)`, ts: now }
+      };
     }
+    saveAndSync(patch);
   }
 
-  function clearVote(jRole){
+  function clearMyVote(jRole){
     const votes = Object.assign({}, state.votes);
     delete votes[jRole];
-    commit({ votes });
+    saveAndSync({ votes });
   }
 
-  function togglePen(side, idx){
-    const key = side === 'aka' ? 'akaPen' : 'aoPen';
-    const arr = (state[key] || [0,0,0,0,0]).slice();
-    arr[idx] = arr[idx] ? 0 : 1;
-    commit({ [key]: arr });
-  }
-
-  function sendHantai(jRole, side){
+  function hantaiVote(jRole, side){
     const hv = Object.assign({}, state.hantaiVotes, { [jRole]: side });
     let aka = 0, ao = 0;
     Object.values(hv).forEach(v => { if (v==='aka') aka++; if (v==='ao') ao++; });
     let phase = 'HANTAI_VOTING', winner = null;
     if (aka >= 3 || ao >= 3){ phase = 'FINISHED'; winner = aka > ao ? 'aka' : 'ao'; }
     else if (aka === 2 && ao === 2){ phase = 'FINAL_DECISION'; }
-    commit({ hantaiVotes: hv, phase, winner });
+    saveAndSync({ hantaiVotes: hv, phase, winner });
   }
 
-  // --- Екрани ---
+  // --- Рендер ---
   function render(){
     const app = document.getElementById('app');
     if (role === 'tv') renderTV(app);
     else if (role === 'secretary') renderSecretary(app);
     else if (/^j[1-4]$/.test(role)) renderJudge(app, role);
     else renderHub(app);
-    startPoll();
+    startSyncLoop();
   }
 
   function renderHub(app){
     const roles = ['tv','secretary','j1','j2','j3','j4'];
     app.innerHTML = `<div class="wrap">
-      <div class="card" style="margin-bottom:14px">
+      <div class="card" style="margin-bottom:12px">
         <div class="row" style="justify-content:space-between">
-          <div>
-            <h2 style="margin:0">WKF Karate Scoreboard — Hub</h2>
-            <div class="mut">Кімната: <b>${room}</b> · Таймер синхронізується через <code>timerEndAt</code></div>
-          </div>
-          <span class="pill"><span class="dot ${getDbUrl()?'on':''}"></span><span id="syncLabel">${getDbUrl()?'Firebase URL задано':'Локальний режим'}</span></span>
+          <h2 style="margin:0">WKF Karate Hub</h2>
+          <span class="badge">Кімната: ${room}</span>
         </div>
-        <div class="grid2" style="margin-top:14px">
-          <label class="mut">Базова адреса сайту<br><input id="inBase" style="width:100%;margin-top:6px" value="${getBaseUrl()}"></label>
-          <label class="mut">Firebase Realtime Database URL<br><input id="inDb" style="width:100%;margin-top:6px" placeholder="https://nkf-tablo-default-rtdb.firebaseio.com" value="${getDbUrl()}"></label>
+        <div class="grid2" style="margin-top:12px">
+          <label class="mut">Базова адреса сайту<br><input id="inBase" style="width:100%;margin-top:4px" value="${getBaseUrl()}"></label>
+          <label class="mut">Firebase Realtime Database URL<br><input id="inDb" style="width:100%;margin-top:4px" placeholder="https://xxx-default-rtdb.firebaseio.com" value="${getDbUrl()}"></label>
         </div>
-        <div class="row" style="margin-top:12px">
-          <button class="btn ok" id="btnSave">Зберегти налаштування</button>
-          <button class="btn warn" id="btnReset">Новий бій (скинути все)</button>
+        <div class="row" style="margin-top:10px">
+          <button class="btn ok" id="btnSaveCfg">Зберегти налаштування</button>
+          <button class="btn warn" id="btnResetMatch">Новий бій (скинути стан)</button>
         </div>
       </div>
-      <div class="grid3">${roles.map(r => {
+      <div class="grid4">${roles.map(r => {
         const url = roleUrl(r);
         const qr = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(url)}`;
         return `<div class="card" style="text-align:center">
-          <div style="font-weight:900;font-size:20px;margin-bottom:8px">${r.toUpperCase()}</div>
+          <div style="font-weight:800;font-size:18px;margin-bottom:8px">${r.toUpperCase()}</div>
           <img class="qr" src="${qr}" alt="${r}">
-          <div class="mut" style="margin-top:8px;word-break:break-all">${url}</div>
-          <div style="margin-top:10px"><a class="btn" style="display:inline-block;text-decoration:none" href="${url}" target="_blank">Відкрити роль</a></div>
+          <div style="margin-top:10px"><a class="btn" style="display:inline-block;text-decoration:none" href="${url}" target="_blank">Відкрити</a></div>
         </div>`;
       }).join('')}</div>
     </div>`;
-    document.getElementById('btnSave').onclick = () => {
+    document.getElementById('btnSaveCfg').onclick = () => {
       localStorage.setItem(LS_BASE, document.getElementById('inBase').value.trim());
       localStorage.setItem(LS_DB, document.getElementById('inDb').value.trim());
       renderHub(app);
-      startPoll();
     };
-    document.getElementById('btnReset').onclick = () => commit(defaultState());
+    document.getElementById('btnResetMatch').onclick = () => {
+      const fresh = defaultState();
+      saveAndSync(fresh);
+    };
+  }
+
+  function penHtml(arr, labels){
+    return `<div class="pen-row">${labels.map((l,i)=>`<span class="pen ${arr[i]?'on':''}">${l}</span>`).join('')}</div>`;
   }
 
   function renderTV(app){
     app.innerHTML = `<div class="tv">
-      <div class="tv-bar">
-        <div class="row">
-          <span class="pill">TATAMI: ${room}</span>
-          <span class="pill" id="tvPhase">NORMAL</span>
-        </div>
-        <div class="votes-strip" id="tvVotes"></div>
-        <span class="pill"><span class="dot" id="syncDot"></span><span id="syncLabel">Sync</span></span>
+      <div class="tv-top">
+        <span class="badge">TATAMI: ${room}</span>
+        <span class="badge" id="tvPhase"></span>
+        <span class="badge" id="tvSync"></span>
       </div>
-      <div class="clock-box">
-        <div class="clock" id="tvClock">03:00</div>
-        <div class="banner-win" id="tvWinner"></div>
-      </div>
+      <div class="clock" id="tvClock">03:00</div>
       <div class="zones">
         <div class="zone aka">
-          <div class="z-head"><span class="z-name">AKA</span><span id="tvSenshuAka"></span></div>
+          <div class="row" style="justify-content:space-between"><strong>AKA</strong><span id="tvSenshuAka"></span></div>
           <div class="score" id="tvAka">0</div>
-          <div class="pens" id="tvPenAka"></div>
+          <div id="tvPenAka"></div>
         </div>
         <div class="zone ao">
-          <div class="z-head"><span class="z-name">AO</span><span id="tvSenshuAo"></span></div>
+          <div class="row" style="justify-content:space-between"><strong>AO</strong><span id="tvSenshuAo"></span></div>
           <div class="score" id="tvAo">0</div>
-          <div class="pens" id="tvPenAo"></div>
+          <div id="tvPenAo"></div>
         </div>
       </div>
     </div>`;
@@ -406,27 +402,24 @@ input{background:#070c18;border:1px solid var(--line);border-radius:10px;padding
 
   function renderSecretary(app){
     app.innerHTML = `<div class="wrap">
-      <div class="card" style="margin-bottom:14px">
+      <div class="card" style="margin-bottom:12px">
         <div class="row" style="justify-content:space-between">
-          <h2 style="margin:0">Пульт секретаря · ${room}</h2>
-          <div class="row">
-            <span class="pill" id="secPhase">NORMAL</span>
-            <span class="pill"><span class="dot" id="syncDot"></span><span id="syncLabel">Sync</span></span>
-          </div>
+          <h2 style="margin:0">Пульт секретаря (${room})</h2>
+          <span class="badge" id="secPhase"></span>
         </div>
-        <div class="clock" id="secClock" style="font-size:84px;margin:10px 0">03:00</div>
+        <div class="clock" id="secClock" style="font-size:74px;margin:8px 0">03:00</div>
         <div class="row">
-          <button class="btn ok" id="btnStart">▶ Start</button>
-          <button class="btn warn" id="btnPause">❚❚ Pause</button>
+          <button class="btn ok" id="btnStart">Start</button>
+          <button class="btn warn" id="btnPause">Pause</button>
           <button class="btn" onclick="window._adj(-10)">-10с</button>
           <button class="btn" onclick="window._adj(-1)">-1с</button>
           <button class="btn" onclick="window._adj(1)">+1с</button>
           <button class="btn" onclick="window._adj(10)">+10с</button>
         </div>
         <div class="row" style="margin-top:10px">
-          <input id="inMin" type="number" min="0" max="10" style="width:78px" placeholder="хв">
-          <input id="inSec" type="number" min="0" max="59" style="width:78px" placeholder="сек">
-          <button class="btn" id="btnSetTime">Встановити час</button>
+          <input id="inMin" type="number" min="0" max="10" style="width:72px" placeholder="хв">
+          <input id="inSec" type="number" min="0" max="59" style="width:72px" placeholder="сек">
+          <button class="btn" id="btnSetTime">ОК</button>
           <button class="btn warn" id="btnHantai">HANTAI</button>
           <button class="btn" id="btnFinal">FINAL DECISION</button>
           <button class="btn aka" id="btnWinAka">Перемога AKA</button>
@@ -434,54 +427,51 @@ input{background:#070c18;border:1px solid var(--line);border-radius:10px;padding
         </div>
       </div>
       <div class="grid2">
-        <div class="card" style="border-color:var(--aka)">
-          <h3 style="margin-top:0;color:#ff9bb0">AKA: <span id="secAka">0</span></h3>
-          <div class="row" style="margin-bottom:10px">
+        <div class="card">
+          <h3 style="margin-top:0;color:var(--aka)">AKA: <span id="secAka">0</span></h3>
+          <div class="row">
             <button class="btn aka" onclick="window._sc('aka',1)">+1</button>
             <button class="btn aka" onclick="window._sc('aka',2)">+2</button>
             <button class="btn aka" onclick="window._sc('aka',3)">+3</button>
             <button class="btn" onclick="window._sc('aka',-1)">-1</button>
             <button class="btn warn" onclick="window._senshu('aka')">SENSHU</button>
           </div>
-          <div class="pens" id="secPenAka"></div>
         </div>
-        <div class="card" style="border-color:var(--ao)">
-          <h3 style="margin-top:0;color:#9ec8ff">AO: <span id="secAo">0</span></h3>
-          <div class="row" style="margin-bottom:10px">
+        <div class="card">
+          <h3 style="margin-top:0;color:var(--ao)">AO: <span id="secAo">0</span></h3>
+          <div class="row">
             <button class="btn ao" onclick="window._sc('ao',1)">+1</button>
             <button class="btn ao" onclick="window._sc('ao',2)">+2</button>
             <button class="btn ao" onclick="window._sc('ao',3)">+3</button>
             <button class="btn" onclick="window._sc('ao',-1)">-1</button>
             <button class="btn warn" onclick="window._senshu('ao')">SENSHU</button>
           </div>
-          <div class="pens" id="secPenAo"></div>
         </div>
       </div>
     </div>`;
     document.getElementById('btnStart').onclick = startTimer;
     document.getElementById('btnPause').onclick = pauseTimer;
-    document.getElementById('btnSetTime').onclick = () => setTime(document.getElementById('inMin').value, document.getElementById('inSec').value);
-    document.getElementById('btnHantai').onclick = () => commit({running:false, timerEndAt:null, phase:'HANTAI_VOTING', hantaiVotes:{}});
-    document.getElementById('btnFinal').onclick = () => commit({running:false, timerEndAt:null, phase:'FINAL_DECISION'});
-    document.getElementById('btnWinAka').onclick = () => commit({running:false, timerEndAt:null, phase:'FINISHED', winner:'aka'});
-    document.getElementById('btnWinAo').onclick = () => commit({running:false, timerEndAt:null, phase:'FINISHED', winner:'ao'});
-    window._adj = adjTime;
-    window._sc = (side, d) => commit(side==='aka' ? {akaScore:Math.max(0,state.akaScore+d)} : {aoScore:Math.max(0,state.aoScore+d)});
-    window._senshu = (side) => commit({senshu: state.senshu === side ? null : side});
-    window._pen = togglePen;
+    document.getElementById('btnSetTime').onclick = () => setExactTime(document.getElementById('inMin').value, document.getElementById('inSec').value);
+    document.getElementById('btnHantai').onclick = () => saveAndSync({running:false, timerEndAt:null, phase:'HANTAI_VOTING', hantaiVotes:{}});
+    document.getElementById('btnFinal').onclick = () => saveAndSync({running:false, timerEndAt:null, phase:'FINAL_DECISION'});
+    document.getElementById('btnWinAka').onclick = () => saveAndSync({running:false, timerEndAt:null, phase:'FINISHED', winner:'aka'});
+    document.getElementById('btnWinAo').onclick = () => saveAndSync({running:false, timerEndAt:null, phase:'FINISHED', winner:'ao'});
+    window._adj = adjustTime;
+    window._sc = (side, d) => saveAndSync(side==='aka' ? {akaScore:Math.max(0,state.akaScore+d)} : {aoScore:Math.max(0,state.aoScore+d)});
+    window._senshu = (side) => saveAndSync({senshu: state.senshu === side ? null : side});
     renderDynamic();
   }
 
   function renderJudge(app, jRole){
     app.innerHTML = `<div class="wrap">
-      <div class="card">
+      <div class="card" style="margin-bottom:12px">
         <div class="row" style="justify-content:space-between">
           <h2 style="margin:0">Суддя ${jRole.toUpperCase()}</h2>
-          <span class="pill" id="jPhase">NORMAL</span>
+          <span class="badge" id="jPhase"></span>
         </div>
-        <div id="jNormal" class="grid2" style="margin-top:14px">
+        <div id="jNormal" class="grid2" style="margin-top:12px">
           <div class="card" style="border-color:var(--aka)">
-            <h3 style="margin:0 0 10px;color:#ff9bb0">AKA</h3>
+            <h3 style="margin:0 0 8px;color:var(--aka)">AKA</h3>
             <div class="row">
               <button class="btn aka j-btn" onclick="window._jv('aka','YUKO')">YUKO</button>
               <button class="btn aka j-btn" onclick="window._jv('aka','WAZARI')">WAZARI</button>
@@ -489,7 +479,7 @@ input{background:#070c18;border:1px solid var(--line);border-radius:10px;padding
             </div>
           </div>
           <div class="card" style="border-color:var(--ao)">
-            <h3 style="margin:0 0 10px;color:#9ec8ff">AO</h3>
+            <h3 style="margin:0 0 8px;color:var(--ao)">AO</h3>
             <div class="row">
               <button class="btn ao j-btn" onclick="window._jv('ao','YUKO')">YUKO</button>
               <button class="btn ao j-btn" onclick="window._jv('ao','WAZARI')">WAZARI</button>
@@ -497,42 +487,30 @@ input{background:#070c18;border:1px solid var(--line);border-radius:10px;padding
             </div>
           </div>
         </div>
-        <div id="jHantai" class="grid2" style="display:none;margin-top:14px">
+        <div id="jHantai" class="grid2" style="display:none;margin-top:12px">
           <button class="btn aka j-btn" onclick="window._hv('aka')">HANTAI: AKA</button>
           <button class="btn ao j-btn" onclick="window._hv('ao')">HANTAI: AO</button>
         </div>
-        <div class="row" style="margin-top:14px">
+        <div class="row" style="margin-top:12px">
           <button class="btn warn" onclick="window._clr()">↺ Скинути мій бал</button>
         </div>
       </div>
     </div>`;
-    window._jv = (side, type) => sendVote(jRole, side, type);
-    window._hv = (side) => sendHantai(jRole, side);
-    window._clr = () => clearVote(jRole);
+    window._jv = (side, type) => judgeVote(jRole, side, type);
+    window._hv = (side) => hantaiVote(jRole, side);
+    window._clr = () => clearMyVote(jRole);
     renderDynamic();
   }
 
-  function renderPensHtml(arr, side, interactive){
-    return PEN_LABELS.map((lbl, i) => {
-      const on = arr && arr[i] ? 'on' : '';
-      const click = interactive ? `onclick="window._pen('${side}',${i})" style="cursor:pointer"` : '';
-      return `<div class="pen ${on}" ${click}>${lbl}</div>`;
-    }).join('');
-  }
-
-  function renderSyncBadge(){
-    const hasDb = !!getDbUrl();
-    const dot = document.getElementById('syncDot');
-    const lbl = document.getElementById('syncLabel');
-    if (dot) dot.className = 'dot' + (hasDb && lastSyncOk ? ' on' : '');
-    if (lbl) lbl.textContent = hasDb ? (lastSyncOk ? 'Firebase LIVE' : 'Firebase...') : 'Local only';
-  }
-
   function renderDynamic(){
-    const tStr = fmtTime(computeRemaining(state));
-    const phaseTxt = state.phase === 'FINISHED' ? `WINNER: ${(state.winner||'').toUpperCase()}` : state.phase;
-    const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    const rem = computeRemaining(state);
+    const tStr = fmtTime(rem);
+    const pLabels = ['C1','C2','C3','HC','H'];
+    const phaseTxt = state.phase === 'FINISHED'
+      ? `WINNER: ${(state.winner||'').toUpperCase()}`
+      : state.phase;
 
+    const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
     setTxt('tvClock', tStr);
     setTxt('secClock', tStr);
     setTxt('tvAka', state.akaScore);
@@ -542,50 +520,31 @@ input{background:#070c18;border:1px solid var(--line);border-radius:10px;padding
     setTxt('tvPhase', phaseTxt);
     setTxt('secPhase', phaseTxt);
     setTxt('jPhase', phaseTxt);
+    setTxt('tvSync', getDbUrl() ? 'Firebase ON' : 'Local only');
 
     const sAka = document.getElementById('tvSenshuAka');
     const sAo  = document.getElementById('tvSenshuAo');
     if (sAka) sAka.innerHTML = state.senshu === 'aka' ? '<span class="senshu">SENSHU</span>' : '';
     if (sAo)  sAo.innerHTML  = state.senshu === 'ao'  ? '<span class="senshu">SENSHU</span>' : '';
 
-    const setHtml = (id, h) => { const el = document.getElementById(id); if (el) el.innerHTML = h; };
-    setHtml('tvPenAka', renderPensHtml(state.akaPen, 'aka', false));
-    setHtml('tvPenAo',  renderPensHtml(state.aoPen,  'ao',  false));
-    setHtml('secPenAka',renderPensHtml(state.akaPen, 'aka', true));
-    setHtml('secPenAo', renderPensHtml(state.aoPen,  'ao',  true));
-
-    const winEl = document.getElementById('tvWinner');
-    if (winEl){
-      if (state.phase === 'FINISHED' && state.winner){
-        winEl.className = 'banner-win show';
-        winEl.textContent = `ПЕРЕМОЖЕЦЬ: ${state.winner.toUpperCase()}`;
-      } else {
-        winEl.className = 'banner-win';
-        winEl.textContent = '';
-      }
-    }
-
-    const votesEl = document.getElementById('tvVotes');
-    if (votesEl){
-      const now = Date.now();
-      const entries = Object.entries(state.votes || {}).filter(([,v]) => v && (now - v.ts) <= 2500);
-      votesEl.innerHTML = entries.map(([k,v]) => `<span class="v-chip">${k.toUpperCase()}: ${v.side.toUpperCase()} ${v.type}</span>`).join('');
-    }
+    const pAka = document.getElementById('tvPenAka');
+    const pAo  = document.getElementById('tvPenAo');
+    if (pAka) pAka.innerHTML = penHtml(state.akaPen || [0,0,0,0,0], pLabels);
+    if (pAo)  pAo.innerHTML  = penHtml(state.aoPen  || [0,0,0,0,0], pLabels);
 
     const jNorm = document.getElementById('jNormal');
     const jHan  = document.getElementById('jHantai');
     if (jNorm && jHan){
-      const h = state.phase === 'HANTAI_VOTING' || state.phase === 'FINAL_DECISION';
-      jNorm.style.display = h ? 'none' : 'grid';
-      jHan.style.display  = h ? 'grid' : 'none';
+      const isHantai = state.phase === 'HANTAI_VOTING' || state.phase === 'FINAL_DECISION';
+      jNorm.style.display = isHantai ? 'none' : 'grid';
+      jHan.style.display  = isHantai ? 'grid' : 'none';
     }
-    renderSyncBadge();
   }
 
   setInterval(() => {
-    checkAutoFinish();
+    checkTimerFinish();
     renderDynamic();
-  }, 120);
+  }, 100);
 
   render();
 })();
