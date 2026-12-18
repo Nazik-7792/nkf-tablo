@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>WKF Табло Карате</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(circle at 50% -20%,#1e1b4b,#090d16 55%,#020617);color:#f8fafc;min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+.glass{background:rgba(15,23,42,.75);backdrop-filter:blur(12px);border:1px solid rgba(148,163,184,.16);border-radius:18px;box-shadow:0 12px 32px rgba(0,0,0,.4)}
+header{position:sticky;top:0;z-index:40;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;border-radius:0;border-width:0 0 1px 0}
+.btn{border:none;border-radius:12px;padding:10px 14px;font-weight:800;font-size:13px;cursor:pointer;color:#fff;background:#1e293b;border:1px solid #475569;transition:transform .08s,filter .12s}
+.btn:active{transform:scale(.95);filter:brightness(1.15)}
+.btn-p{background:#4f46e5;border-color:#6366f1}
+.btn-r{background:#dc2626;border-color:#ef4444}
+.btn-b{background:#2563eb;border-color:#3b82f6}
+.btn-g{background:#059669;border-color:#10b981}
+.btn-a{background:#f59e0b;border-color:#fbbf24;color:#000}
+.btn-v{background:#7c3aed;border-color:#8b5cf6}
+.badge{padding:4px 10px;border-radius:99px;font-size:11px;font-weight:800;background:rgba(99,102,241,.2);color:#a5b4fc;border:1px solid rgba(99,102,241,.35)}
+.hidden{display:none!important}
+.wrap{width:100%;max-width:1100px;margin:0 auto;padding:14px;flex:1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+input{width:100%;padding:9px 11px;border-radius:10px;background:#020617;border:1px solid #334155;color:#fff;font-size:13px;font-weight:700;outline:none}
+input:focus{border-color:#6366f1}
+label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;margin-bottom:4px}
+.aka{background:radial-gradient(circle at 30% 20%,rgba(239,68,68,.48),rgba(153,27,27,.88) 55%,#450a0a);border:1px solid rgba(248,113,113,.45);border-radius:22px;padding:16px;display:flex;flex-direction:column;justify-content:space-between}
+.ao{background:radial-gradient(circle at 70% 20%,rgba(59,130,246,.48),rgba(30,64,175,.88) 55%,#172554);border:1px solid rgba(96,165,250,.45);border-radius:22px;padding:16px;display:flex;flex-direction:column;justify-content:space-between}
+.score-big{font-size:clamp(5.5rem,18vw,13rem);font-weight:900;line-height:1;text-align:center;text-shadow:0 0 36px rgba(255,255,255,.28),0 10px 24px rgba(0,0,0,.5)}
+.senshu{padding:4px 10px;border-radius:10px;background:linear-gradient(90deg,#fde047,#f59e0b);color:#000;font-weight:900;font-size:14px}
+.pen{padding:5px 10px;border-radius:9px;font-size:13px;font-weight:900;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.3);color:rgba(255,255,255,.4)}
+.pen.on{background:#facc15;color:#000;border-color:#fde047}
+.overlay{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;animation:pop .28s ease}
+@keyframes pop{0%{transform:scale(.9);opacity:0}100%{transform:scale(1);opacity:1}}
+.jbtn{border:none;border-radius:22px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;color:#fff;font-weight:900;cursor:pointer;box-shadow:0 10px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25)}
+.jbtn:active{transform:scale(.94);filter:brightness(1.18)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:99;padding:10px 18px;border-radius:14px;background:#0f172a;border:1px solid #6366f1;color:#fff;font-weight:800;font-size:13px;box-shadow:0 12px 30px rgba(0,0,0,.6)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.qr{background:#fff;padding:8px;border-radius:14px;width:148px;height:148px;display:flex;align-items:center;justify-content:center}
+@media(max-width:680px){.grid2-m{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header class="glass">
+  <div class="row">
+    <button class="btn" onclick="go('hub')">← Хаб / QR</button>
+    <span id="role-badge" class="badge">HUB</span>
+  </div>
+  <div class="row">
+    <span id="sync-badge" class="badge">● Локально</span>
+    <button class="btn" onclick="fs()">⛶ Екран</button>
+  </div>
+</header>
+
+<div id="toast" class="toast hidden"></div>
+
+<!-- HUB -->
+<main id="v-hub" class="wrap">
+  <div style="text-align:center;margin:10px 0 20px">
+    <div class="badge" style="display:inline-block;margin-bottom:8px">● WKF Tournament System</div>
+    <h1 style="font-size:clamp(1.8rem,5vw,3rem);font-weight:900">
+      <span style="color:#ef4444">AKA</span> <span style="color:#64748b">VS</span> <span style="color:#3b82f6">AO</span>
+    </h1>
+    <p style="color:#94a3b8;font-size:13px;margin-top:4px">Скануйте QR-код з 4 телефонів суддів, пульта секретаря та ТВ</p>
+  </div>
+
+  <div class="glass grid3" style="padding:14px;margin-bottom:16px">
+    <div><label>ID Татамі</label><input id="c-tatami" value="tatami1" onchange="saveCfg()"></div>
+    <div><label>Базова адреса сайту (для QR)</label><input id="c-url" placeholder="https://site.htmlsave.net/" onchange="saveCfg()"></div>
+    <div><label>Firebase Realtime DB URL</label><input id="c-fb" placeholder="https://xxx-default-rtdb.firebaseio.com" onchange="saveCfg()"></div>
+  </div>
+
+  <div id="hub-cards" class="grid3"></div>
+</main>
+
+<!-- TV -->
+<main id="v-tv" class="hidden" style="flex:1;display:flex;flex-direction:column;min-height:calc(100vh - 52px)">
+  <div class="grid2" style="flex:1;padding:10px;background:#020617">
+    <div class="aka">
+      <div>
+        <div class="row"><span style="font-size:clamp(1.6rem,4vw,3rem);font-weight:900">AKA</span><span id="tv-aka-s" class="senshu hidden">SENSHU</span></div>
+        <div id="tv-aka-n" style="font-size:clamp(1rem,2.5vw,1.8rem);font-weight:800;color:#fee2e2">БОЄЦЬ AKA</div>
+      </div>
+      <div id="tv-aka-sc" class="score-big mono">0</div>
+      <div id="tv-aka-p" class="row" style="justify-content:center"></div>
+    </div>
+    <div class="ao">
+      <div>
+        <div class="row"><span style="font-size:clamp(1.6rem,4vw,3rem);font-weight:900">AO</span><span id="tv-ao-s" class="senshu hidden">SENSHU</span></div>
+        <div id="tv-ao-n" style="font-size:clamp(1rem,2.5vw,1.8rem);font-weight:800;color:#dbeafe">БОЄЦЬ AO</div>
+      </div>
+      <div id="tv-ao-sc" class="score-big mono">0</div>
+      <div id="tv-ao-p" class="row" style="justify-content:center"></div>
+    </div>
+  </div>
+  <div style="background:#020617;border-top:1px solid #1e293b;padding:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:16px">
+    <div id="tv-t" class="mono" style="font-size:clamp(2.8rem,7vw,4.6rem);font-weight:900">02:00</div>
+    <div id="tv-win" class="hidden senshu" style="font-size:clamp(1.1rem,3vw,1.8rem);padding:8px 16px"></div>
+  </div>
+
+  <!-- Flash -->
+  <div id="tv-flash" class="overlay hidden">
+    <div id="fl-side" style="font-size:clamp(2rem,5vw,3.5rem);font-weight:900">AKA</div>
+    <div id="fl-sc" style="font-size:clamp(3.2rem,10vw,7.5rem);font-weight:900;line-height:1;margin:8px 0">YUKO · +1</div>
+    <div id="fl-j" style="font-size:clamp(1.2rem,3vw,2rem);font-weight:800;background:rgba(0,0,0,.35);padding:10px 22px;border-radius:16px">J1, J2</div>
+    <div style="margin-top:14px;font-size:14px;font-weight:700;opacity:.85">ОЧІКУЄ ПІДТВЕРДЖЕННЯ СЕКРЕТАРЯ</div>
+  </div>
+
+  <!-- Hantai -->
+  <div id="tv-han" class="overlay hidden" style="background:rgba(2,6,23,.96)">
+    <div id="th-title" style="font-size:clamp(3rem,10vw,7rem);font-weight:900;color:#facc15;letter-spacing:4px">HANTAI</div>
+    <div class="row" style="gap:24px;margin:20px 0">
+      <div style="padding:16px 32px;border-radius:22px;background:rgba(220,38,38,.25);border:2px solid #ef4444">
+        <div style="font-size:20px;font-weight:900;color:#f87171">AKA</div>
+        <div id="th-aka" class="mono" style="font-size:clamp(3rem,8vw,5.5rem);font-weight:900">0</div>
+      </div>
+      <div style="font-size:40px;font-weight:900;color:#64748b">:</div>
+      <div style="padding:16px 32px;border-radius:22px;background:rgba(37,99,235,.25);border:2px solid #3b82f6">
+        <div style="font-size:20px;font-weight:900;color:#60a5fa">AO</div>
+        <div id="th-ao" class="mono" style="font-size:clamp(3rem,8vw,5.5rem);font-weight:900">0</div>
+      </div>
+    </div>
+    <div id="th-sub" style="font-size:18px;font-weight:700;color:#cbd5e1">Очікування голосів суддів (J1–J4)</div>
+  </div>
+</main>
+
+<!-- SECRETARY -->
+<main id="v-sec" class="hidden wrap" style="display:flex;flex-direction:column;gap:14px">
+  <div id="s-pend" class="hidden glass" style="padding:14px;border:2px solid #facc15;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
+    <div>
+      <div style="font-size:11px;font-weight:900;color:#facc15">ЗБІГ 2+ СУДДІВ (1.5 СЕК)</div>
+      <div id="s-pend-txt" style="font-size:22px;font-weight:900"></div>
+    </div>
+    <div class="row">
+      <button class="btn btn-g" onclick="okPend()">✓ ЗАРАХУВАТИ</button>
+      <button class="btn" onclick="noPend()">✕ ВІДХИЛИТИ</button>
+    </div>
+  </div>
+
+  <div id="s-han" class="hidden glass" style="padding:14px;border:2px solid #f59e0b;display:flex;flex-direction:column;gap:10px">
+    <div class="row" style="justify-content:space-between">
+      <div>
+        <div style="font-size:11px;font-weight:900;color:#fbbf24">РІШЕННЯ СУДДІВ (WKF)</div>
+        <div id="s-han-st" style="font-size:18px;font-weight:900"></div>
+      </div>
+      <button id="s-han-x" class="btn" onclick="cancelHan()">✕ Скасувати</button>
+    </div>
+    <div class="row">
+      <button id="b-han" class="btn btn-a" onclick="startHan()">⚖ HANTAI</button>
+      <button id="b-fin" class="btn btn-v hidden" onclick="trigFin()">⚡ FINAL DECISION</button>
+      <div id="s-fin-pick" class="row hidden">
+        <button class="btn btn-r" onclick="finWin('aka')">ПЕРЕМОГА AKA</button>
+        <button class="btn btn-b" onclick="finWin('ao')">ПЕРЕМОГА AO</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="glass" style="padding:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
+    <div class="row">
+      <div id="s-t" class="mono" style="font-size:36px;font-weight:900">02:00</div>
+      <button id="s-tbtn" class="btn btn-p" onclick="togT()">▶ СТАРТ</button>
+      <button class="btn" onclick="rst()">↺ СКИНУТИ</button>
+    </div>
+    <div class="row">
+      <button class="btn" onclick="adjT(-10)">-10с</button>
+      <button class="btn" onclick="adjT(-1)">-1с</button>
+      <button class="btn" onclick="adjT(1)">+1с</button>
+      <button class="btn" onclick="adjT(10)">+10с</button>
+      <input id="e-m" type="number" min="0" max="59" placeholder="хв" style="width:52px;text-align:center">
+      <span>:</span>
+      <input id="e-s" type="number" min="0" max="59" placeholder="сек" style="width:52px;text-align:center">
+      <button class="btn btn-p" onclick="setCustomT()">OK</button>
+    </div>
+    <div class="row">
+      <button class="btn" onclick="setDur(60)">1:00</button>
+      <button class="btn" onclick="setDur(90)">1:30</button>
+      <button class="btn" onclick="setDur(120)">2:00</button>
+      <button class="btn" onclick="setDur(180)">3:00</button>
+    </div>
+  </div>
+
+  <div class="grid2 grid2-m">
+    <div class="glass" style="padding:14px;border-color:rgba(239,68,68,.45);display:flex;flex-direction:column;gap:10px">
+      <div class="row" style="justify-content:space-between">
+        <input id="s-aka-n" value="БОЄЦЬ AKA" onchange="updN()" style="flex:1;color:#f87171;text-transform:uppercase">
+        <div id="s-aka-sc" class="mono" style="font-size:34px;font-weight:900">0</div>
+      </div>
+      <div class="grid3" style="grid-template-columns:repeat(3,1fr);gap:8px">
+        <button class="btn btn-r" onclick="addS('aka',1)">+1 Yuko</button>
+        <button class="btn btn-r" onclick="addS('aka',2)">+2 Waza</button>
+        <button class="btn btn-r" onclick="addS('aka',3)">+3 Ippon</button>
+      </div>
+      <div class="grid2">
+        <button class="btn" onclick="addS('aka',-1)">-1 бал</button>
+        <button class="btn btn-a" onclick="togSen('aka')">★ SENSHU</button>
+      </div>
+      <div id="s-aka-p" class="grid5"></div>
+    </div>
+
+    <div class="glass" style="padding:14px;border-color:rgba(59,130,246,.45);display:flex;flex-direction:column;gap:10px">
+      <div class="row" style="justify-content:space-between">
+        <input id="s-ao-n" value="БОЄЦЬ AO" onchange="updN()" style="flex:1;color:#60a5fa;text-transform:uppercase">
+        <div id="s-ao-sc" class="mono" style="font-size:34px;font-weight:900">0</div>
+      </div>
+      <div class="grid3" style="grid-template-columns:repeat(3,1fr);gap:8px">
+        <button class="btn btn-b" onclick="addS('ao',1)">+1 Yuko</button>
+        <button class="btn btn-b" onclick="addS('ao',2)">+2 Waza</button>
+        <button class="btn btn-b" onclick="addS('ao',3)">+3 Ippon</button>
+      </div>
+      <div class="grid2">
+        <button class="btn" onclick="addS('ao',-1)">-1 бал</button>
+        <button class="btn btn-a" onclick="togSen('ao')">★ SENSHU</button>
+      </div>
+      <div id="s-ao-p" class="grid5"></div>
+    </div>
+  </div>
+</main>
+
+<!-- JUDGE -->
+<main id="v-j" class="hidden" style="flex:1;display:flex;flex-direction:column;gap:10px;padding:12px;max-width:560px;width:100%;margin:0 auto;min-height:calc(100vh - 52px)">
+  <div style="text-align:center">
+    <div id="j-title" style="font-size:20px;font-weight:900">СУДДЯ J1</div>
+    <div style="font-size:12px;color:#94a3b8">Збіг 2+ суддів за 1.5 сек висвітить бал на ТВ</div>
+  </div>
+
+  <div id="j-norm" class="grid2" style="flex:1">
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="text-align:center;font-weight:900;color:#f87171">AKA</div>
+      <button class="jbtn" style="background:linear-gradient(#ef4444,#b91c1c)" onclick="vote('aka',1)"><span style="font-size:26px">YUKO</span><small>+1 БАЛ</small></button>
+      <button class="jbtn" style="background:linear-gradient(#dc2626,#991b1b)" onclick="vote('aka',2)"><span style="font-size:22px">WAZA-ARI</span><small>+2 БАЛИ</small></button>
+      <button class="jbtn" style="background:linear-gradient(#b91c1c,#450a0a)" onclick="vote('aka',3)"><span style="font-size:26px">IPPON</span><small>+3 БАЛИ</small></button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="text-align:center;font-weight:900;color:#60a5fa">AO</div>
+      <button class="jbtn" style="background:linear-gradient(#3b82f6,#1d4ed8)" onclick="vote('ao',1)"><span style="font-size:26px">YUKO</span><small>+1 БАЛ</small></button>
+      <button class="jbtn" style="background:linear-gradient(#2563eb,#1e40af)" onclick="vote('ao',2)"><span style="font-size:22px">WAZA-ARI</span><small>+2 БАЛИ</small></button>
+      <button class="jbtn" style="background:linear-gradient(#1d4ed8,#172554)" onclick="vote('ao',3)"><span style="font-size:26px">IPPON</span><small>+3 БАЛИ</small></button>
+    </div>
+  </div>
+
+  <div id="j-last" class="glass" style="text-align:center;padding:9px;font-size:12px;font-weight:700;color:#cbd5e1">Очікування натискання...</div>
+  <button id="j-rst" class="btn" style="padding:12px;font-size:14px" onclick="cancelVote()">↺ Скинути мій бал</button>
+
+  <div id="j-han" class="hidden" style="flex:1;display:flex;flex-direction:column;gap:12px">
+    <div style="text-align:center;font-size:26px;font-weight:900;color:#facc15">HANTAI</div>
+    <div class="grid2" style="flex:1">
+      <button class="jbtn" style="background:linear-gradient(#ef4444,#7f1d1d);border:2px solid #f87171" onclick="hVote('aka')"><span style="font-size:44px">AKA</span><small>ЧЕРВОНИЙ</small></button>
+      <button class="jbtn" style="background:linear-gradient(#3b82f6,#1e3a8a);border:2px solid #60a5fa" onclick="hVote('ao')"><span style="font-size:44px">AO</span><small>СИНІЙ</small></button>
+    </div>
+    <div id="j-han-st" class="glass" style="text-align:center;padding:10px;font-size:13px;font-weight:800;color:#fcd34d">Очікування вашого голосу...</div>
+  </div>
+</main>
+
+<script>
+const ROLES=[['tv','Головне Табло (TV)','Екран залу'],['secretary','Пульт Секретаря','Таймер і рішення'],['j1','Суддя 1 (J1)','Пульт телефону'],['j2','Суддя 2 (J2)','Пульт телефону'],['j3','Суддя 3 (J3)','Пульт телефону'],['j4','Суддя 4 (J4)','Пульт телефону']];
+const PEN=['C1','C2','C3','HC','H'];
+const SL={1:'YUKO · +1',2:'WAZA-ARI · +2',3:'IPPON · +3'};
+let role='hub',tid='tatami1',burl=location.href.split('?')[0].split('#')[0],fb='',bc=null,ti=null,fbT=null,ac=null;
+try{tid=localStorage.getItem('wkf_tid')||tid;burl=localStorage.getItem('wkf_url')||burl;fb=localStorage.getItem('wkf_fb')||'';}catch(e){}
+let S={aka:{n:'БОЄЦЬ AKA',s:0,sn:false,p:0},ao:{n:'БОЄЦЬ AO',s:0,sn:false,p:0},t:{sec:120,def:120,run:false},v:{},pend:null,win:null,han:{on:false,fin:false,v:{}}};
+const $=id=>document.getElementById(id);
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+function toast(m){const e=$('toast');e.textContent=m;e.classList.remove('hidden');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.add('hidden'),2200);}
+function beep(f=880,d=.14){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.stop(ac.currentTime+d);}catch(e){}}
+function sync(){
+  try{if(bc)bc.close();if(window.BroadcastChannel){bc=new BroadcastChannel('wkf_'+tid);bc.onmessage=e=>{if(e.data){S=e.data;render();}};}}catch(e){bc=null;}
+  try{const x=localStorage.getItem('wkf_s_'+tid);if(x)S=JSON.parse(x);}catch(e){}
+  $('sync-badge').textContent=fb?'● Хмара':'● Локально';
+  clearInterval(fbT);
+  if(fb){const c=fb.replace(/\/$/,'');fbT=setInterval(()=>fetch(`${c}/wkf/${tid}.json`).then(r=>r.json()).then(d=>{if(d&&d.aka){S=d;render();}}).catch(()=>{}),650);}
+}
+function pub(){
+  try{localStorage.setItem('wkf_s_'+tid,JSON.stringify(S));}catch(e){}
+  try{if(bc)bc.postMessage(S);}catch(e){}
+  if(fb){const c=fb.replace(/\/$/,'');fetch(`${c}/wkf/${tid}.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(S)}).catch(()=>{});}
+  render();
+}
+function saveCfg(){
+  tid=$('c-tatami').value.trim()||'tatami1';
+  burl=$('c-url').value.trim()||burl;
+  fb=$('c-fb').value.trim();
+  try{localStorage.setItem('wkf_tid',tid);localStorage.setItem('wkf_url',burl);localStorage.setItem('wkf_fb',fb);}catch(e){}
+  sync();hub();toast('Збережено');
+}
+function go(r){
+  role=r;['v-hub','v-tv','v-sec','v-j'].forEach(i=>$(i).classList.add('hidden'));
+  if(r.startsWith('j')){$('v-j').classList.remove('hidden');$('j-title').textContent='СУДДЯ '+r.toUpperCase();}
+  else if(r==='secretary')$('v-sec').classList.remove('hidden');
+  else $('v-'+r).classList.remove('hidden');
+  $('role-badge').textContent=r.toUpperCase();
+  if(r==='hub')hub();
+  render();
+}
+function hub(){
+  const c=$('hub-cards');c.innerHTML='';
+  ROLES.forEach(([id,t,d])=>{
+    const u=`${burl}${burl.includes('?')?'&':'?'}role=${id}&tatami=${encodeURIComponent(tid)}`;
+    const qr=`https://api.qrserver.com/v1/create-qr-code/?size=132x132&data=${encodeURIComponent(u)}`;
+    const el=document.createElement('div');el.className='glass';
+    el.style.cssText='padding:14px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px';
+    el.innerHTML=`<div><div style="font-weight:900;font-size:16px">${t}</div><div style="font-size:11px;color:#94a3b8">${d}</div></div><div class="qr"><img src="${qr}" width="132" height="132" alt="QR" style="border-radius:8px" onerror="this.alt='QR'"></div><div class="row" style="width:100%"><button class="btn btn-p" style="flex:1" onclick="go('${id}')">Відкрити тут</button><button class="btn" onclick="cp('${u.replace(/'/g,"\\'")}')">Копія</button></div>`;
+    c.appendChild(el);
+  });
+}
+function cp(t){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('✓ Скопійовано');}catch(e){}document.body.removeChild(a);}
+function fs(){document.fullscreenElement?document.exitFullscreen?.():document.documentElement.requestFullscreen?.().catch(()=>{});}
+function vote(side,pts){
+  const j=role.toUpperCase(),now=Date.now();if(!S.v)S.v={};S.v[j]={side,pts,ts:now};
+  const m=Object.entries(S.v).filter(([_,v])=>v&&v.side===side&&v.pts===pts&&now-v.ts<=1500).map(([k])=>k);
+  if(m.length>=2){S.pend={side,pts,j:m,ts:now};beep(980,.2);}
+  $('j-last').textContent=`Відправлено: ${side.toUpperCase()} · ${SL[pts]}`;
+  pub();
+}
+function cancelVote(){
+  const j=role.toUpperCase();if(S.v&&S.v[j])delete S.v[j];
+  if(S.pend&&S.pend.j&&S.pend.j.includes(j)){
+    const now=Date.now(),r=Object.entries(S.v||{}).filter(([_,v])=>v&&v.side===S.pend.side&&v.pts===S.pend.pts&&now-v.ts<=1500).map(([k])=>k);
+    if(r.length>=2)S.pend.j=r;else S.pend=null;
+  }
+  $('j-last').textContent='Бал скинуто';beep(440,.12);pub();
+}
+function okPend(){if(!S.pend)return;S[S.pend.side].s=Math.max(0,S[S.pend.side].s+S.pend.pts);S.pend=null;S.v={};beep(1200,.15);pub();}
+function noPend(){S.pend=null;S.v={};pub();}
+function addS(side,d){S[side].s=Math.max(0,S[side].s+d);pub();}
+function togSen(side){const n=!S[side].sn;S.aka.sn=S.ao.sn=false;S[side].sn=n;pub();}
+function setP(side,i){S[side].p=S[side].p===i+1?i:i+1;if(S[side].p>=5){S.win=side==='aka'?'AO (HANSOKU)':'AKA (HANSOKU)';S.t.run=false;}else S.win=null;pub();}
+function updN(){S.aka.n=$('s-aka-n').value||'БОЄЦЬ AKA';S.ao.n=$('s-ao-n').value||'БОЄЦЬ AO';pub();}
+function setDur(sec){S.t.run=false;S.t.def=sec;S.t.sec=sec;S.win=null;pub();}
+function adjT(d){S.t.sec=Math.max(0,S.t.sec+d);if(S.t.sec>0)S.win=null;pub();}
+function setCustomT(){
+  const m=Math.max(0,parseInt($('e-m').value,10)||0),s=Math.max(0,Math.min(59,parseInt($('e-s').value,10)||0)),tot=m*60+s;
+  S.t.run=false;S.t.sec=tot;if(tot>0)S.t.def=tot;S.win=null;$('e-m').value='';$('e-s').value='';pub();toast('Час: '+fmt(tot));
+}
+function togT(){S.t.run=!S.t.run;pub();}
+function rst(){S.aka.s=S.aka.p=S.ao.s=S.ao.p=0;S.aka.sn=S.ao.sn=false;S.t.sec=S.t.def;S.t.run=false;S.v={};S.pend=null;S.win=null;S.han={on:false,fin:false,v:{}};pub();}
+function startHan(){S.t.run=false;S.pend=null;S.win=null;S.han={on:true,fin:false,v:{}};beep(740,.22);pub();}
+function cancelHan(){S.han={on:false,fin:false,v:{}};pub();}
+function trigFin(){S.han.on=true;S.han.fin=true;beep(520,.25);pub();}
+function finWin(side){S.win=side.toUpperCase()+' (FINAL DECISION)';S.han={on:false,fin:false,v:{}};beep(1100,.22);pub();}
+function hVote(side){
+  const j=role.toUpperCase();if(!S.han)S.han={on:true,fin:false,v:{}};if(!S.han.v)S.han.v={};S.han.v[j]=side;
+  const vs=Object.values(S.han.v),ak=vs.filter(x=>x==='aka').length,ao=vs.filter(x=>x==='ao').length;
+  if(ak>=3){S.win=`AKA (HANTAI ${ak}-${ao})`;S.han.on=false;beep(1100,.28);}
+  else if(ao>=3){S.win=`AO (HANTAI ${ao}-${ak})`;S.han.on=false;beep(1100,.28);}
+  else beep(880,.12);
+  pub();
+}
+function render(){
+  $('tv-aka-n').textContent=S.aka.n;$('tv-ao-n').textContent=S.ao.n;
+  $('tv-aka-sc').textContent=S.aka.s;$('tv-ao-sc').textContent=S.ao.s;
+  $('tv-aka-s').classList.toggle('hidden',!S.aka.sn);$('tv-ao-s').classList.toggle('hidden',!S.ao.sn);
+  $('tv-t').textContent=fmt(S.t.sec);
+  const w=$('tv-win');if(S.win){w.textContent='ПЕРЕМОГА: '+S.win;w.classList.remove('hidden');}else w.classList.add('hidden');
+  ['aka','ao'].forEach(sd=>{
+    $(`tv-${sd}-p`).innerHTML=PEN.map((l,i)=>`<span class="pen ${i<S[sd].p?'on':''}">${l}</span>`).join('');
+    $(`s-${sd}-p`).innerHTML=PEN.map((l,i)=>`<button class="btn ${i<S[sd].p?'btn-a':''}" style="padding:7px 2px;font-size:11px" onclick="setP('${sd}',${i})">${l}</button>`).join('');
+  });
+  const fl=$('tv-flash');
+  if(S.pend){fl.className='overlay';fl.style.background=S.pend.side==='aka'?'rgba(185,28,28,.96)':'rgba(29,78,216,.96)';$('fl-side').textContent=S.pend.side.toUpperCase();$('fl-sc').textContent=SL[S.pend.pts];$('fl-j').textContent=S.pend.j.join(', ');}
+  else fl.className='overlay hidden';
+  $('s-aka-sc').textContent=S.aka.s;$('s-ao-sc').textContent=S.ao.s;$('s-t').textContent=fmt(S.t.sec);
+  $('s-tbtn').textContent=S.t.run?'⏸ ПАУЗА':'▶ СТАРТ';
+  $('s-pend').classList.toggle('hidden',!S.pend);
+  if(S.pend)$('s-pend-txt').textContent=`${S.pend.side.toUpperCase()} · ${SL[S.pend.pts]} (${S.pend.j.join(', ')})`;
+
+  const h=S.han||{on:false,fin:false,v:{}},hv=h.v||{},vs=Object.values(hv),ak=vs.filter(x=>x==='aka').length,ao=vs.filter(x=>x==='ao').length;
+  const tie=S.t.sec===0&&!S.t.run&&S.aka.s===S.ao.s&&!S.aka.sn&&!S.ao.sn&&!S.win,two=h.on&&ak===2&&ao===2;
+  $('tv-han').classList.toggle('hidden',!h.on);
+  if(h.on){$('th-aka').textContent=ak;$('th-ao').textContent=ao;$('th-title').textContent=h.fin?'FINAL DECISION':'HANTAI';$('th-sub').textContent=h.fin?'Рішення рефері (2 : 2)':two?'Нічия 2:2 — очікується FINAL DECISION':`Проголосувало: ${vs.length} / 4`;}
+  const showSH=tie||h.on;$('s-han').classList.toggle('hidden',!showSH);
+  if(showSH){
+    $('b-han').classList.toggle('hidden',h.on);$('s-han-x').classList.toggle('hidden',!h.on);
+    $('b-fin').classList.toggle('hidden',!(two&&!h.fin));$('s-fin-pick').classList.toggle('hidden',!h.fin);
+    $('s-han-st').textContent=h.fin?'Оберіть переможця:':two?'Рахунок 2–2! Натисніть FINAL DECISION':h.on?`HANTAI · AKA ${ak} : ${ao} AO`:'Нічия без Senshu — запустіть HANTAI';
+  }
+  const jh=h.on&&!h.fin;
+  $('j-han').classList.toggle('hidden',!jh);$('j-norm').classList.toggle('hidden',jh);$('j-last').classList.toggle('hidden',jh);$('j-rst').classList.toggle('hidden',jh);
+  if(jh){const mv=hv[role.toUpperCase()];$('j-han-st').textContent=mv?`Ваш голос: ${mv.toUpperCase()}`:'Очікування вашого голосу...';}
+}
+function startT(){clearInterval(ti);ti=setInterval(()=>{if(S.t.run&&S.t.sec>0){S.t.sec--;if(S.t.sec===15||S.t.sec===0)beep(660,.28);if(S.t.sec===0)S.t.run=false;render();}},1000);}
+window.addEventListener('DOMContentLoaded',()=>{
+  $('c-tatami').value=tid;$('c-url').value=burl;$('c-fb').value=fb;
+  sync();hub();render();startT();
+  const r=new URLSearchParams(location.search).get('role');
+  if(r&&['tv','secretary','j1','j2','j3','j4'].includes(r))go(r);
+});
+</script>
+</body>
+</html>
