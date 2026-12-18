@@ -744,11 +744,34 @@ function cancelHan(){S.han={on:false,fin:false,v:{}};pubState();}
 function trigFin(){S.han.on=true;S.han.fin=true;beep(520,.25);pubState();}
 function finWin(side){S.win=side.toUpperCase()+' (FINAL DECISION)';S.han={on:false,fin:false,v:{}};beep(1100,.22);pubState();}
 function hVote(side){
-  const j=role.toUpperCase();if(!S.han)S.han={on:true,fin:false,v:{}};if(!S.han.v)S.han.v={};S.han.v[j]=side;
-  const vs=Object.values(S.han.v),ak=vs.filter(x=>x==='aka').length,ao=vs.filter(x=>x==='ao').length;
-  if(ak>=3){S.win=`AKA (HANTAI ${ak}-${ao})`;S.han.on=false;beep(1100,.28);}
-  else if(ao>=3){S.win=`AO (HANTAI ${ao}-${ak})`;S.han.on=false;beep(1100,.28);}
-  else beep(880,.12);
+  const j=role.toUpperCase();
+  if(!S.han)S.han={on:true,fin:false,v:{}};
+  if(!S.han.v)S.han.v={};
+  if(S.han.fin)return;
+  S.han.v[j]=side;
+  const judges=['J1','J2','J3','J4'];
+  const votes=judges.map(k=>S.han.v[k]).filter(x=>x==='aka'||x==='ao');
+  const ak=votes.filter(x=>x==='aka').length;
+  const ao=votes.filter(x=>x==='ao').length;
+  if(votes.length>=4){
+    if(ak===ao){
+      S.han.on=true;
+      S.han.fin=true;
+      beep(520,.25);
+    }else if(ak>ao){
+      S.win=`AKA (HANTAI ${ak}-${ao})`;
+      S.han.on=false;
+      S.han.fin=false;
+      beep(1100,.28);
+    }else{
+      S.win=`AO (HANTAI ${ao}-${ak})`;
+      S.han.on=false;
+      S.han.fin=false;
+      beep(1100,.28);
+    }
+  }else{
+    beep(880,.12);
+  }
   pubState();
 }
 function renderPenOverlay(){
@@ -858,15 +881,25 @@ function render(){
     }
   }
 
-  const h=S.han||{on:false,fin:false,v:{}},hv=h.v||{},vs=Object.values(hv),ak=vs.filter(x=>x==='aka').length,ao=vs.filter(x=>x==='ao').length;
-  const tie=remInt===0&&!S.t.run&&S.aka.s===S.ao.s&&!S.aka.sn&&!S.ao.sn&&!S.win,two=h.on&&ak===2&&ao===2;
+  const h=S.han||{on:false,fin:false,v:{}},hv=h.v||{};
+  const judges=['J1','J2','J3','J4'];
+  const vs=judges.map(k=>hv[k]).filter(x=>x==='aka'||x==='ao');
+  const ak=vs.filter(x=>x==='aka').length;
+  const ao=vs.filter(x=>x==='ao').length;
+  const tie=remInt===0&&!S.t.run&&S.aka.s===S.ao.s&&!S.aka.sn&&!S.ao.sn&&!S.win;
+  const two=h.on&&vs.length>=4&&ak===2&&ao===2;
   $('tv-han').classList.toggle('hidden',!h.on);
-  if(h.on){$('th-aka').textContent=ak;$('th-ao').textContent=ao;$('th-title').textContent=h.fin?'FINAL DECISION':'HANTAI';$('th-sub').textContent=h.fin?'REFEREE DECISION (2 : 2)':two?'TIE 2:2 — FINAL DECISION':`VOTES: ${vs.length} / 4`;}
+  if(h.on){
+    $('th-aka').textContent=ak;
+    $('th-ao').textContent=ao;
+    $('th-title').textContent=h.fin?'FINAL DECISION':'HANTAI';
+    $('th-sub').textContent=h.fin?'REFEREE DECISION (2 : 2)':two?'TIE 2:2 — FINAL DECISION':`VOTES: ${vs.length} / 4 (WAITING FOR ALL 4 JUDGES)`;
+  }
   const showSH=tie||h.on;$('s-han').classList.toggle('hidden',!showSH);
   if(showSH){
     $('b-han').classList.toggle('hidden',h.on);$('s-han-x').classList.toggle('hidden',!h.on);
     $('b-fin').classList.toggle('hidden',!(two&&!h.fin));$('s-fin-pick').classList.toggle('hidden',!h.fin);
-    $('s-han-st').textContent=h.fin?'SELECT WINNER:':two?'SCORE 2–2! CLICK FINAL DECISION':h.on?`HANTAI · AKA ${ak} : ${ao} AO`:'TIE WITHOUT SENSHU — START HANTAI';
+    $('s-han-st').textContent=h.fin?'SELECT WINNER:':two?'SCORE 2–2! CLICK FINAL DECISION':h.on?`HANTAI · AKA ${ak} : ${ao} AO (${vs.length}/4)`:'TIE WITHOUT SENSHU — START HANTAI';
   }
   const jh=h.on&&!h.fin;
   $('j-han').classList.toggle('hidden',!jh);$('j-norm').classList.toggle('hidden',jh);$('j-last').classList.toggle('hidden',jh);$('j-rst').classList.toggle('hidden',jh);
@@ -882,7 +915,7 @@ function render(){
       $('j-last').textContent='Waiting for input...';
     }
   }
-  if(jh){const mv=hv[role.toUpperCase()];$('j-han-st').textContent=mv?`Your vote: ${mv.toUpperCase()}`:'Waiting for your vote...';}
+  if(jh){const mv=hv[role.toUpperCase()];$('j-han-st').textContent=mv?`Your vote: ${mv.toUpperCase()} (${vs.length}/4)`:`Waiting for your vote... (${vs.length}/4)`;}
 }
 function startT(){
   clearInterval(ti);
