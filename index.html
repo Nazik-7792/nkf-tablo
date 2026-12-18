@@ -35,18 +35,18 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 .pen{padding:5px 10px;border-radius:9px;font-size:13px;font-weight:900;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.3);color:rgba(255,255,255,.4)}
 .pen.on{background:#facc15;color:#000;border-color:#fde047}
 .overlay{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;animation:pop .28s ease}
-.overlay.split{padding:0;flex-direction:row;align-items:stretch;justify-content:stretch}
+.overlay.split{padding:0;flex-direction:row;align-items:stretch;justify-content:stretch;background:transparent}
 .split-half{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
-.split-aka{background:radial-gradient(circle at 50% 35%,rgba(239,68,68,.97),rgba(127,29,29,.99));border-right:3px solid rgba(255,255,255,.22)}
+.split-aka{background:radial-gradient(circle at 50% 35%,rgba(239,68,68,.97),rgba(127,29,29,.99));border-right:3px solid rgba(255,255,255,.25)}
 .split-ao{background:radial-gradient(circle at 50% 35%,rgba(59,130,246,.97),rgba(23,37,84,.99))}
 @keyframes pop{0%{transform:scale(.9);opacity:0}100%{transform:scale(1);opacity:1}}
 .jbtn{border:none;border-radius:22px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;color:#fff;font-weight:900;cursor:pointer;box-shadow:0 10px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25)}
 .jbtn:active{transform:scale(.94);filter:brightness(1.18)}
-.jbtn.active-vote{outline:4px solid #facc15;box-shadow:0 0 28px rgba(250,204,21,.55)}
+.jbtn.active-vote{outline:4px solid #facc15;box-shadow:0 0 28px rgba(250,204,21,.6)}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:99;padding:10px 18px;border-radius:14px;background:#0f172a;border:1px solid #6366f1;color:#fff;font-weight:800;font-size:13px;box-shadow:0 12px 30px rgba(0,0,0,.6)}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .qr{background:#fff;padding:8px;border-radius:14px;width:148px;height:148px;display:flex;align-items:center;justify-content:center}
-@media(max-width:680px){.grid2-m{grid-template-columns:1fr}.overlay.split{flex-direction:column}.split-aka{border-right:none;border-bottom:3px solid rgba(255,255,255,.22)}}
+@media(max-width:680px){.grid2-m{grid-template-columns:1fr}.overlay.split{flex-direction:column}.split-aka{border-right:none;border-bottom:3px solid rgba(255,255,255,.25)}}
 </style>
 </head>
 <body>
@@ -307,33 +307,106 @@ function normState(d){
   m.v=(m.v&&typeof m.v==='object')?m.v:{};
   return m;
 }
-function acceptRemote(d){
+function fbBase(){return fb.replace(/\/$/,'');}
+function recomputePendFromVotes(){
+  const now=Date.now();
+  const akaM=sideMatch('aka',now);
+  const aoM=sideMatch('ao',now);
+  if(akaM&&aoM){
+    S.pend={mode:'split',aka:akaM,ao:aoM,ts:now};
+  }else if(akaM){
+    S.pend={mode:'single',side:'aka',pts:akaM.pts,j:akaM.j,ts:now};
+  }else if(aoM){
+    S.pend={mode:'single',side:'ao',pts:aoM.pts,j:aoM.j,ts:now};
+  }else{
+    S.pend=null;
+  }
+}
+function acceptRemoteState(d){
   if(!d||!d.aka)return;
   const r=normState(d);
   if((r.upd||0)<(S.upd||0))return;
   const prevClear=S.clearTs||0;
+  const mergedVotes=Object.assign({},r.v||{});
   S=r;
+  S.v=mergedVotes;
   if((S.clearTs||0)!==prevClear||(S.clearTs&&S.clearTs!==lastClearTs)){
     lastClearTs=S.clearTs||0;
+    S.v={};
+    S.pend=null;
     if($('j-last'))$('j-last').textContent='Очікування натискання...';
   }
   render();
 }
+function acceptRemoteVotes(votesObj){
+  const clean={};
+  const now=Date.now();
+  const clearTs=S.clearTs||0;
+  if(votesObj&&typeof votesObj==='object'){
+    Object.entries(votesObj).forEach(([k,v])=>{
+      if(!v||typeof v!=='object')return;
+      if(clearTs&&(v.ts||0)<=clearTs)return;
+      if(now-(v.ts||0)<=1500)clean[k]=v;
+    });
+  }
+  S.v=clean;
+  if(role==='secretary'||role==='tv'){
+    recomputePendFromVotes();
+  }
+  render();
+}
 function sync(){
-  try{if(bc)bc.close();if(window.BroadcastChannel){bc=new BroadcastChannel('wkf_'+tid);bc.onmessage=e=>{if(e.data)acceptRemote(e.data);};}}catch(e){bc=null;}
-  try{const x=localStorage.getItem('wkf_s_'+tid);if(x)acceptRemote(JSON.parse(x));}catch(e){}
+  try{if(bc)bc.close();if(window.BroadcastChannel){bc=new BroadcastChannel('wkf_'+tid);bc.onmessage=e=>{if(!e.data)return;if(e.data.kind==='votes')acceptRemoteVotes(e.data.votes);else acceptRemoteState(e.data);};}}catch(e){bc=null;}
+  try{const x=localStorage.getItem('wkf_s_'+tid);if(x)acceptRemoteState(JSON.parse(x));}catch(e){}
   $('sync-badge').textContent=fb?'● Хмара':'● Локально';
   clearInterval(fbT);
-  if(fb){const c=fb.replace(/\/$/,'');fbT=setInterval(()=>fetch(`${c}/wkf/${tid}.json?t=${Date.now()}`,{cache:'no-store'}).then(r=>r.json()).then(d=>acceptRemote(d)).catch(()=>{}),450);}
+  if(fb){
+    const c=fbBase();
+    fbT=setInterval(()=>{
+      fetch(`${c}/wkf/${tid}/state.json?t=${Date.now()}`,{cache:'no-store'}).then(r=>r.json()).then(d=>acceptRemoteState(d)).catch(()=>{});
+      fetch(`${c}/wkf/${tid}/votes.json?t=${Date.now()}`,{cache:'no-store'}).then(r=>r.json()).then(d=>acceptRemoteVotes(d)).catch(()=>{});
+    },350);
+  }
 }
-function pub(){
+function pubState(){
   const seq=++pubSeq;
   S.upd=Date.now()+seq*0.001;
   try{localStorage.setItem('wkf_s_'+tid,JSON.stringify(S));}catch(e){}
   try{if(bc)bc.postMessage(S);}catch(e){}
-  if(fb){const c=fb.replace(/\/$/,'');fetch(`${c}/wkf/${tid}.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(S)}).catch(()=>{});}
+  if(fb){
+    const c=fbBase();
+    fetch(`${c}/wkf/${tid}/state.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(S)}).catch(()=>{});
+  }
   render();
 }
+function pubJudgeVote(j,entry){
+  S.v=S.v||{};
+  if(entry)S.v[j]=entry;else delete S.v[j];
+  try{localStorage.setItem('wkf_s_'+tid,JSON.stringify(S));}catch(e){}
+  try{if(bc)bc.postMessage({kind:'votes',votes:S.v});}catch(e){}
+  if(fb){
+    const c=fbBase();
+    fetch(`${c}/wkf/${tid}/votes/${j}.json`,{
+      method:entry?'PUT':'DELETE',
+      headers:{'Content-Type':'application/json'},
+      body:entry?JSON.stringify(entry):undefined
+    }).catch(()=>{});
+  }
+  render();
+}
+function clearAllVotesRemote(){
+  S.v={};
+  S.pend=null;
+  S.clearTs=Date.now();
+  lastClearTs=S.clearTs;
+  try{if(bc)bc.postMessage({kind:'votes',votes:{}});}catch(e){}
+  if(fb){
+    const c=fbBase();
+    fetch(`${c}/wkf/${tid}/votes.json`,{method:'DELETE'}).catch(()=>{});
+  }
+  if($('j-last'))$('j-last').textContent='Очікування натискання...';
+}
+function pub(){pubState();}
 function saveCfg(){
   tid=$('c-tatami').value.trim()||'tatami1';
   burl=$('c-url').value.trim()||burl;
@@ -372,46 +445,19 @@ function sideMatch(side,now){
 }
 function vote(side,pts){
   const j=role.toUpperCase(),now=Date.now();
-  if(!S.v||typeof S.v!=='object')S.v={};
-  S.v[j]={side,pts,ts:now};
-  const akaM=sideMatch('aka',now);
-  const aoM=sideMatch('ao',now);
-  if(akaM&&aoM){
-    S.pend={mode:'split',aka:akaM,ao:aoM,ts:now};
-    beep(980,.22);
-  }else{
-    const m=side=== 'aka'?akaM:aoM;
-    if(m){S.pend={mode:'single',side:m.side,pts:m.pts,j:m.j,ts:now};beep(980,.2);}
-  }
+  const entry={side,pts,ts:now};
+  S.v=S.v||{};
+  S.v[j]=entry;
+  beep(980,.16);
   if($('j-last'))$('j-last').textContent=`Відправлено: ${side.toUpperCase()} · ${SL[pts]}`;
-  pub();
+  pubJudgeVote(j,entry);
 }
 function cancelVote(){
   const j=role.toUpperCase();
   if(S.v&&S.v[j])delete S.v[j];
-  if(S.pend){
-    const now=Date.now();
-    if(S.pend.mode==='split'){
-      const akaM=sideMatch('aka',now),aoM=sideMatch('ao',now);
-      if(akaM&&aoM)S.pend={mode:'split',aka:akaM,ao:aoM,ts:now};
-      else if(akaM)S.pend={mode:'single',side:'aka',pts:akaM.pts,j:akaM.j,ts:now};
-      else if(aoM)S.pend={mode:'single',side:'ao',pts:aoM.pts,j:aoM.j,ts:now};
-      else S.pend=null;
-    }else if(S.pend.j&&S.pend.j.includes(j)){
-      const m=sideMatch(S.pend.side,now);
-      if(m)S.pend={mode:'single',side:m.side,pts:m.pts,j:m.j,ts:now};
-      else S.pend=null;
-    }
-  }
   if($('j-last'))$('j-last').textContent='Бал скинуто';
-  beep(440,.12);pub();
-}
-function clearPendState(){
-  S.pend=null;
-  S.v={};
-  S.clearTs=Date.now();
-  lastClearTs=S.clearTs;
-  if($('j-last'))$('j-last').textContent='Очікування натискання...';
+  beep(440,.12);
+  pubJudgeVote(j,null);
 }
 function okPend(onlySide){
   if(!S.pend)return;
@@ -421,29 +467,29 @@ function okPend(onlySide){
   }else{
     S[S.pend.side].s=Math.max(0,S[S.pend.side].s+S.pend.pts);
   }
-  clearPendState();
+  clearAllVotesRemote();
   beep(1200,.15);
-  pub();
+  pubState();
 }
 function noPend(){
-  clearPendState();
-  pub();
+  clearAllVotesRemote();
+  pubState();
 }
-function addS(side,d){S[side].s=Math.max(0,S[side].s+d);pub();}
-function togSen(side){const n=!S[side].sn;S.aka.sn=S.ao.sn=false;S[side].sn=n;pub();}
-function setP(side,i){S[side].p=S[side].p===i+1?i:i+1;if(S[side].p>=5){S.win=side==='aka'?'AO (HANSOKU)':'AKA (HANSOKU)';S.t.run=false;S.t.endAt=null;}else S.win=null;pub();}
-function updN(){S.aka.n=$('s-aka-n').value||'БОЄЦЬ AKA';S.ao.n=$('s-ao-n').value||'БОЄЦЬ AO';pub();}
-function setDur(sec){S.t.run=false;S.t.endAt=null;S.t.def=sec;S.t.sec=sec;S.win=null;lastBeep='';pub();}
+function addS(side,d){S[side].s=Math.max(0,S[side].s+d);pubState();}
+function togSen(side){const n=!S[side].sn;S.aka.sn=S.ao.sn=false;S[side].sn=n;pubState();}
+function setP(side,i){S[side].p=S[side].p===i+1?i:i+1;if(S[side].p>=5){S.win=side==='aka'?'AO (HANSOKU)':'AKA (HANSOKU)';S.t.run=false;S.t.endAt=null;}else S.win=null;pubState();}
+function updN(){S.aka.n=$('s-aka-n').value||'БОЄЦЬ AKA';S.ao.n=$('s-ao-n').value||'БОЄЦЬ AO';pubState();}
+function setDur(sec){S.t.run=false;S.t.endAt=null;S.t.def=sec;S.t.sec=sec;S.win=null;lastBeep='';pubState();}
 function adjT(d){
   const rem=Math.max(0,curSec()+d);
   S.t.sec=rem;
   S.t.endAt=S.t.run&&rem>0?Date.now()+rem*1000:null;
   if(rem>0){S.win=null;lastBeep='';}
-  pub();
+  pubState();
 }
 function setCustomT(){
   const m=Math.max(0,parseInt($('e-m').value,10)||0),s=Math.max(0,Math.min(59,parseInt($('e-s').value,10)||0)),tot=m*60+s;
-  S.t.run=false;S.t.endAt=null;S.t.sec=tot;if(tot>0){S.t.def=tot;S.win=null;lastBeep='';}$('e-m').value='';$('e-s').value='';pub();toast('Час: '+fmt(tot));
+  S.t.run=false;S.t.endAt=null;S.t.sec=tot;if(tot>0){S.t.def=tot;S.win=null;lastBeep='';}$('e-m').value='';$('e-s').value='';pubState();toast('Час: '+fmt(tot));
 }
 function togT(){
   if(S.t.run){
@@ -458,20 +504,20 @@ function togT(){
     S.t.endAt=Date.now()+rem*1000;
     lastBeep='';
   }
-  pub();
+  pubState();
 }
-function rst(){S.aka.s=S.aka.p=S.ao.s=S.ao.p=0;S.aka.sn=S.ao.sn=false;S.t.sec=S.t.def;S.t.run=false;S.t.endAt=null;S.win=null;S.han={on:false,fin:false,v:{}};clearPendState();lastBeep='';pub();}
-function startHan(){S.t.sec=curSec();S.t.run=false;S.t.endAt=null;S.pend=null;S.win=null;S.han={on:true,fin:false,v:{}};beep(740,.22);pub();}
-function cancelHan(){S.han={on:false,fin:false,v:{}};pub();}
-function trigFin(){S.han.on=true;S.han.fin=true;beep(520,.25);pub();}
-function finWin(side){S.win=side.toUpperCase()+' (FINAL DECISION)';S.han={on:false,fin:false,v:{}};beep(1100,.22);pub();}
+function rst(){S.aka.s=S.aka.p=S.ao.s=S.ao.p=0;S.aka.sn=S.ao.sn=false;S.t.sec=S.t.def;S.t.run=false;S.t.endAt=null;S.win=null;S.han={on:false,fin:false,v:{}};clearAllVotesRemote();lastBeep='';pubState();}
+function startHan(){S.t.sec=curSec();S.t.run=false;S.t.endAt=null;S.pend=null;S.win=null;S.han={on:true,fin:false,v:{}};beep(740,.22);pubState();}
+function cancelHan(){S.han={on:false,fin:false,v:{}};pubState();}
+function trigFin(){S.han.on=true;S.han.fin=true;beep(520,.25);pubState();}
+function finWin(side){S.win=side.toUpperCase()+' (FINAL DECISION)';S.han={on:false,fin:false,v:{}};beep(1100,.22);pubState();}
 function hVote(side){
   const j=role.toUpperCase();if(!S.han)S.han={on:true,fin:false,v:{}};if(!S.han.v)S.han.v={};S.han.v[j]=side;
   const vs=Object.values(S.han.v),ak=vs.filter(x=>x==='aka').length,ao=vs.filter(x=>x==='ao').length;
   if(ak>=3){S.win=`AKA (HANTAI ${ak}-${ao})`;S.han.on=false;beep(1100,.28);}
   else if(ao>=3){S.win=`AO (HANTAI ${ao}-${ak})`;S.han.on=false;beep(1100,.28);}
   else beep(880,.12);
-  pub();
+  pubState();
 }
 function render(){
   const rem=curSec();
@@ -576,7 +622,7 @@ function startT(){
         else if(S.ao.sn)S.win='AO (SENSHU)';
       }
       if(lastBeep!=='0'){lastBeep='0';beep(660,.28);}
-      pub();
+      pubState();
       return;
     }
     render();
