@@ -34,20 +34,23 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 .senshu{padding:4px 10px;border-radius:10px;background:linear-gradient(90deg,#fde047,#f59e0b);color:#000;font-weight:900;font-size:14px}
 .pen{padding:5px 10px;border-radius:9px;font-size:13px;font-weight:900;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.3);color:rgba(255,255,255,.4)}
 .pen.on{background:#facc15;color:#000;border-color:#fde047}
-.overlay{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;animation:pop .28s ease}
-.overlay.split{padding:0;flex-direction:row;align-items:stretch;justify-content:stretch;background:transparent}
+.overlay{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;animation:pop .22s ease}
+.overlay.split{padding:0;flex-direction:row;align-items:stretch;justify-content:stretch;background:#020617}
 .split-row{display:flex;width:100%;height:100%}
-.split-half{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
-.split-aka{background:radial-gradient(circle at 50% 35%,rgba(239,68,68,.97),rgba(127,29,29,.99));border-right:3px solid rgba(255,255,255,.25)}
-.split-ao{background:radial-gradient(circle at 50% 35%,rgba(59,130,246,.97),rgba(23,37,84,.99))}
-@keyframes pop{0%{transform:scale(.9);opacity:0}100%{transform:scale(1);opacity:1}}
+.split-half{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;position:relative}
+.split-aka{background:repeating-linear-gradient(115deg,rgba(255,255,255,.04) 0 2px,transparent 2px 10px),radial-gradient(circle at 50% 45%,#ef4444 0%,#dc2626 58%,#991b1b 100%);border-right:2px solid rgba(255,255,255,.22)}
+.split-ao{background:repeating-linear-gradient(115deg,rgba(255,255,255,.04) 0 2px,transparent 2px 10px),radial-gradient(circle at 50% 45%,#3b82f6 0%,#2563eb 58%,#1d4ed8 100%)}
+.split-pill-aka{margin-top:14px;font-size:clamp(1.1rem,2.4vw,1.8rem);font-weight:900;background:#7f1d1d;color:#fff;padding:8px 22px;border-radius:14px;border:1px solid rgba(255,255,255,.2)}
+.split-pill-ao{margin-top:14px;font-size:clamp(1.1rem,2.4vw,1.8rem);font-weight:900;background:#1e3a8a;color:#fff;padding:8px 22px;border-radius:14px;border:1px solid rgba(255,255,255,.2)}
+.split-wait{margin-top:12px;font-size:clamp(10px,1.3vw,13px);font-weight:800;letter-spacing:.8px;color:rgba(255,255,255,.88);text-transform:uppercase}
+@keyframes pop{0%{transform:scale(.94);opacity:0}100%{transform:scale(1);opacity:1}}
 .jbtn{border:none;border-radius:22px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;color:#fff;font-weight:900;cursor:pointer;box-shadow:0 10px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25)}
 .jbtn:active{transform:scale(.94);filter:brightness(1.18)}
 .jbtn.active-vote{outline:4px solid #facc15;box-shadow:0 0 28px rgba(250,204,21,.6)}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:99;padding:10px 18px;border-radius:14px;background:#0f172a;border:1px solid #6366f1;color:#fff;font-weight:800;font-size:13px;box-shadow:0 12px 30px rgba(0,0,0,.6)}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .qr{background:#fff;padding:8px;border-radius:14px;width:148px;height:148px;display:flex;align-items:center;justify-content:center}
-@media(max-width:680px){.grid2-m{grid-template-columns:1fr}.overlay.split{flex-direction:column}.split-row{flex-direction:column}.split-aka{border-right:none;border-bottom:3px solid rgba(255,255,255,.25)}}
+@media(max-width:680px){.grid2-m{grid-template-columns:1fr}.overlay.split{flex-direction:column}.split-row{flex-direction:column}.split-aka{border-right:none;border-bottom:2px solid rgba(255,255,255,.22)}}
 </style>
 </head>
 <body>
@@ -119,14 +122,16 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
     </div>
     <div id="fl-split" class="split-row hidden">
       <div class="split-half split-aka">
-        <div style="font-size:clamp(2rem,5vw,3.5rem);font-weight:900">AKA</div>
-        <div id="fl-aka-sc" style="font-size:clamp(2.8rem,8vw,6rem);font-weight:900;line-height:1;margin:8px 0">YUKO · +1</div>
-        <div id="fl-aka-j" style="font-size:clamp(1.1rem,2.5vw,1.7rem);font-weight:800;background:rgba(0,0,0,.35);padding:8px 18px;border-radius:14px">J1</div>
+        <div style="font-size:clamp(1.8rem,4.5vw,3.2rem);font-weight:900;letter-spacing:1px">AKA</div>
+        <div id="fl-aka-sc" style="font-size:clamp(2.6rem,7.2vw,5.6rem);font-weight:900;line-height:1.05;margin:8px 0">IPPON · +3</div>
+        <div id="fl-aka-j" class="split-pill-aka">J4, J2</div>
+        <div class="split-wait">ОЧІКУЄ ПІДТВЕРДЖЕННЯ СЕКРЕТАРЯ</div>
       </div>
       <div class="split-half split-ao">
-        <div style="font-size:clamp(2rem,5vw,3.5rem);font-weight:900">AO</div>
-        <div id="fl-ao-sc" style="font-size:clamp(2.8rem,8vw,6rem);font-weight:900;line-height:1;margin:8px 0">YUKO · +1</div>
-        <div id="fl-ao-j" style="font-size:clamp(1.1rem,2.5vw,1.7rem);font-weight:800;background:rgba(0,0,0,.35);padding:8px 18px;border-radius:14px">J1</div>
+        <div style="font-size:clamp(1.8rem,4.5vw,3.2rem);font-weight:900;letter-spacing:1px">AO</div>
+        <div id="fl-ao-sc" style="font-size:clamp(2.6rem,7.2vw,5.6rem);font-weight:900;line-height:1.05;margin:8px 0">IPPON · +3</div>
+        <div id="fl-ao-j" class="split-pill-ao">J3, J2</div>
+        <div class="split-wait">ОЧІКУЄ ПІДТВЕРДЖЕННЯ СЕКРЕТАРЯ</div>
       </div>
     </div>
   </div>
