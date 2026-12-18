@@ -450,8 +450,7 @@ function go(r){
   role=r;['v-hub','v-tv','v-sec','v-j'].forEach(i=>$(i).classList.add('hidden'));
   if(r.startsWith('j')){$('v-j').classList.remove('hidden');$('j-title').textContent='СУДДЯ '+r.toUpperCase();}
   else if(r==='secretary')$('v-sec').classList.remove('hidden');
-  else $('v-'+r).classList.remove('hidden');
-  $('role-badge').textContent=r.toUpperCase();
+  else $('v-'+r).classList.remove('hidden');$('role-badge').textContent=r.toUpperCase();
   if(r==='hub')hub();
   render();
 }
@@ -470,8 +469,15 @@ function cp(t){const a=document.createElement('textarea');a.value=t;document.bod
 function fs(){document.fullscreenElement?document.exitFullscreen?.():document.documentElement.requestFullscreen?.().catch(()=>{});}
 function vote(side,pts){
   const j=role.toUpperCase(),now=Date.now();
-  const entry={side,pts,ts:now};
   S.v=S.v||{};
+  const existing=S.v[j];
+  const clearTs=S.clearTs||0;
+  if(existing&&(!clearTs||(existing.ts||0)>clearTs)&&(now-(existing.ts||0)<=1500)&&existing.side!==side){
+    beep(320,.14);
+    toast(`Ви вже обрали ${existing.side.toUpperCase()}. Натисніть «Скинути мій бал»`);
+    return;
+  }
+  const entry={side,pts,ts:now};
   S.v[j]=entry;
   beep(980,.16);
   if($('j-last'))$('j-last').textContent=`Відправлено: ${side.toUpperCase()} · ${SL[pts]}`;
@@ -521,144 +527,4 @@ function togT(){
     S.t.run=false;
     S.t.endAt=null;
   }else{
-    const rem=curSec();
-    if(rem<=0)return;
-    S.t.sec=rem;
-    S.t.run=true;
-    S.t.endAt=Date.now()+rem*1000;
-    lastBeep='';
-  }
-  pubState();
-}
-function rst(){S.aka.s=S.aka.p=S.ao.s=S.ao.p=0;S.aka.sn=S.ao.sn=false;S.t.sec=S.t.def;S.t.run=false;S.t.endAt=null;S.win=null;S.han={on:false,fin:false,v:{}};clearAllVotesRemote();lastBeep='';pubState();}
-function startHan(){S.t.sec=curSec();S.t.run=false;S.t.endAt=null;S.pend=null;S.win=null;S.han={on:true,fin:false,v:{}};beep(740,.22);pubState();}
-function cancelHan(){S.han={on:false,fin:false,v:{}};pubState();}
-function trigFin(){S.han.on=true;S.han.fin=true;beep(520,.25);pubState();}
-function finWin(side){S.win=side.toUpperCase()+' (FINAL DECISION)';S.han={on:false,fin:false,v:{}};beep(1100,.22);pubState();}
-function hVote(side){
-  const j=role.toUpperCase();if(!S.han)S.han={on:true,fin:false,v:{}};if(!S.han.v)S.han.v={};S.han.v[j]=side;
-  const vs=Object.values(S.han.v),ak=vs.filter(x=>x==='aka').length,ao=vs.filter(x=>x==='ao').length;
-  if(ak>=3){S.win=`AKA (HANTAI ${ak}-${ao})`;S.han.on=false;beep(1100,.28);}
-  else if(ao>=3){S.win=`AO (HANTAI ${ao}-${ak})`;S.han.on=false;beep(1100,.28);}
-  else beep(880,.12);
-  pubState();
-}
-function render(){
-  const rem=curSec();
-  const remInt=Math.ceil(rem);
-  $('tv-aka-n').textContent=S.aka.n;$('tv-ao-n').textContent=S.ao.n;
-  $('tv-aka-sc').textContent=S.aka.s;$('tv-ao-sc').textContent=S.ao.s;
-  $('tv-aka-s').classList.toggle('hidden',!S.aka.sn);$('tv-ao-s').classList.toggle('hidden',!S.ao.sn);
-  $('tv-t').textContent=fmt(rem);
-  const w=$('tv-win');if(S.win){w.textContent='ПЕРЕМОГА: '+S.win;w.classList.remove('hidden');}else w.classList.add('hidden');
-  const wo=$('tv-win-ov');
-  if(S.win&&!(S.han&&S.han.on)){
-    const isAka=String(S.win).startsWith('AKA');
-    const reason=String(S.win).includes('(')?String(S.win).slice(String(S.win).indexOf('(')+1,String(S.win).lastIndexOf(')')):'';
-    wo.className='overlay';
-    wo.style.background=isAka?'radial-gradient(circle at 50% 35%,rgba(239,68,68,.97),rgba(127,29,29,.98))':'radial-gradient(circle at 50% 35%,rgba(59,130,246,.97),rgba(23,37,84,.98))';
-    $('wo-side').textContent=isAka?'AKA':'AO';
-    $('wo-name').textContent=isAka?S.aka.n:S.ao.n;
-    $('wo-sub').textContent=reason||'ПЕРЕМОГА';
-  }else wo.className='overlay hidden';
-  ['aka','ao'].forEach(sd=>{
-    $(`tv-${sd}-p`).innerHTML=PEN.map((l,i)=>`<span class="pen ${i<S[sd].p?'on':''}">${l}</span>`).join('');
-    $(`s-${sd}-p`).innerHTML=PEN.map((l,i)=>`<button class="btn ${i<S[sd].p?'btn-a':''}" style="padding:7px 2px;font-size:11px" onclick="setP('${sd}',${i})">${l}</button>`).join('');
-  });
-  const fl=$('tv-flash');
-  if(S.pend){
-    fl.classList.remove('hidden');
-    if(S.pend.mode==='split'){
-      fl.classList.add('split');
-      $('fl-single').classList.add('hidden');
-      $('fl-split').classList.remove('hidden');
-      $('fl-aka-sc').textContent=SL[S.pend.aka?.pts]||'+1';
-      $('fl-aka-j').textContent=(S.pend.aka?.j||[]).join(', ')||'J';
-      $('fl-ao-sc').textContent=SL[S.pend.ao?.pts]||'+1';
-      $('fl-ao-j').textContent=(S.pend.ao?.j||[]).join(', ')||'J';
-    }else{
-      fl.classList.remove('split');
-      fl.style.background=S.pend.side==='aka'?'rgba(185,28,28,.96)':'rgba(29,78,216,.96)';
-      $('fl-split').classList.add('hidden');
-      $('fl-single').classList.remove('hidden');
-      $('fl-side').textContent=S.pend.side.toUpperCase();
-      $('fl-sc').textContent=SL[S.pend.pts];
-      $('fl-j').textContent=S.pend.j.join(', ');
-    }
-  }else{
-    fl.className='overlay hidden';
-    $('fl-split').classList.add('hidden');
-    $('fl-single').classList.remove('hidden');
-  }
-  $('s-aka-sc').textContent=S.aka.s;$('s-ao-sc').textContent=S.ao.s;$('s-t').textContent=fmt(rem);
-  $('s-tbtn').textContent=S.t.run?'⏸ ПАУЗА':'▶ СТАРТ';
-  $('s-pend').classList.toggle('hidden',!S.pend);
-  if(S.pend){
-    if(S.pend.mode==='split'){
-      $('s-pend-txt').textContent=`AKA: ${SL[S.pend.aka?.pts]} (${(S.pend.aka?.j||[]).join(', ')})  |  AO: ${SL[S.pend.ao?.pts]} (${(S.pend.ao?.j||[]).join(', ')})`;
-      $('s-pend-btns').innerHTML=`<button class="btn btn-g" onclick="okPend()">✓ ЗАРАХУВАТИ ОБИДВА</button><button class="btn btn-r" onclick="okPend('aka')">+ AKA</button><button class="btn btn-b" onclick="okPend('ao')">+ AO</button><button class="btn" onclick="noPend()">✕ ВІДХИЛИТИ</button>`;
-    }else{
-      $('s-pend-txt').textContent=`${S.pend.side.toUpperCase()} · ${SL[S.pend.pts]} (${S.pend.j.join(', ')})`;
-      $('s-pend-btns').innerHTML=`<button class="btn btn-g" onclick="okPend()">✓ ЗАРАХУВАТИ</button><button class="btn" onclick="noPend()">✕ ВІДХИЛИТИ</button>`;
-    }
-  }
-
-  const h=S.han||{on:false,fin:false,v:{}},hv=h.v||{},vs=Object.values(hv),ak=vs.filter(x=>x==='aka').length,ao=vs.filter(x=>x==='ao').length;
-  const tie=remInt===0&&!S.t.run&&S.aka.s===S.ao.s&&!S.aka.sn&&!S.ao.sn&&!S.win,two=h.on&&ak===2&&ao===2;
-  $('tv-han').classList.toggle('hidden',!h.on);
-  if(h.on){$('th-aka').textContent=ak;$('th-ao').textContent=ao;$('th-title').textContent=h.fin?'FINAL DECISION':'HANTAI';$('th-sub').textContent=h.fin?'Рішення рефері (2 : 2)':two?'Нічия 2:2 — очікується FINAL DECISION':`Проголосувало: ${vs.length} / 4`;}
-  const showSH=tie||h.on;$('s-han').classList.toggle('hidden',!showSH);
-  if(showSH){
-    $('b-han').classList.toggle('hidden',h.on);$('s-han-x').classList.toggle('hidden',!h.on);
-    $('b-fin').classList.toggle('hidden',!(two&&!h.fin));$('s-fin-pick').classList.toggle('hidden',!h.fin);
-    $('s-han-st').textContent=h.fin?'Оберіть переможця:':two?'Рахунок 2–2! Натисніть FINAL DECISION':h.on?`HANTAI · AKA ${ak} : ${ao} AO`:'Нічия без Senshu — запустіть HANTAI';
-  }
-  const jh=h.on&&!h.fin;
-  $('j-han').classList.toggle('hidden',!jh);$('j-norm').classList.toggle('hidden',jh);$('j-last').classList.toggle('hidden',jh);$('j-rst').classList.toggle('hidden',jh);
-  if(role.startsWith('j')&&!jh){
-    const j=role.toUpperCase();
-    const myVote=(S.v&&S.v[j])?S.v[j]:null;
-    document.querySelectorAll('#j-norm .jbtn').forEach(b=>b.classList.remove('active-vote'));
-    if(myVote){
-      const btn=$('jb-'+myVote.side+'-'+myVote.pts);
-      if(btn)btn.classList.add('active-vote');
-      if($('j-last'))$('j-last').textContent=`Відправлено: ${myVote.side.toUpperCase()} · ${SL[myVote.pts]}`;
-    }else if($('j-last')){
-      $('j-last').textContent='Очікування натискання...';
-    }
-  }
-  if(jh){const mv=hv[role.toUpperCase()];$('j-han-st').textContent=mv?`Ваш голос: ${mv.toUpperCase()}`:'Очікування вашого голосу...';}
-}
-function startT(){
-  clearInterval(ti);
-  ti=setInterval(()=>{
-    if(!S.t.run)return;
-    const rem=curSec();
-    const remInt=Math.ceil(rem);
-    if(remInt===15&&lastBeep!=='15'){lastBeep='15';beep(660,.28);}
-    if(rem<=0){
-      S.t.sec=0;S.t.run=false;S.t.endAt=null;
-      if(!S.win){
-        if(S.aka.s>S.ao.s)S.win=`AKA (${S.aka.s}:${S.ao.s})`;
-        else if(S.ao.s>S.aka.s)S.win=`AO (${S.ao.s}:${S.aka.s})`;
-        else if(S.aka.sn)S.win='AKA (SENSHU)';
-        else if(S.ao.sn)S.win='AO (SENSHU)';
-      }
-      if(lastBeep!=='0'){lastBeep='0';beep(660,.28);}
-      pubState();
-      return;
-    }
-    render();
-  },150);
-}
-window.addEventListener('DOMContentLoaded',()=>{
-  $('c-tatami').value=tid;$('c-url').value=burl;$('c-fb').value=fb;
-  const qp=new URLSearchParams(location.search);
-  const qt=qp.get('tatami');if(qt){tid=qt;$('c-tatami').value=tid;}
-  sync();hub();render();startT();
-  const r=qp.get('role');
-  if(r&&['tv','secretary','j1','j2','j3','j4'].includes(r))go(r);
-});
-</script>
-</body>
-</html>
+    const
