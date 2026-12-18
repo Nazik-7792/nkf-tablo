@@ -268,9 +268,9 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 const ROLES=[['tv','Головне Табло (TV)','Екран залу'],['secretary','Пульт Секретаря','Таймер і рішення'],['j1','Суддя 1 (J1)','Пульт телефону'],['j2','Суддя 2 (J2)','Пульт телефону'],['j3','Суддя 3 (J3)','Пульт телефону'],['j4','Суддя 4 (J4)','Пульт телефону']];
 const PEN=['C1','C2','C3','HC','H'];
 const SL={1:'YUKO · +1',2:'WAZA-ARI · +2',3:'IPPON · +3'};
-let role='hub',tid='tatami1',burl=location.href.split('?')[0].split('#')[0],fb='',bc=null,ti=null,fbT=null,ac=null,lastBeep='';
+let role='hub',tid='tatami1',burl=location.href.split('?')[0].split('#')[0],fb='',bc=null,ti=null,fbT=null,ac=null,lastBeep='',lastClearTs=0;
 try{tid=localStorage.getItem('wkf_tid')||tid;burl=localStorage.getItem('wkf_url')||burl;fb=localStorage.getItem('wkf_fb')||'';}catch(e){}
-let S={aka:{n:'БОЄЦЬ AKA',s:0,sn:false,p:0},ao:{n:'БОЄЦЬ AO',s:0,sn:false,p:0},t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,win:null,han:{on:false,fin:false,v:{}},upd:0};
+let S={aka:{n:'БОЄЦЬ AKA',s:0,sn:false,p:0},ao:{n:'БОЄЦЬ AO',s:0,sn:false,p:0},t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,win:null,han:{on:false,fin:false,v:{}},upd:0,clearTs:0};
 const $=id=>document.getElementById(id);
 const fmt=s=>{const v=Math.max(0,Math.ceil(s));return String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0');};
 function curSec(st=S){
@@ -280,7 +280,7 @@ function curSec(st=S){
 function toast(m){const e=$('toast');e.textContent=m;e.classList.remove('hidden');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.add('hidden'),2200);}
 function beep(f=880,d=.14){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.stop(ac.currentTime+d);}catch(e){}}
 function normState(d){
-  const m=Object.assign({aka:{n:'БОЄЦЬ AKA',s:0,sn:false,p:0},ao:{n:'БОЄЦЬ AO',s:0,sn:false,p:0},t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,win:null,han:{on:false,fin:false,v:{}},upd:0},d||{});
+  const m=Object.assign({aka:{n:'БОЄЦЬ AKA',s:0,sn:false,p:0},ao:{n:'БОЄЦЬ AO',s:0,sn:false,p:0},t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,win:null,han:{on:false,fin:false,v:{}},upd:0,clearTs:0},d||{});
   m.aka=Object.assign({n:'БОЄЦЬ AKA',s:0,sn:false,p:0},m.aka||{});
   m.ao=Object.assign({n:'БОЄЦЬ AO',s:0,sn:false,p:0},m.ao||{});
   m.t=Object.assign({sec:120,def:120,run:false,endAt:null},m.t||{});
@@ -291,7 +291,12 @@ function acceptRemote(d){
   if(!d||!d.aka)return;
   const r=normState(d);
   if((r.upd||0)<(S.upd||0))return;
-  S=r;render();
+  S=r;
+  if(S.clearTs&&S.clearTs!==lastClearTs){
+    lastClearTs=S.clearTs;
+    if($('j-last'))$('j-last').textContent='Очікування натискання...';
+  }
+  render();
 }
 function sync(){
   try{if(bc)bc.close();if(window.BroadcastChannel){bc=new BroadcastChannel('wkf_'+tid);bc.onmessage=e=>{if(e.data)acceptRemote(e.data);};}}catch(e){bc=null;}
@@ -351,8 +356,25 @@ function cancelVote(){
   }
   $('j-last').textContent='Бал скинуто';beep(440,.12);pub();
 }
-function okPend(){if(!S.pend)return;S[S.pend.side].s=Math.max(0,S[S.pend.side].s+S.pend.pts);S.pend=null;S.v={};beep(1200,.15);pub();}
-function noPend(){S.pend=null;S.v={};pub();}
+function okPend(){
+  if(!S.pend)return;
+  S[S.pend.side].s=Math.max(0,S[S.pend.side].s+S.pend.pts);
+  S.pend=null;
+  S.v={};
+  S.clearTs=Date.now();
+  lastClearTs=S.clearTs;
+  if($('j-last'))$('j-last').textContent='Очікування натискання...';
+  beep(1200,.15);
+  pub();
+}
+function noPend(){
+  S.pend=null;
+  S.v={};
+  S.clearTs=Date.now();
+  lastClearTs=S.clearTs;
+  if($('j-last'))$('j-last').textContent='Очікування натискання...';
+  pub();
+}
 function addS(side,d){S[side].s=Math.max(0,S[side].s+d);pub();}
 function togSen(side){const n=!S[side].sn;S.aka.sn=S.ao.sn=false;S[side].sn=n;pub();}
 function setP(side,i){S[side].p=S[side].p===i+1?i:i+1;if(S[side].p>=5){S.win=side==='aka'?'AO (HANSOKU)':'AKA (HANSOKU)';S.t.run=false;S.t.endAt=null;}else S.win=null;pub();}
@@ -384,7 +406,7 @@ function togT(){
   }
   pub();
 }
-function rst(){S.aka.s=S.aka.p=S.ao.s=S.ao.p=0;S.aka.sn=S.ao.sn=false;S.t.sec=S.t.def;S.t.run=false;S.t.endAt=null;S.v={};S.pend=null;S.win=null;S.han={on:false,fin:false,v:{}};lastBeep='';pub();}
+function rst(){S.aka.s=S.aka.p=S.ao.s=S.ao.p=0;S.aka.sn=S.ao.sn=false;S.t.sec=S.t.def;S.t.run=false;S.t.endAt=null;S.v={};S.pend=null;S.win=null;S.han={on:false,fin:false,v:{}};S.clearTs=Date.now();lastClearTs=S.clearTs;lastBeep='';pub();}
 function startHan(){S.t.sec=curSec();S.t.run=false;S.t.endAt=null;S.pend=null;S.win=null;S.han={on:true,fin:false,v:{}};beep(740,.22);pub();}
 function cancelHan(){S.han={on:false,fin:false,v:{}};pub();}
 function trigFin(){S.han.on=true;S.han.fin=true;beep(520,.25);pub();}
