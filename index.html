@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="uk">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>WKF Табло Карате</title>
+<title>WKF Karate Scoreboard</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
 body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(circle at 50% -20%,#1e1b4b,#090d16 55%,#020617);color:#f8fafc;min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden}
@@ -75,12 +75,12 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 
 <header class="glass">
   <div class="row">
-    <button class="btn" onclick="go('hub')">← Хаб / QR</button>
+    <button class="btn" onclick="go('hub')">← HUB / QR</button>
     <span id="role-badge" class="badge">HUB</span>
   </div>
   <div class="row">
-    <span id="sync-badge" class="badge">● Локально</span>
-    <button class="btn" onclick="fs()">⛶ Екран</button>
+    <span id="sync-badge" class="badge">● LOCAL</span>
+    <button class="btn" onclick="fs()">⛶ FULLSCREEN</button>
   </div>
 </header>
 
@@ -93,13 +93,13 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
     <h1 style="font-size:clamp(1.8rem,5vw,3rem);font-weight:900">
       <span style="color:#ef4444">AKA</span> <span style="color:#64748b">VS</span> <span style="color:#3b82f6">AO</span>
     </h1>
-    <p style="color:#94a3b8;font-size:13px;margin-top:4px">Скануйте QR-код з 4 телефонів суддів, пульта секретаря та ТВ</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:4px">Scan QR code with 4 judges' phones, secretary console and TV</p>
   </div>
 
   <div class="glass grid3" style="padding:14px;margin-bottom:16px">
-    <div><label>ID Татамі</label><input id="c-tatami" value="tatami1" onchange="saveCfg()"></div>
-    <div><label>Базова адреса сайту (для QR)</label><input id="c-url" placeholder="https://site.htmlsave.net/" onchange="saveCfg()"></div>
-    <div><label>Firebase Realtime DB URL</label><input id="c-fb" placeholder="https://xxx-default-rtdb.firebaseio.com" onchange="saveCfg()"></div>
+    <div><label>TATAMI ID</label><input id="c-tatami" value="tatami1" onchange="saveCfg()"></div>
+    <div><label>BASE URL (FOR QR)</label><input id="c-url" placeholder="https://site.htmlsave.net/" onchange="saveCfg()"></div>
+    <div><label>FIREBASE REALTIME DB URL</label><input id="c-fb" placeholder="https://xxx-default-rtdb.firebaseio.com" onchange="saveCfg()"></div>
   </div>
 
   <div id="hub-cards" class="grid3"></div>
@@ -115,7 +115,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
     <div class="aka">
       <div class="aka-head">
         <div class="row" style="justify-content:flex-end"><span id="tv-aka-s" class="senshu hidden">SENSHU</span><span style="font-size:clamp(1.6rem,4vw,3rem);font-weight:900">AKA</span></div>
-        <div id="tv-aka-n" style="font-size:clamp(1rem,2.5vw,1.8rem);font-weight:800;color:#fee2e2">БОЄЦЬ AKA</div>
+        <div id="tv-aka-n" style="font-size:clamp(1rem,2.5vw,1.8rem);font-weight:800;color:#fee2e2">FIGHTER AKA</div>
       </div>
       <div id="tv-aka-sc" class="score-big mono">0</div>
       <div id="tv-aka-p" class="row" style="justify-content:center"></div>
@@ -123,7 +123,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
     <div class="ao">
       <div>
         <div class="row"><span style="font-size:clamp(1.6rem,4vw,3rem);font-weight:900">AO</span><span id="tv-ao-s" class="senshu hidden">SENSHU</span></div>
-        <div id="tv-ao-n" style="font-size:clamp(1rem,2.5vw,1.8rem);font-weight:800;color:#dbeafe">БОЄЦЬ AO</div>
+        <div id="tv-ao-n" style="font-size:clamp(1rem,2.5vw,1.8rem);font-weight:800;color:#dbeafe">FIGHTER AO</div>
       </div>
       <div id="tv-ao-sc" class="score-big mono">0</div>
       <div id="tv-ao-p" class="row" style="justify-content:center"></div>
@@ -140,20 +140,20 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
       <div id="fl-side" style="font-size:clamp(2rem,5vw,3.5rem);font-weight:900">AKA</div>
       <div id="fl-sc" style="font-size:clamp(3.2rem,10vw,7.5rem);font-weight:900;line-height:1;margin:8px 0">YUKO · +1</div>
       <div id="fl-j" style="font-size:clamp(1.2rem,3vw,2rem);font-weight:800;background:rgba(0,0,0,.35);padding:10px 22px;border-radius:16px">J1, J2</div>
-      <div style="margin-top:14px;font-size:14px;font-weight:700;opacity:.85">ОЧІКУЄ ПІДТВЕРДЖЕННЯ СЕКРЕТАРЯ</div>
+      <div style="margin-top:14px;font-size:14px;font-weight:700;opacity:.85">WAITING FOR SECRETARY CONFIRMATION</div>
     </div>
     <div id="fl-split" class="split-row hidden">
       <div class="split-half split-aka">
         <div style="font-size:clamp(1.8rem,4.5vw,3.2rem);font-weight:900;letter-spacing:1px">AKA</div>
         <div id="fl-aka-sc" style="font-size:clamp(2.6rem,7.2vw,5.6rem);font-weight:900;line-height:1.05;margin:8px 0">IPPON · +3</div>
         <div id="fl-aka-j" class="split-pill-aka">J4, J2</div>
-        <div class="split-wait">ОЧІКУЄ ПІДТВЕРДЖЕННЯ СЕКРЕТАРЯ</div>
+        <div class="split-wait">WAITING FOR SECRETARY CONFIRMATION</div>
       </div>
       <div class="split-half split-ao">
         <div style="font-size:clamp(1.8rem,4.5vw,3.2rem);font-weight:900;letter-spacing:1px">AO</div>
         <div id="fl-ao-sc" style="font-size:clamp(2.6rem,7.2vw,5.6rem);font-weight:900;line-height:1.05;margin:8px 0">IPPON · +3</div>
         <div id="fl-ao-j" class="split-pill-ao">J3, J2</div>
-        <div class="split-wait">ОЧІКУЄ ПІДТВЕРДЖЕННЯ СЕКРЕТАРЯ</div>
+        <div class="split-wait">WAITING FOR SECRETARY CONFIRMATION</div>
       </div>
     </div>
   </div>
@@ -172,55 +172,55 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
         <div id="th-ao" class="mono" style="font-size:clamp(3rem,8vw,5.5rem);font-weight:900">0</div>
       </div>
     </div>
-    <div id="th-sub" style="font-size:18px;font-weight:700;color:#cbd5e1">Очікування голосів суддів (J1–J4)</div>
+    <div id="th-sub" style="font-size:18px;font-weight:700;color:#cbd5e1">WAITING FOR JUDGES VOTES (J1–J4)</div>
   </div>
 
   <!-- Winner Fullscreen Overlay -->
   <div id="tv-win-ov" class="overlay hidden" style="z-index:70">
-    <div style="font-size:clamp(1.6rem,4vw,2.8rem);font-weight:900;letter-spacing:3px;opacity:.92">ПЕРЕМОГА</div>
+    <div style="font-size:clamp(1.6rem,4vw,2.8rem);font-weight:900;letter-spacing:3px;opacity:.92">WINNER</div>
     <div id="wo-side" style="font-size:clamp(5rem,18vw,13rem);font-weight:900;line-height:.95;margin:10px 0;text-shadow:0 12px 36px rgba(0,0,0,.45)">AKA</div>
-    <div id="wo-name" style="font-size:clamp(1.6rem,4.5vw,3rem);font-weight:900;margin-bottom:14px">БОЄЦЬ AKA</div>
-    <div id="wo-sub" style="font-size:clamp(1.1rem,3vw,1.9rem);font-weight:800;background:rgba(0,0,0,.35);padding:10px 26px;border-radius:16px;border:1px solid rgba(255,255,255,.25)">ЗА ОЧКАМИ</div>
+    <div id="wo-name" style="font-size:clamp(1.6rem,4.5vw,3rem);font-weight:900;margin-bottom:14px">FIGHTER AKA</div>
+    <div id="wo-sub" style="font-size:clamp(1.1rem,3vw,1.9rem);font-weight:800;background:rgba(0,0,0,.35);padding:10px 26px;border-radius:16px;border:1px solid rgba(255,255,255,.25)">BY POINTS</div>
   </div>
 </main>
 
 <!-- SECRETARY -->
 <main id="v-sec" class="hidden wrap" style="display:flex;flex-direction:column;gap:14px">
   <div class="glass" style="padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
-    <span style="font-size:11px;font-weight:900;color:#94a3b8;text-transform:uppercase;letter-spacing:.6px">Статус суддів</span>
+    <span style="font-size:11px;font-weight:900;color:#94a3b8;text-transform:uppercase;letter-spacing:.6px">JUDGES STATUS</span>
     <div class="row">
-      <button id="jstat-j1" class="jstat off" type="button" onclick="toast('Judge 1: офлайн')"><span class="jdot"></span>Judge 1</button>
-      <button id="jstat-j2" class="jstat off" type="button" onclick="toast('Judge 2: офлайн')"><span class="jdot"></span>Judge 2</button>
-      <button id="jstat-j3" class="jstat off" type="button" onclick="toast('Judge 3: офлайн')"><span class="jdot"></span>Judge 3</button>
-      <button id="jstat-j4" class="jstat off" type="button" onclick="toast('Judge 4: офлайн')"><span class="jdot"></span>Judge 4</button>
+      <button id="jstat-j1" class="jstat off" type="button" onclick="toast('Judge 1: offline')"><span class="jdot"></span>Judge 1</button>
+      <button id="jstat-j2" class="jstat off" type="button" onclick="toast('Judge 2: offline')"><span class="jdot"></span>Judge 2</button>
+      <button id="jstat-j3" class="jstat off" type="button" onclick="toast('Judge 3: offline')"><span class="jdot"></span>Judge 3</button>
+      <button id="jstat-j4" class="jstat off" type="button" onclick="toast('Judge 4: offline')"><span class="jdot"></span>Judge 4</button>
     </div>
   </div>
 
   <div id="s-pend" class="hidden glass" style="padding:14px;border:2px solid #facc15;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
     <div>
-      <div style="font-size:11px;font-weight:900;color:#facc15">ЗБІГ / ОДНОЧАСНІ ОЦІНКИ СУДДІВ</div>
+      <div style="font-size:11px;font-weight:900;color:#facc15">MATCH / SIMULTANEOUS VOTES</div>
       <div id="s-pend-txt" style="font-size:22px;font-weight:900"></div>
     </div>
     <div id="s-pend-btns" class="row">
-      <button class="btn btn-g" onclick="okPend()">✓ ЗАРАХУВАТИ</button>
-      <button class="btn" onclick="noPend()">✕ ВІДХИЛИТИ</button>
+      <button class="btn btn-g" onclick="okPend()">✓ ACCEPT</button>
+      <button class="btn" onclick="noPend()">✕ REJECT</button>
     </div>
   </div>
 
   <div id="s-han" class="hidden glass" style="padding:14px;border:2px solid #f59e0b;display:flex;flex-direction:column;gap:10px">
     <div class="row" style="justify-content:space-between">
       <div>
-        <div style="font-size:11px;font-weight:900;color:#fbbf24">РІШЕННЯ СУДДІВ (WKF)</div>
+        <div style="font-size:11px;font-weight:900;color:#fbbf24">JUDGES DECISION (WKF)</div>
         <div id="s-han-st" style="font-size:18px;font-weight:900"></div>
       </div>
-      <button id="s-han-x" class="btn" onclick="cancelHan()">✕ Скасувати</button>
+      <button id="s-han-x" class="btn" onclick="cancelHan()">✕ CANCEL</button>
     </div>
     <div class="row">
       <button id="b-han" class="btn btn-a" onclick="startHan()">⚖ HANTAI</button>
       <button id="b-fin" class="btn btn-v hidden" onclick="trigFin()">⚡ FINAL DECISION</button>
       <div id="s-fin-pick" class="row hidden">
-        <button class="btn btn-r" onclick="finWin('aka')">ПЕРЕМОГА AKA</button>
-        <button class="btn btn-b" onclick="finWin('ao')">ПЕРЕМОГА AO</button>
+        <button class="btn btn-r" onclick="finWin('aka')">WIN AKA</button>
+        <button class="btn btn-b" onclick="finWin('ao')">WIN AO</button>
       </div>
     </div>
   </div>
@@ -228,17 +228,17 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
   <div class="glass" style="padding:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
     <div class="row">
       <div id="s-t" class="mono" style="font-size:36px;font-weight:900">02:00</div>
-      <button id="s-tbtn" class="btn btn-p" onclick="togT()">▶ СТАРТ</button>
-      <button class="btn" onclick="rst()">↺ СКИНУТИ</button>
+      <button id="s-tbtn" class="btn btn-p" onclick="togT()">▶ START</button>
+      <button class="btn" onclick="rst()">↺ RESET</button>
     </div>
     <div class="row">
-      <button class="btn" onclick="adjT(-10)">-10с</button>
-      <button class="btn" onclick="adjT(-1)">-1с</button>
-      <button class="btn" onclick="adjT(1)">+1с</button>
-      <button class="btn" onclick="adjT(10)">+10с</button>
-      <input id="e-m" type="number" min="0" max="59" placeholder="хв" style="width:52px;text-align:center">
+      <button class="btn" onclick="adjT(-10)">-10s</button>
+      <button class="btn" onclick="adjT(-1)">-1s</button>
+      <button class="btn" onclick="adjT(1)">+1s</button>
+      <button class="btn" onclick="adjT(10)">+10s</button>
+      <input id="e-m" type="number" min="0" max="59" placeholder="m" style="width:52px;text-align:center">
       <span>:</span>
-      <input id="e-s" type="number" min="0" max="59" placeholder="сек" style="width:52px;text-align:center">
+      <input id="e-s" type="number" min="0" max="59" placeholder="s" style="width:52px;text-align:center">
       <button class="btn btn-p" onclick="setCustomT()">OK</button>
     </div>
     <div class="row">
@@ -252,7 +252,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
   <div class="grid2 grid2-m">
     <div class="glass" style="padding:14px;border-color:rgba(239,68,68,.45);display:flex;flex-direction:column;gap:10px">
       <div class="row" style="justify-content:space-between">
-        <input id="s-aka-n" value="БОЄЦЬ AKA" onchange="updN()" style="flex:1;color:#f87171;text-transform:uppercase">
+        <input id="s-aka-n" value="FIGHTER AKA" onchange="updN()" style="flex:1;color:#f87171;text-transform:uppercase">
         <div id="s-aka-sc" class="mono" style="font-size:34px;font-weight:900">0</div>
       </div>
       <div class="grid3" style="grid-template-columns:repeat(3,1fr);gap:8px">
@@ -261,7 +261,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
         <button class="btn btn-r" onclick="addS('aka',3)">+3 Ippon</button>
       </div>
       <div class="grid2">
-        <button class="btn" onclick="addS('aka',-1)">-1 бал</button>
+        <button class="btn" onclick="addS('aka',-1)">-1 pt</button>
         <button class="btn btn-a" onclick="togSen('aka')">★ SENSHU</button>
       </div>
       <div id="s-aka-p" class="grid5"></div>
@@ -269,7 +269,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 
     <div class="glass" style="padding:14px;border-color:rgba(59,130,246,.45);display:flex;flex-direction:column;gap:10px">
       <div class="row" style="justify-content:space-between">
-        <input id="s-ao-n" value="БОЄЦЬ AO" onchange="updN()" style="flex:1;color:#60a5fa;text-transform:uppercase">
+        <input id="s-ao-n" value="FIGHTER AO" onchange="updN()" style="flex:1;color:#60a5fa;text-transform:uppercase">
         <div id="s-ao-sc" class="mono" style="font-size:34px;font-weight:900">0</div>
       </div>
       <div class="grid3" style="grid-template-columns:repeat(3,1fr);gap:8px">
@@ -278,7 +278,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
         <button class="btn btn-b" onclick="addS('ao',3)">+3 Ippon</button>
       </div>
       <div class="grid2">
-        <button class="btn" onclick="addS('ao',-1)">-1 бал</button>
+        <button class="btn" onclick="addS('ao',-1)">-1 pt</button>
         <button class="btn btn-a" onclick="togSen('ao')">★ SENSHU</button>
       </div>
       <div id="s-ao-p" class="grid5"></div>
@@ -289,47 +289,47 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 <!-- JUDGE -->
 <main id="v-j" class="hidden" style="flex:1;display:flex;flex-direction:column;gap:10px;padding:12px;max-width:560px;width:100%;margin:0 auto;min-height:calc(100vh - 52px)">
   <div style="text-align:center">
-    <div id="j-title" style="font-size:20px;font-weight:900">СУДДЯ J1</div>
-    <div style="font-size:12px;color:#94a3b8">Збіг 2+ суддів за 1.5 сек висвітить бал на ТВ</div>
+    <div id="j-title" style="font-size:20px;font-weight:900">JUDGE J1</div>
+    <div style="font-size:12px;color:#94a3b8">2+ judges match within 1.5s shows score on TV</div>
   </div>
 
   <div id="j-norm" class="grid2" style="flex:1">
     <div style="display:flex;flex-direction:column;gap:10px">
       <div style="text-align:center;font-weight:900;color:#f87171">AKA</div>
-      <button id="jb-aka-1" class="jbtn" style="background:linear-gradient(#ef4444,#b91c1c)" onclick="vote('aka',1)"><span style="font-size:26px">YUKO</span><small>+1 БАЛ</small></button>
-      <button id="jb-aka-2" class="jbtn" style="background:linear-gradient(#dc2626,#991b1b)" onclick="vote('aka',2)"><span style="font-size:22px">WAZA-ARI</span><small>+2 БАЛИ</small></button>
-      <button id="jb-aka-3" class="jbtn" style="background:linear-gradient(#b91c1c,#450a0a)" onclick="vote('aka',3)"><span style="font-size:26px">IPPON</span><small>+3 БАЛИ</small></button>
+      <button id="jb-aka-1" class="jbtn" style="background:linear-gradient(#ef4444,#b91c1c)" onclick="vote('aka',1)"><span style="font-size:26px">YUKO</span><small>+1 PT</small></button>
+      <button id="jb-aka-2" class="jbtn" style="background:linear-gradient(#dc2626,#991b1b)" onclick="vote('aka',2)"><span style="font-size:22px">WAZA-ARI</span><small>+2 PTS</small></button>
+      <button id="jb-aka-3" class="jbtn" style="background:linear-gradient(#b91c1c,#450a0a)" onclick="vote('aka',3)"><span style="font-size:26px">IPPON</span><small>+3 PTS</small></button>
     </div>
     <div style="display:flex;flex-direction:column;gap:10px">
       <div style="text-align:center;font-weight:900;color:#60a5fa">AO</div>
-      <button id="jb-ao-1" class="jbtn" style="background:linear-gradient(#3b82f6,#1d4ed8)" onclick="vote('ao',1)"><span style="font-size:26px">YUKO</span><small>+1 БАЛ</small></button>
-      <button id="jb-ao-2" class="jbtn" style="background:linear-gradient(#2563eb,#1e40af)" onclick="vote('ao',2)"><span style="font-size:22px">WAZA-ARI</span><small>+2 БАЛИ</small></button>
-      <button id="jb-ao-3" class="jbtn" style="background:linear-gradient(#1d4ed8,#172554)" onclick="vote('ao',3)"><span style="font-size:26px">IPPON</span><small>+3 БАЛИ</small></button>
+      <button id="jb-ao-1" class="jbtn" style="background:linear-gradient(#3b82f6,#1d4ed8)" onclick="vote('ao',1)"><span style="font-size:26px">YUKO</span><small>+1 PT</small></button>
+      <button id="jb-ao-2" class="jbtn" style="background:linear-gradient(#2563eb,#1e40af)" onclick="vote('ao',2)"><span style="font-size:22px">WAZA-ARI</span><small>+2 PTS</small></button>
+      <button id="jb-ao-3" class="jbtn" style="background:linear-gradient(#1d4ed8,#172554)" onclick="vote('ao',3)"><span style="font-size:26px">IPPON</span><small>+3 PTS</small></button>
     </div>
   </div>
 
-  <div id="j-last" class="glass" style="text-align:center;padding:9px;font-size:12px;font-weight:700;color:#cbd5e1">Очікування натискання...</div>
-  <button id="j-rst" class="btn" style="padding:12px;font-size:14px" onclick="cancelVote()">↺ Скинути мій бал</button>
+  <div id="j-last" class="glass" style="text-align:center;padding:9px;font-size:12px;font-weight:700;color:#cbd5e1">Waiting for input...</div>
+  <button id="j-rst" class="btn" style="padding:12px;font-size:14px" onclick="cancelVote()">↺ RESET MY VOTE</button>
 
   <div id="j-han" class="hidden" style="flex:1;display:flex;flex-direction:column;gap:12px">
     <div style="text-align:center;font-size:26px;font-weight:900;color:#facc15">HANTAI</div>
     <div class="grid2" style="flex:1">
-      <button class="jbtn" style="background:linear-gradient(#ef4444,#7f1d1d);border:2px solid #f87171" onclick="hVote('aka')"><span style="font-size:44px">AKA</span><small>ЧЕРВОНИЙ</small></button>
-      <button class="jbtn" style="background:linear-gradient(#3b82f6,#1e3a8a);border:2px solid #60a5fa" onclick="hVote('ao')"><span style="font-size:44px">AO</span><small>СИНІЙ</small></button>
+      <button class="jbtn" style="background:linear-gradient(#ef4444,#7f1d1d);border:2px solid #f87171" onclick="hVote('aka')"><span style="font-size:44px">AKA</span><small>RED</small></button>
+      <button class="jbtn" style="background:linear-gradient(#3b82f6,#1e3a8a);border:2px solid #60a5fa" onclick="hVote('ao')"><span style="font-size:44px">AO</span><small>BLUE</small></button>
     </div>
-    <div id="j-han-st" class="glass" style="text-align:center;padding:10px;font-size:13px;font-weight:800;color:#fcd34d">Очікування вашого голосу...</div>
+    <div id="j-han-st" class="glass" style="text-align:center;padding:10px;font-size:13px;font-weight:800;color:#fcd34d">Waiting for your vote...</div>
   </div>
 </main>
 
 <script>
-const ROLES=[['tv','Головне Табло (TV)','Екран залу'],['secretary','Пульт Секретаря','Таймер і рішення'],['j1','Суддя 1 (J1)','Пульт телефону'],['j2','Суддя 2 (J2)','Пульт телефону'],['j3','Суддя 3 (J3)','Пульт телефону'],['j4','Суддя 4 (J4)','Пульт телефону']];
+const ROLES=[['tv','Main Scoreboard (TV)','Arena screen'],['secretary','Secretary Console','Timer & decisions'],['j1','Judge 1 (J1)','Phone remote'],['j2','Judge 2 (J2)','Phone remote'],['j3','Judge 3 (J3)','Phone remote'],['j4','Judge 4 (J4)','Phone remote']];
 const PEN=['C1','C2','C3','HC','H'];
 const PEN_LABEL={C1:'CHUI 1',C2:'CHUI 2',C3:'CHUI 3',HC:'HANSOKU CHUI',H:'HANSOKU'};
 const SL={1:'YUKO · +1',2:'WAZA-ARI · +2',3:'IPPON · +3'};
 const SN={1:'YUKO',2:'WAZA-ARI',3:'IPPON'};
 let role='hub',tid='tatami1',burl=location.href.split('?')[0].split('#')[0],fb='',bc=null,ti=null,fbT=null,hbT=null,ac=null,lastBeep='',lastClearTs=0,pubSeq=0,penSeq=0;
 try{tid=localStorage.getItem('wkf_tid')||tid;burl=localStorage.getItem('wkf_url')||burl;fb=localStorage.getItem('wkf_fb')||'';}catch(e){}
-let S={aka:{n:'БОЄЦЬ AKA',s:0,sn:false,p:0},ao:{n:'БОЄЦЬ AO',s:0,sn:false,p:0},t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,award:null,penAlert:null,win:null,han:{on:false,fin:false,v:{}},online:{},upd:0,clearTs:0};
+let S={aka:{n:'FIGHTER AKA',s:0,sn:false,p:0},ao:{n:'FIGHTER AO',s:0,sn:false,p:0},t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,award:null,penAlert:null,win:null,han:{on:false,fin:false,v:{}},online:{},upd:0,clearTs:0};
 const $=id=>document.getElementById(id);
 const fmt=s=>{const v=Math.max(0,Math.ceil(s));return String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0');};
 function curSec(st=S){
@@ -366,9 +366,9 @@ function normPenAlert(p){
   return{side,code,label:`${side.toUpperCase()} ${PEN_LABEL[code]||code}`,until,seq:Number(p.seq)||0};
 }
 function normState(d){
-  const m=Object.assign({aka:{n:'БОЄЦЬ AKA',s:0,sn:false,p:0},ao:{n:'БОЄЦЬ AO',s:0,sn:false,p:0},t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,award:null,penAlert:null,win:null,han:{on:false,fin:false,v:{}},online:{},upd:0,clearTs:0},d||{});
-  m.aka=Object.assign({n:'БОЄЦЬ AKA',s:0,sn:false,p:0},m.aka||{});
-  m.ao=Object.assign({n:'БОЄЦЬ AO',s:0,sn:false,p:0},m.ao||{});
+  const m=Object.assign({aka:{n:'FIGHTER AKA',s:0,sn:false,p:0},ao:{n:'FIGHTER AO',s:0,sn:false,p:0},t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,award:null,penAlert:null,win:null,han:{on:false,fin:false,v:{}},online:{},upd:0,clearTs:0},d||{});
+  m.aka=Object.assign({n:'FIGHTER AKA',s:0,sn:false,p:0},m.aka||{});
+  m.ao=Object.assign({n:'FIGHTER AO',s:0,sn:false,p:0},m.ao||{});
   m.t=Object.assign({sec:120,def:120,run:false,endAt:null},m.t||{});
   m.han=Object.assign({on:false,fin:false,v:{}},m.han||{});
   m.v=(m.v&&typeof m.v==='object')?m.v:{};
@@ -406,8 +406,8 @@ function renderJudgePresence(){
     if(!el)return;
     const on=isJudgeOnline(j);
     el.className='jstat '+(on?'on':'off');
-    el.innerHTML=`<span class="jdot"></span>Judge ${i+1}${on?' · онлайн':''}`;
-    el.onclick=()=>toast(`Judge ${i+1}: ${on?'в кабінеті':'не зайшов'}`);
+    el.innerHTML=`<span class="jdot"></span>Judge ${i+1}${on?' · online':''}`;
+    el.onclick=()=>toast(`Judge ${i+1}: ${on?'online':'offline'}`);
   });
 }
 function sendPresence(){
@@ -510,7 +510,7 @@ function acceptRemoteState(d){
     lastClearTs=S.clearTs||0;
     S.v={};
     S.pend=null;
-    if($('j-last'))$('j-last').textContent='Очікування натискання...';
+    if($('j-last'))$('j-last').textContent='Waiting for input...';
   }
   render();
 }
@@ -547,7 +547,7 @@ function acceptRemoteVotes(votesObj){
 function sync(){
   try{if(bc)bc.close();if(window.BroadcastChannel){bc=new BroadcastChannel('wkf_'+tid);bc.onmessage=e=>{if(!e.data)return;if(e.data.kind==='votes')acceptRemoteVotes(e.data.votes);else if(e.data.kind==='presence')acceptRemotePresence({[e.data.judge]:e.data.ts});else acceptRemoteState(e.data);};}}catch(e){bc=null;}
   try{const x=localStorage.getItem('wkf_s_'+tid);if(x)acceptRemoteState(JSON.parse(x));}catch(e){}
-  $('sync-badge').textContent=fb?'● Хмара':'● Локально';
+  $('sync-badge').textContent=fb?'● CLOUD':'● LOCAL';
   clearInterval(fbT);
   if(fb){
     const c=fbBase();
@@ -600,18 +600,18 @@ function clearAllVotesRemote(){
     const c=fbBase();
     fetch(`${c}/wkf/${tid}/votes.json`,{method:'DELETE'}).catch(()=>{});
   }
-  if($('j-last'))$('j-last').textContent='Очікування натискання...';
+  if($('j-last'))$('j-last').textContent='Waiting for input...';
 }
 function saveCfg(){
   tid=$('c-tatami').value.trim()||'tatami1';
   burl=$('c-url').value.trim()||burl;
   fb=$('c-fb').value.trim();
   try{localStorage.setItem('wkf_tid',tid);localStorage.setItem('wkf_url',burl);localStorage.setItem('wkf_fb',fb);}catch(e){}
-  sync();hub();toast('Збережено');
+  sync();hub();toast('Saved');
 }
 function go(r){
   role=r;['v-hub','v-tv','v-sec','v-j'].forEach(i=>$(i).classList.add('hidden'));
-  if(r.startsWith('j')){$('v-j').classList.remove('hidden');$('j-title').textContent='СУДДЯ '+r.toUpperCase();sendPresence();}
+  if(r.startsWith('j')){$('v-j').classList.remove('hidden');$('j-title').textContent='JUDGE '+r.toUpperCase();sendPresence();}
   else if(r==='secretary')$('v-sec').classList.remove('hidden');
   else $('v-'+r).classList.remove('hidden');
   $('role-badge').textContent=r.toUpperCase();
@@ -625,11 +625,11 @@ function hub(){
     const qr=`https://api.qrserver.com/v1/create-qr-code/?size=132x132&data=${encodeURIComponent(u)}`;
     const el=document.createElement('div');el.className='glass';
     el.style.cssText='padding:14px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px';
-    el.innerHTML=`<div><div style="font-weight:900;font-size:16px">${t}</div><div style="font-size:11px;color:#94a3b8">${d}</div></div><div class="qr"><img src="${qr}" width="132" height="132" alt="QR" style="border-radius:8px" onerror="this.alt='QR'"></div><div class="row" style="width:100%"><button class="btn btn-p" style="flex:1" onclick="go('${id}')">Відкрити тут</button><button class="btn" onclick="cp('${u.replace(/'/g,"\\'")}')">Копія</button></div>`;
+    el.innerHTML=`<div><div style="font-weight:900;font-size:16px">${t}</div><div style="font-size:11px;color:#94a3b8">${d}</div></div><div class="qr"><img src="${qr}" width="132" height="132" alt="QR" style="border-radius:8px" onerror="this.alt='QR'"></div><div class="row" style="width:100%"><button class="btn btn-p" style="flex:1" onclick="go('${id}')">OPEN HERE</button><button class="btn" onclick="cp('${u.replace(/'/g,"\\'")}')">COPY</button></div>`;
     c.appendChild(el);
   });
 }
-function cp(t){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('✓ Скопійовано');}catch(e){}document.body.removeChild(a);}
+function cp(t){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('✓ Copied');}catch(e){}document.body.removeChild(a);}
 function fs(){document.fullscreenElement?document.exitFullscreen?.():document.documentElement.requestFullscreen?.().catch(()=>{});}
 function vote(side,pts){
   const j=role.toUpperCase(),now=Date.now();
@@ -638,18 +638,18 @@ function vote(side,pts){
   const clearTs=S.clearTs||0;
   if(existing&&(!clearTs||(existing.ts||0)>clearTs)&&existing.side!==side){
     beep(320,.14);
-    toast(`Ви вже обрали ${existing.side.toUpperCase()}. Натисніть «Скинути мій бал»`);
+    toast(`Already voted ${existing.side.toUpperCase()}. Click RESET MY VOTE`);
     return;
   }
   const entry={side,pts,ts:now};
   S.v[j]=entry;
   beep(980,.16);
-  if($('j-last'))$('j-last').textContent=`Відправлено: ${side.toUpperCase()} · ${SL[pts]}`;
+  if($('j-last'))$('j-last').textContent=`Sent: ${side.toUpperCase()} · ${SL[pts]}`;
   pubJudgeVote(j,entry);
 }
 function cancelVote(){
   const j=role.toUpperCase();
-  if($('j-last'))$('j-last').textContent='Бал скинуто';
+  if($('j-last'))$('j-last').textContent='Vote reset';
   beep(440,.12);
   pubJudgeVote(j,null);
 }
@@ -710,7 +710,7 @@ function setP(side,i){
   checkGapWin();
   pubState();
 }
-function updN(){S.aka.n=$('s-aka-n').value||'БОЄЦЬ AKA';S.ao.n=$('s-ao-n').value||'БОЄЦЬ AO';pubState();}
+function updN(){S.aka.n=$('s-aka-n').value||'FIGHTER AKA';S.ao.n=$('s-ao-n').value||'FIGHTER AO';pubState();}
 function setDur(sec){S.t.run=false;S.t.endAt=null;S.t.def=sec;S.t.sec=sec;S.win=null;lastBeep='';pubState();}
 function adjT(d){
   const rem=Math.max(0,curSec()+d);
@@ -721,7 +721,7 @@ function adjT(d){
 }
 function setCustomT(){
   const m=Math.max(0,parseInt($('e-m').value,10)||0),s=Math.max(0,Math.min(59,parseInt($('e-s').value,10)||0)),tot=m*60+s;
-  S.t.run=false;S.t.endAt=null;S.t.sec=tot;if(tot>0){S.t.def=tot;S.win=null;lastBeep='';}$('e-m').value='';$('e-s').value='';pubState();toast('Час: '+fmt(tot));
+  S.t.run=false;S.t.endAt=null;S.t.sec=tot;if(tot>0){S.t.def=tot;S.win=null;lastBeep='';}$('e-m').value='';$('e-s').value='';pubState();toast('Time: '+fmt(tot));
 }
 function togT(){
   if(S.t.run){
@@ -796,7 +796,7 @@ function render(){
   $('tv-aka-sc').textContent=S.aka.s;$('tv-ao-sc').textContent=S.ao.s;
   $('tv-aka-s').classList.toggle('hidden',!S.aka.sn);$('tv-ao-s').classList.toggle('hidden',!S.ao.sn);
   $('tv-t').textContent=fmt(rem);
-  const w=$('tv-win');if(S.win){w.textContent='ПЕРЕМОГА: '+S.win;w.classList.remove('hidden');}else w.classList.add('hidden');
+  const w=$('tv-win');if(S.win){w.textContent='WINNER: '+S.win;w.classList.remove('hidden');}else w.classList.add('hidden');
   const wo=$('tv-win-ov');
   const showWin=!!S.win&&!(S.han&&S.han.on)&&!normPenAlert(S.penAlert);
   if(showWin){
@@ -806,7 +806,7 @@ function render(){
     wo.style.background=isAka?'radial-gradient(circle at 50% 35%,rgba(239,68,68,.97),rgba(127,29,29,.98))':'radial-gradient(circle at 50% 35%,rgba(59,130,246,.97),rgba(23,37,84,.98))';
     $('wo-side').textContent=isAka?'AKA':'AO';
     $('wo-name').textContent=isAka?S.aka.n:S.ao.n;
-    $('wo-sub').textContent=reason||'ПЕРЕМОГА';
+    $('wo-sub').textContent=reason||'WINNER';
   }else wo.className='overlay hidden';
   ['aka','ao'].forEach(sd=>{
     $(`tv-${sd}-p`).innerHTML=PEN.map((l,i)=>`<span class="pen ${i<S[sd].p?'on':''}">${l}</span>`).join('');
@@ -842,7 +842,7 @@ function render(){
     $('fl-single').classList.remove('hidden');
   }
   $('s-aka-sc').textContent=S.aka.s;$('s-ao-sc').textContent=S.ao.s;$('s-t').textContent=fmt(rem);
-  $('s-tbtn').textContent=S.t.run?'⏸ ПАУЗА':'▶ СТАРТ';
+  $('s-tbtn').textContent=S.t.run?'⏸ PAUSE':'▶ START';
   $('s-pend').classList.toggle('hidden',!S.pend);
   if(S.pend){
     const now=Date.now();
@@ -850,23 +850,23 @@ function render(){
       const akaPts=resolveSidePts(sideEntries('aka',now),S.pend.aka?.pts);
       const aoPts=resolveSidePts(sideEntries('ao',now),S.pend.ao?.pts);
       $('s-pend-txt').textContent=`AKA: ${SL[akaPts]} (${(S.pend.aka?.j||[]).join(', ')})  |  AO: ${SL[aoPts]} (${(S.pend.ao?.j||[]).join(', ')})`;
-      $('s-pend-btns').innerHTML=`<button class="btn btn-g" onclick="okPend()">✓ ЗАРАХУВАТИ ОБИДВА</button><button class="btn btn-r" onclick="okPend('aka')">+ AKA</button><button class="btn btn-b" onclick="okPend('ao')">+ AO</button><button class="btn" onclick="noPend()">✕ ВІДХИЛИТИ</button>`;
+      $('s-pend-btns').innerHTML=`<button class="btn btn-g" onclick="okPend()">✓ ACCEPT BOTH</button><button class="btn btn-r" onclick="okPend('aka')">+ AKA</button><button class="btn btn-b" onclick="okPend('ao')">+ AO</button><button class="btn" onclick="noPend()">✕ REJECT</button>`;
     }else{
       const pts=resolveSidePts(sideEntries(S.pend.side,now),S.pend.pts);
       $('s-pend-txt').textContent=`${S.pend.side.toUpperCase()} · ${SL[pts]} (${(S.pend.j||[]).join(', ')})`;
-      $('s-pend-btns').innerHTML=`<button class="btn btn-g" onclick="okPend()">✓ ЗАРАХУВАТИ</button><button class="btn" onclick="noPend()">✕ ВІДХИЛИТИ</button>`;
+      $('s-pend-btns').innerHTML=`<button class="btn btn-g" onclick="okPend()">✓ ACCEPT</button><button class="btn" onclick="noPend()">✕ REJECT</button>`;
     }
   }
 
   const h=S.han||{on:false,fin:false,v:{}},hv=h.v||{},vs=Object.values(hv),ak=vs.filter(x=>x==='aka').length,ao=vs.filter(x=>x==='ao').length;
   const tie=remInt===0&&!S.t.run&&S.aka.s===S.ao.s&&!S.aka.sn&&!S.ao.sn&&!S.win,two=h.on&&ak===2&&ao===2;
   $('tv-han').classList.toggle('hidden',!h.on);
-  if(h.on){$('th-aka').textContent=ak;$('th-ao').textContent=ao;$('th-title').textContent=h.fin?'FINAL DECISION':'HANTAI';$('th-sub').textContent=h.fin?'Рішення рефері (2 : 2)':two?'Нічия 2:2 — очікується FINAL DECISION':`Проголосувало: ${vs.length} / 4`;}
+  if(h.on){$('th-aka').textContent=ak;$('th-ao').textContent=ao;$('th-title').textContent=h.fin?'FINAL DECISION':'HANTAI';$('th-sub').textContent=h.fin?'REFEREE DECISION (2 : 2)':two?'TIE 2:2 — FINAL DECISION':`VOTES: ${vs.length} / 4`;}
   const showSH=tie||h.on;$('s-han').classList.toggle('hidden',!showSH);
   if(showSH){
     $('b-han').classList.toggle('hidden',h.on);$('s-han-x').classList.toggle('hidden',!h.on);
     $('b-fin').classList.toggle('hidden',!(two&&!h.fin));$('s-fin-pick').classList.toggle('hidden',!h.fin);
-    $('s-han-st').textContent=h.fin?'Оберіть переможця:':two?'Рахунок 2–2! Натисніть FINAL DECISION':h.on?`HANTAI · AKA ${ak} : ${ao} AO`:'Нічия без Senshu — запустіть HANTAI';
+    $('s-han-st').textContent=h.fin?'SELECT WINNER:':two?'SCORE 2–2! CLICK FINAL DECISION':h.on?`HANTAI · AKA ${ak} : ${ao} AO`:'TIE WITHOUT SENSHU — START HANTAI';
   }
   const jh=h.on&&!h.fin;
   $('j-han').classList.toggle('hidden',!jh);$('j-norm').classList.toggle('hidden',jh);$('j-last').classList.toggle('hidden',jh);$('j-rst').classList.toggle('hidden',jh);
@@ -877,12 +877,12 @@ function render(){
     if(myVote){
       const btn=$('jb-'+myVote.side+'-'+myVote.pts);
       if(btn)btn.classList.add('active-vote');
-      if($('j-last'))$('j-last').textContent=`Відправлено: ${myVote.side.toUpperCase()} · ${SL[myVote.pts]}`;
+      if($('j-last'))$('j-last').textContent=`Sent: ${myVote.side.toUpperCase()} · ${SL[myVote.pts]}`;
     }else if($('j-last')){
-      $('j-last').textContent='Очікування натискання...';
+      $('j-last').textContent='Waiting for input...';
     }
   }
-  if(jh){const mv=hv[role.toUpperCase()];$('j-han-st').textContent=mv?`Ваш голос: ${mv.toUpperCase()}`:'Очікування вашого голосу...';}
+  if(jh){const mv=hv[role.toUpperCase()];$('j-han-st').textContent=mv?`Your vote: ${mv.toUpperCase()}`:'Waiting for your vote...';}
 }
 function startT(){
   clearInterval(ti);
