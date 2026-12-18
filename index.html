@@ -3,516 +3,449 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>WKF Karate Scoreboard</title>
+<title>WKF Табло Карате</title>
 <style>
-:root{--bg:#070b14;--card:rgba(16,24,42,.86);--line:rgba(255,255,255,.12);--txt:#f4f7ff;--mut:#93a2c2;--aka:#ff2a4b;--ao:#1d7bff;--ok:#18d17b;--warn:#ffb020}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;min-height:100%;background:radial-gradient(circle at 20% 0%,#142344,var(--bg) 60%);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-button,input{font:inherit;color:inherit}
-.wrap{max-width:1280px;margin:0 auto;padding:14px}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(circle at 50% -20%,#1e1b4b,#090d16 55%,#020617);color:#f8fafc;min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+.glass{background:rgba(15,23,42,.75);backdrop-filter:blur(12px);border:1px solid rgba(148,163,184,.16);border-radius:18px;box-shadow:0 12px 32px rgba(0,0,0,.4)}
+header{position:sticky;top:0;z-index:40;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;border-radius:0;border-width:0 0 1px 0}
+.btn{border:none;border-radius:12px;padding:10px 14px;font-weight:800;font-size:13px;cursor:pointer;color:#fff;background:#1e293b;border:1px solid #475569;transition:transform .08s,filter .12s}
+.btn:active{transform:scale(.95);filter:brightness(1.15)}
+.btn-p{background:#4f46e5;border-color:#6366f1}
+.btn-r{background:#dc2626;border-color:#ef4444}
+.btn-b{background:#2563eb;border-color:#3b82f6}
+.btn-g{background:#059669;border-color:#10b981}
+.btn-a{background:#f59e0b;border-color:#fbbf24;color:#000}
+.btn-v{background:#7c3aed;border-color:#8b5cf6}
+.badge{padding:4px 10px;border-radius:99px;font-size:11px;font-weight:800;background:rgba(99,102,241,.2);color:#a5b4fc;border:1px solid rgba(99,102,241,.35)}
+.hidden{display:none!important}
+.wrap{width:100%;max-width:1100px;margin:0 auto;padding:14px;flex:1}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;backdrop-filter:blur(10px)}
-.btn{border:1px solid var(--line);background:#16223b;border-radius:12px;padding:10px 14px;cursor:pointer;font-weight:700}
-.btn:active{transform:scale(.98)}
-.btn.ok{background:#0f3d2b;border-color:#18d17b}
-.btn.aka{background:rgba(255,42,75,.2);border-color:var(--aka)}
-.btn.ao{background:rgba(29,123,255,.22);border-color:var(--ao)}
-.btn.warn{background:rgba(255,176,32,.2);border-color:var(--warn)}
-input{background:#0c1322;border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-width:0}
-.mut{color:var(--mut);font-size:13px}
-.badge{padding:4px 9px;border-radius:999px;font-size:12px;border:1px solid var(--line);background:#0f182c}
-.tv{min-height:100vh;display:flex;flex-direction:column;justify-content:space-between;padding:18px;gap:14px}
-.tv-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.clock{font-size:clamp(64px,16vw,170px);font-weight:900;line-height:1;letter-spacing:3px;text-align:center;font-variant-numeric:tabular-nums}
-.zones{display:grid;grid-template-columns:1fr 1fr;gap:16px;flex:1;align-items:stretch}
-.zone{border-radius:22px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;border:2px solid var(--line)}
-.zone.aka{background:linear-gradient(180deg,rgba(255,42,75,.22),rgba(255,42,75,.06));border-color:rgba(255,42,75,.65);box-shadow:0 0 36px rgba(255,42,75,.18)}
-.zone.ao{background:linear-gradient(180deg,rgba(29,123,255,.24),rgba(29,123,255,.07));border-color:rgba(29,123,255,.68);box-shadow:0 0 36px rgba(29,123,255,.18)}
-.score{font-size:clamp(84px,20vw,210px);font-weight:900;line-height:.95;text-align:center;font-variant-numeric:tabular-nums}
-.senshu{display:inline-block;padding:6px 12px;border-radius:999px;font-weight:800;font-size:14px;background:rgba(255,176,32,.22);border:1px solid var(--warn);color:#ffd27d}
-.pen-row{display:flex;gap:6px;flex-wrap:wrap}
-.pen{padding:5px 9px;border-radius:8px;font-size:12px;font-weight:800;border:1px solid var(--line);opacity:.35}
-.pen.on{opacity:1;background:rgba(255,255,255,.16)}
-.flash{position:fixed;inset:0;z-index:99;display:none;align-items:center;justify-content:center;flex-direction:column;font-weight:900;text-align:center;pointer-events:none}
-.flash.show{display:flex;animation:pop .2s ease-out}
-.flash.aka{background:rgba(255,42,75,.92)}
-.flash.ao{background:rgba(29,123,255,.92)}
-.flash .big{font-size:clamp(54px,14vw,140px);line-height:1}
-@keyframes pop{from{transform:scale(.92);opacity:.4}to{transform:scale(1);opacity:1}}
-.j-btn{min-height:76px;font-size:20px;border-radius:16px}
-.qr{width:132px;height:132px;border-radius:10px;background:#fff;padding:6px}
-@media(max-width:760px){.grid2,.grid4,.zones{grid-template-columns:1fr}}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+input{width:100%;padding:9px 11px;border-radius:10px;background:#020617;border:1px solid #334155;color:#fff;font-size:13px;font-weight:700;outline:none}
+input:focus{border-color:#6366f1}
+label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;margin-bottom:4px}
+.aka{background:radial-gradient(circle at 30% 20%,rgba(239,68,68,.48),rgba(153,27,27,.88) 55%,#450a0a);border:1px solid rgba(248,113,113,.45);border-radius:22px;padding:16px;display:flex;flex-direction:column;justify-content:space-between}
+.ao{background:radial-gradient(circle at 70% 20%,rgba(59,130,246,.48),rgba(30,64,175,.88) 55%,#172554);border:1px solid rgba(96,165,250,.45);border-radius:22px;padding:16px;display:flex;flex-direction:column;justify-content:space-between}
+.score-big{font-size:clamp(5.5rem,18vw,13rem);font-weight:900;line-height:1;text-align:center;text-shadow:0 0 36px rgba(255,255,255,.28),0 10px 24px rgba(0,0,0,.5)}
+.senshu{padding:4px 10px;border-radius:10px;background:linear-gradient(90deg,#fde047,#f59e0b);color:#000;font-weight:900;font-size:14px}
+.pen{padding:5px 10px;border-radius:9px;font-size:13px;font-weight:900;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.3);color:rgba(255,255,255,.4)}
+.pen.on{background:#facc15;color:#000;border-color:#fde047}
+.overlay{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;animation:pop .28s ease}
+@keyframes pop{0%{transform:scale(.9);opacity:0}100%{transform:scale(1);opacity:1}}
+.jbtn{border:none;border-radius:22px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;color:#fff;font-weight:900;cursor:pointer;box-shadow:0 10px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25)}
+.jbtn:active{transform:scale(.94);filter:brightness(1.18)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:99;padding:10px 18px;border-radius:14px;background:#0f172a;border:1px solid #6366f1;color:#fff;font-weight:800;font-size:13px;box-shadow:0 12px 30px rgba(0,0,0,.6)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.qr{background:#fff;padding:8px;border-radius:14px;width:148px;height:148px;display:flex;align-items:center;justify-content:center}
+@media(max-width:680px){.grid2-m{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<div id="app"></div>
-<div id="flash" class="flash"><div class="big" id="flashMain"></div><div id="flashSub" style="font-size:24px;margin-top:8px"></div></div>
 
-<script>
-(() => {
-  const qs = new URLSearchParams(location.search);
-  const role = (qs.get('role') || 'hub').toLowerCase();
-  const room = (qs.get('room') || 'tatami1').replace(/[^a-zA-Z0-9_-]/g,'') || 'tatami1';
+<header class="glass">
+  <div class="row">
+    <button class="btn" onclick="go('hub')">← Хаб / QR</button>
+    <span id="role-badge" class="badge">HUB</span>
+  </div>
+  <div class="row">
+    <span id="sync-badge" class="badge">● Локально</span>
+    <button class="btn" onclick="fs()">⛶ Екран</button>
+  </div>
+</header>
 
-  const LS_BASE = 'wkf_base_url_v1';
-  const LS_DB   = 'wkf_fb_url_v1';
-  const LS_STATE= 'wkf_state_' + room;
+<div id="toast" class="toast hidden"></div>
 
-  if (qs.get('base')) localStorage.setItem(LS_BASE, qs.get('base'));
-  if (qs.get('db'))   localStorage.setItem(LS_DB, qs.get('db'));
+<!-- HUB -->
+<main id="v-hub" class="wrap">
+  <div style="text-align:center;margin:10px 0 20px">
+    <div class="badge" style="display:inline-block;margin-bottom:8px">● WKF Tournament System</div>
+    <h1 style="font-size:clamp(1.8rem,5vw,3rem);font-weight:900">
+      <span style="color:#ef4444">AKA</span> <span style="color:#64748b">VS</span> <span style="color:#3b82f6">AO</span>
+    </h1>
+    <p style="color:#94a3b8;font-size:13px;margin-top:4px">Скануйте QR-код з 4 телефонів суддів, пульта секретаря та ТВ</p>
+  </div>
 
-  const defaultState = () => ({
-    room,
-    durationSec: 180,
-    timerRemaining: 180,
-    timerEndAt: null,      // мс epoch — єдине джерело правди під час відліку
-    running: false,
-    akaScore: 0,
-    aoScore: 0,
-    senshu: null,          // 'aka' | 'ao' | null
-    akaPen: [0,0,0,0,0],   // C1,C2,C3,HC,H
-    aoPen:  [0,0,0,0,0],
-    votes: {},             // j1..j4: {type,ts}
-    lastFlash: null,       // {side,label,ts}
-    phase: 'NORMAL',       // NORMAL | HANTAI_READY | HANTAI_VOTING | FINAL_DECISION | FINISHED
-    hantaiVotes: {},       // j1..j4: 'aka' | 'ao'
-    winner: null,          // 'aka' | 'ao' | 'DRAW' | null
-    updatedAt: Date.now()
-  });
+  <div class="glass grid3" style="padding:14px;margin-bottom:16px">
+    <div><label>ID Татамі</label><input id="c-tatami" value="tatami1" onchange="saveCfg()"></div>
+    <div><label>Базова адреса сайту (для QR)</label><input id="c-url" placeholder="https://site.htmlsave.net/" onchange="saveCfg()"></div>
+    <div><label>Firebase Realtime DB URL</label><input id="c-fb" placeholder="https://xxx-default-rtdb.firebaseio.com" onchange="saveCfg()"></div>
+  </div>
 
-  let state = loadLocalState();
-  const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('wkf_' + room) : null;
-  let fbPollTimer = null;
-  let lastFlashTs = 0;
+  <div id="hub-cards" class="grid3"></div>
+</main>
 
-  function loadLocalState(){
-    try {
-      const raw = JSON.parse(localStorage.getItem(LS_STATE) || 'null');
-      return Object.assign(defaultState(), raw || {});
-    } catch { return defaultState(); }
-  }
-
-  function getBaseUrl(){
-    const saved = (localStorage.getItem(LS_BASE) || '').trim();
-    if (saved) return saved.split('#')[0].split('?')[0].replace(/\/+$/, '') + '/';
-    return location.href.split('#')[0].split('?')[0].replace(/[^/]*$/, '');
-  }
-
-  function getDbUrl(){
-    return (localStorage.getItem(LS_DB) || '').trim().replace(/\/+$/, '');
-  }
-
-  function roleUrl(r){
-    const u = new URL(getBaseUrl());
-    u.searchParams.set('role', r);
-    u.searchParams.set('room', room);
-    const db = getDbUrl();
-    if (db) u.searchParams.set('db', db);
-    return u.toString();
-  }
-
-  function computeRemaining(st = state, now = Date.now()){
-    if (st.running && typeof st.timerEndAt === 'number'){
-      return Math.max(0, (st.timerEndAt - now) / 1000);
-    }
-    return Math.max(0, Number(st.timerRemaining ?? st.durationSec ?? 180));
-  }
-
-  function fmtTime(sec){
-    const s = Math.max(0, Math.ceil(sec));
-    const m = Math.floor(s / 60);
-    const r = s % 60;
-    return String(m).padStart(2,'0') + ':' + String(r).padStart(2,'0');
-  }
-
-  async function fbPut(patch){
-    const db = getDbUrl();
-    if (!db) return;
-    try {
-      await fetch(`${db}/rooms/${encodeURIComponent(room)}.json`, {
-        method: 'PATCH',
-        headers: {'Content-Type':'application/json'},
-        body: JSON.stringify(patch)
-      });
-    } catch {}
-  }
-
-  async function fbGet(){
-    const db = getDbUrl();
-    if (!db) return null;
-    try {
-      const res = await fetch(`${db}/rooms/${encodeURIComponent(room)}.json?t=${Date.now()}`, {cache:'no-store'});
-      if (!res.ok) return null;
-      return await res.json();
-    } catch { return null; }
-  }
-
-  function applyRemoteState(remote){
-    if (!remote || typeof remote !== 'object') return;
-    const rTime = Number(remote.updatedAt || 0);
-    const lTime = Number(state.updatedAt || 0);
-    if (rTime < lTime && state.running) return;
-    state = Object.assign(defaultState(), remote);
-    localStorage.setItem(LS_STATE, JSON.stringify(state));
-    maybeTriggerFlash(state.lastFlash);
-    renderDynamic();
-  }
-
-  function saveAndSync(patch){
-    const now = Date.now();
-    state = Object.assign({}, state, patch, { room, updatedAt: now });
-    localStorage.setItem(LS_STATE, JSON.stringify(state));
-    if (bc) bc.postMessage({type:'state', state});
-    fbPut(Object.assign({}, patch, { updatedAt: now }));
-    maybeTriggerFlash(state.lastFlash);
-    renderDynamic();
-  }
-
-  function maybeTriggerFlash(fl){
-    if (!fl || !fl.ts || fl.ts === lastFlashTs) return;
-    if (Date.now() - fl.ts > 4000) return;
-    lastFlashTs = fl.ts;
-    const el = document.getElementById('flash');
-    el.className = 'flash show ' + (fl.side === 'ao' ? 'ao' : 'aka');
-    document.getElementById('flashMain').textContent = fl.label || '';
-    document.getElementById('flashSub').textContent = fl.sub || '';
-    clearTimeout(window._ft);
-    window._ft = setTimeout(() => { el.className = 'flash'; }, 1400);
-  }
-
-  if (bc){
-    bc.onmessage = (ev) => {
-      if (ev.data && ev.data.type === 'state') applyRemoteState(ev.data.state);
-    };
-  }
-
-  function startSyncLoop(){
-    clearInterval(fbPollTimer);
-    if (getDbUrl()){
-      fbPollTimer = setInterval(async () => {
-        const remote = await fbGet();
-        if (remote) applyRemoteState(remote);
-      }, 450);
-    }
-  }
-
-  // --- Логіка таймера та регламенту ---
-  function startTimer(){
-    const rem = computeRemaining(state);
-    if (rem <= 0) return;
-    saveAndSync({
-      running: true,
-      timerRemaining: rem,
-      timerEndAt: Date.now() + rem * 1000,
-      phase: state.phase === 'HANTAI_READY' ? 'HANTAI_READY' : 'NORMAL'
-    });
-  }
-
-  function pauseTimer(){
-    const rem = computeRemaining(state);
-    saveAndSync({
-      running: false,
-      timerRemaining: rem,
-      timerEndAt: null
-    });
-  }
-
-  function adjustTime(deltaSec){
-    const base = computeRemaining(state);
-    const next = Math.max(0, Math.min(600, base + deltaSec));
-    saveAndSync({
-      timerRemaining: next,
-      timerEndAt: state.running ? Date.now() + next * 1000 : null
-    });
-  }
-
-  function setExactTime(min, sec){
-    const total = Math.max(0, Math.min(600, (Number(min)||0)*60 + (Number(sec)||0)));
-    saveAndSync({
-      durationSec: total,
-      timerRemaining: total,
-      timerEndAt: state.running ? Date.now() + total * 1000 : null
-    });
-  }
-
-  function checkTimerFinish(){
-    if (!state.running) return;
-    const rem = computeRemaining(state);
-    if (rem <= 0){
-      const tied = state.akaScore === state.aoScore && !state.senshu;
-      saveAndSync({
-        running: false,
-        timerRemaining: 0,
-        timerEndAt: null,
-        phase: tied ? 'HANTAI_READY' : 'FINISHED',
-        winner: tied ? null : (state.senshu || (state.akaScore > state.aoScore ? 'aka' : 'ao'))
-      });
-    }
-  }
-
-  // --- Суддівські голоси (збіг 2+ за 1.5 сек) ---
-  const PTS = { YUKO:1, WAZARI:2, IPPON:3 };
-  function judgeVote(jRole, side, type){
-    const now = Date.now();
-    const votes = Object.assign({}, state.votes, { [jRole]: { side, type, ts: now } });
-    const match = Object.entries(votes).filter(([,v]) => v && v.side === side && v.type === type && (now - v.ts) <= 1500);
-    let patch = { votes };
-    if (match.length >= 2){
-      const add = PTS[type] || 1;
-      const cleared = Object.assign({}, votes);
-      for (const [k] of match) delete cleared[k];
-      patch = {
-        votes: cleared,
-        akaScore: side === 'aka' ? state.akaScore + add : state.akaScore,
-        aoScore:  side === 'ao'  ? state.aoScore + add : state.aoScore,
-        lastFlash: { side, label: `${side.toUpperCase()} ${type}`, sub: `Підтверджено (${match.length} судді)`, ts: now }
-      };
-    }
-    saveAndSync(patch);
-  }
-
-  function clearMyVote(jRole){
-    const votes = Object.assign({}, state.votes);
-    delete votes[jRole];
-    saveAndSync({ votes });
-  }
-
-  function hantaiVote(jRole, side){
-    const hv = Object.assign({}, state.hantaiVotes, { [jRole]: side });
-    let aka = 0, ao = 0;
-    Object.values(hv).forEach(v => { if (v==='aka') aka++; if (v==='ao') ao++; });
-    let phase = 'HANTAI_VOTING', winner = null;
-    if (aka >= 3 || ao >= 3){ phase = 'FINISHED'; winner = aka > ao ? 'aka' : 'ao'; }
-    else if (aka === 2 && ao === 2){ phase = 'FINAL_DECISION'; }
-    saveAndSync({ hantaiVotes: hv, phase, winner });
-  }
-
-  // --- Рендер ---
-  function render(){
-    const app = document.getElementById('app');
-    if (role === 'tv') renderTV(app);
-    else if (role === 'secretary') renderSecretary(app);
-    else if (/^j[1-4]$/.test(role)) renderJudge(app, role);
-    else renderHub(app);
-    startSyncLoop();
-  }
-
-  function renderHub(app){
-    const roles = ['tv','secretary','j1','j2','j3','j4'];
-    app.innerHTML = `<div class="wrap">
-      <div class="card" style="margin-bottom:12px">
-        <div class="row" style="justify-content:space-between">
-          <h2 style="margin:0">WKF Karate Hub</h2>
-          <span class="badge">Кімната: ${room}</span>
-        </div>
-        <div class="grid2" style="margin-top:12px">
-          <label class="mut">Базова адреса сайту<br><input id="inBase" style="width:100%;margin-top:4px" value="${getBaseUrl()}"></label>
-          <label class="mut">Firebase Realtime Database URL<br><input id="inDb" style="width:100%;margin-top:4px" placeholder="https://xxx-default-rtdb.firebaseio.com" value="${getDbUrl()}"></label>
-        </div>
-        <div class="row" style="margin-top:10px">
-          <button class="btn ok" id="btnSaveCfg">Зберегти налаштування</button>
-          <button class="btn warn" id="btnResetMatch">Новий бій (скинути стан)</button>
-        </div>
+<!-- TV -->
+<main id="v-tv" class="hidden" style="flex:1;display:flex;flex-direction:column;min-height:calc(100vh - 52px)">
+  <div class="grid2" style="flex:1;padding:10px;background:#020617">
+    <div class="aka">
+      <div>
+        <div class="row"><span style="font-size:clamp(1.6rem,4vw,3rem);font-weight:900">AKA</span><span id="tv-aka-s" class="senshu hidden">SENSHU</span></div>
+        <div id="tv-aka-n" style="font-size:clamp(1rem,2.5vw,1.8rem);font-weight:800;color:#fee2e2">БОЄЦЬ AKA</div>
       </div>
-      <div class="grid4">${roles.map(r => {
-        const url = roleUrl(r);
-        const qr = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(url)}`;
-        return `<div class="card" style="text-align:center">
-          <div style="font-weight:800;font-size:18px;margin-bottom:8px">${r.toUpperCase()}</div>
-          <img class="qr" src="${qr}" alt="${r}">
-          <div style="margin-top:10px"><a class="btn" style="display:inline-block;text-decoration:none" href="${url}" target="_blank">Відкрити</a></div>
-        </div>`;
-      }).join('')}</div>
-    </div>`;
-    document.getElementById('btnSaveCfg').onclick = () => {
-      localStorage.setItem(LS_BASE, document.getElementById('inBase').value.trim());
-      localStorage.setItem(LS_DB, document.getElementById('inDb').value.trim());
-      renderHub(app);
-    };
-    document.getElementById('btnResetMatch').onclick = () => {
-      const fresh = defaultState();
-      saveAndSync(fresh);
-    };
-  }
-
-  function penHtml(arr, labels){
-    return `<div class="pen-row">${labels.map((l,i)=>`<span class="pen ${arr[i]?'on':''}">${l}</span>`).join('')}</div>`;
-  }
-
-  function renderTV(app){
-    app.innerHTML = `<div class="tv">
-      <div class="tv-top">
-        <span class="badge">TATAMI: ${room}</span>
-        <span class="badge" id="tvPhase"></span>
-        <span class="badge" id="tvSync"></span>
+      <div id="tv-aka-sc" class="score-big mono">0</div>
+      <div id="tv-aka-p" class="row" style="justify-content:center"></div>
+    </div>
+    <div class="ao">
+      <div>
+        <div class="row"><span style="font-size:clamp(1.6rem,4vw,3rem);font-weight:900">AO</span><span id="tv-ao-s" class="senshu hidden">SENSHU</span></div>
+        <div id="tv-ao-n" style="font-size:clamp(1rem,2.5vw,1.8rem);font-weight:800;color:#dbeafe">БОЄЦЬ AO</div>
       </div>
-      <div class="clock" id="tvClock">03:00</div>
-      <div class="zones">
-        <div class="zone aka">
-          <div class="row" style="justify-content:space-between"><strong>AKA</strong><span id="tvSenshuAka"></span></div>
-          <div class="score" id="tvAka">0</div>
-          <div id="tvPenAka"></div>
-        </div>
-        <div class="zone ao">
-          <div class="row" style="justify-content:space-between"><strong>AO</strong><span id="tvSenshuAo"></span></div>
-          <div class="score" id="tvAo">0</div>
-          <div id="tvPenAo"></div>
-        </div>
-      </div>
-    </div>`;
-    renderDynamic();
-  }
+      <div id="tv-ao-sc" class="score-big mono">0</div>
+      <div id="tv-ao-p" class="row" style="justify-content:center"></div>
+    </div>
+  </div>
+  <div style="background:#020617;border-top:1px solid #1e293b;padding:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:16px">
+    <div id="tv-t" class="mono" style="font-size:clamp(2.8rem,7vw,4.6rem);font-weight:900">02:00</div>
+    <div id="tv-win" class="hidden senshu" style="font-size:clamp(1.1rem,3vw,1.8rem);padding:8px 16px"></div>
+  </div>
 
-  function renderSecretary(app){
-    app.innerHTML = `<div class="wrap">
-      <div class="card" style="margin-bottom:12px">
-        <div class="row" style="justify-content:space-between">
-          <h2 style="margin:0">Пульт секретаря (${room})</h2>
-          <span class="badge" id="secPhase"></span>
-        </div>
-        <div class="clock" id="secClock" style="font-size:74px;margin:8px 0">03:00</div>
-        <div class="row">
-          <button class="btn ok" id="btnStart">Start</button>
-          <button class="btn warn" id="btnPause">Pause</button>
-          <button class="btn" onclick="window._adj(-10)">-10с</button>
-          <button class="btn" onclick="window._adj(-1)">-1с</button>
-          <button class="btn" onclick="window._adj(1)">+1с</button>
-          <button class="btn" onclick="window._adj(10)">+10с</button>
-        </div>
-        <div class="row" style="margin-top:10px">
-          <input id="inMin" type="number" min="0" max="10" style="width:72px" placeholder="хв">
-          <input id="inSec" type="number" min="0" max="59" style="width:72px" placeholder="сек">
-          <button class="btn" id="btnSetTime">ОК</button>
-          <button class="btn warn" id="btnHantai">HANTAI</button>
-          <button class="btn" id="btnFinal">FINAL DECISION</button>
-          <button class="btn aka" id="btnWinAka">Перемога AKA</button>
-          <button class="btn ao" id="btnWinAo">Перемога AO</button>
-        </div>
+  <!-- Flash -->
+  <div id="tv-flash" class="overlay hidden">
+    <div id="fl-side" style="font-size:clamp(2rem,5vw,3.5rem);font-weight:900">AKA</div>
+    <div id="fl-sc" style="font-size:clamp(3.2rem,10vw,7.5rem);font-weight:900;line-height:1;margin:8px 0">YUKO · +1</div>
+    <div id="fl-j" style="font-size:clamp(1.2rem,3vw,2rem);font-weight:800;background:rgba(0,0,0,.35);padding:10px 22px;border-radius:16px">J1, J2</div>
+    <div style="margin-top:14px;font-size:14px;font-weight:700;opacity:.85">ОЧІКУЄ ПІДТВЕРДЖЕННЯ СЕКРЕТАРЯ</div>
+  </div>
+
+  <!-- Hantai -->
+  <div id="tv-han" class="overlay hidden" style="background:rgba(2,6,23,.96)">
+    <div id="th-title" style="font-size:clamp(3rem,10vw,7rem);font-weight:900;color:#facc15;letter-spacing:4px">HANTAI</div>
+    <div class="row" style="gap:24px;margin:20px 0">
+      <div style="padding:16px 32px;border-radius:22px;background:rgba(220,38,38,.25);border:2px solid #ef4444">
+        <div style="font-size:20px;font-weight:900;color:#f87171">AKA</div>
+        <div id="th-aka" class="mono" style="font-size:clamp(3rem,8vw,5.5rem);font-weight:900">0</div>
+      </div>
+      <div style="font-size:40px;font-weight:900;color:#64748b">:</div>
+      <div style="padding:16px 32px;border-radius:22px;background:rgba(37,99,235,.25);border:2px solid #3b82f6">
+        <div style="font-size:20px;font-weight:900;color:#60a5fa">AO</div>
+        <div id="th-ao" class="mono" style="font-size:clamp(3rem,8vw,5.5rem);font-weight:900">0</div>
+      </div>
+    </div>
+    <div id="th-sub" style="font-size:18px;font-weight:700;color:#cbd5e1">Очікування голосів суддів (J1–J4)</div>
+  </div>
+</main>
+
+<!-- SECRETARY -->
+<main id="v-sec" class="hidden wrap" style="display:flex;flex-direction:column;gap:14px">
+  <div id="s-pend" class="hidden glass" style="padding:14px;border:2px solid #facc15;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
+    <div>
+      <div style="font-size:11px;font-weight:900;color:#facc15">ЗБІГ 2+ СУДДІВ (1.5 СЕК)</div>
+      <div id="s-pend-txt" style="font-size:22px;font-weight:900"></div>
+    </div>
+    <div class="row">
+      <button class="btn btn-g" onclick="okPend()">✓ ЗАРАХУВАТИ</button>
+      <button class="btn" onclick="noPend()">✕ ВІДХИЛИТИ</button>
+    </div>
+  </div>
+
+  <div id="s-han" class="hidden glass" style="padding:14px;border:2px solid #f59e0b;display:flex;flex-direction:column;gap:10px">
+    <div class="row" style="justify-content:space-between">
+      <div>
+        <div style="font-size:11px;font-weight:900;color:#fbbf24">РІШЕННЯ СУДДІВ (WKF)</div>
+        <div id="s-han-st" style="font-size:18px;font-weight:900"></div>
+      </div>
+      <button id="s-han-x" class="btn" onclick="cancelHan()">✕ Скасувати</button>
+    </div>
+    <div class="row">
+      <button id="b-han" class="btn btn-a" onclick="startHan()">⚖ HANTAI</button>
+      <button id="b-fin" class="btn btn-v hidden" onclick="trigFin()">⚡ FINAL DECISION</button>
+      <div id="s-fin-pick" class="row hidden">
+        <button class="btn btn-r" onclick="finWin('aka')">ПЕРЕМОГА AKA</button>
+        <button class="btn btn-b" onclick="finWin('ao')">ПЕРЕМОГА AO</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="glass" style="padding:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
+    <div class="row">
+      <div id="s-t" class="mono" style="font-size:36px;font-weight:900">02:00</div>
+      <button id="s-tbtn" class="btn btn-p" onclick="togT()">▶ СТАРТ</button>
+      <button class="btn" onclick="rst()">↺ СКИНУТИ</button>
+    </div>
+    <div class="row">
+      <button class="btn" onclick="adjT(-10)">-10с</button>
+      <button class="btn" onclick="adjT(-1)">-1с</button>
+      <button class="btn" onclick="adjT(1)">+1с</button>
+      <button class="btn" onclick="adjT(10)">+10с</button>
+      <input id="e-m" type="number" min="0" max="59" placeholder="хв" style="width:52px;text-align:center">
+      <span>:</span>
+      <input id="e-s" type="number" min="0" max="59" placeholder="сек" style="width:52px;text-align:center">
+      <button class="btn btn-p" onclick="setCustomT()">OK</button>
+    </div>
+    <div class="row">
+      <button class="btn" onclick="setDur(60)">1:00</button>
+      <button class="btn" onclick="setDur(90)">1:30</button>
+      <button class="btn" onclick="setDur(120)">2:00</button>
+      <button class="btn" onclick="setDur(180)">3:00</button>
+    </div>
+  </div>
+
+  <div class="grid2 grid2-m">
+    <div class="glass" style="padding:14px;border-color:rgba(239,68,68,.45);display:flex;flex-direction:column;gap:10px">
+      <div class="row" style="justify-content:space-between">
+        <input id="s-aka-n" value="БОЄЦЬ AKA" onchange="updN()" style="flex:1;color:#f87171;text-transform:uppercase">
+        <div id="s-aka-sc" class="mono" style="font-size:34px;font-weight:900">0</div>
+      </div>
+      <div class="grid3" style="grid-template-columns:repeat(3,1fr);gap:8px">
+        <button class="btn btn-r" onclick="addS('aka',1)">+1 Yuko</button>
+        <button class="btn btn-r" onclick="addS('aka',2)">+2 Waza</button>
+        <button class="btn btn-r" onclick="addS('aka',3)">+3 Ippon</button>
       </div>
       <div class="grid2">
-        <div class="card">
-          <h3 style="margin-top:0;color:var(--aka)">AKA: <span id="secAka">0</span></h3>
-          <div class="row">
-            <button class="btn aka" onclick="window._sc('aka',1)">+1</button>
-            <button class="btn aka" onclick="window._sc('aka',2)">+2</button>
-            <button class="btn aka" onclick="window._sc('aka',3)">+3</button>
-            <button class="btn" onclick="window._sc('aka',-1)">-1</button>
-            <button class="btn warn" onclick="window._senshu('aka')">SENSHU</button>
-          </div>
-        </div>
-        <div class="card">
-          <h3 style="margin-top:0;color:var(--ao)">AO: <span id="secAo">0</span></h3>
-          <div class="row">
-            <button class="btn ao" onclick="window._sc('ao',1)">+1</button>
-            <button class="btn ao" onclick="window._sc('ao',2)">+2</button>
-            <button class="btn ao" onclick="window._sc('ao',3)">+3</button>
-            <button class="btn" onclick="window._sc('ao',-1)">-1</button>
-            <button class="btn warn" onclick="window._senshu('ao')">SENSHU</button>
-          </div>
-        </div>
+        <button class="btn" onclick="addS('aka',-1)">-1 бал</button>
+        <button class="btn btn-a" onclick="togSen('aka')">★ SENSHU</button>
       </div>
-    </div>`;
-    document.getElementById('btnStart').onclick = startTimer;
-    document.getElementById('btnPause').onclick = pauseTimer;
-    document.getElementById('btnSetTime').onclick = () => setExactTime(document.getElementById('inMin').value, document.getElementById('inSec').value);
-    document.getElementById('btnHantai').onclick = () => saveAndSync({running:false, timerEndAt:null, phase:'HANTAI_VOTING', hantaiVotes:{}});
-    document.getElementById('btnFinal').onclick = () => saveAndSync({running:false, timerEndAt:null, phase:'FINAL_DECISION'});
-    document.getElementById('btnWinAka').onclick = () => saveAndSync({running:false, timerEndAt:null, phase:'FINISHED', winner:'aka'});
-    document.getElementById('btnWinAo').onclick = () => saveAndSync({running:false, timerEndAt:null, phase:'FINISHED', winner:'ao'});
-    window._adj = adjustTime;
-    window._sc = (side, d) => saveAndSync(side==='aka' ? {akaScore:Math.max(0,state.akaScore+d)} : {aoScore:Math.max(0,state.aoScore+d)});
-    window._senshu = (side) => saveAndSync({senshu: state.senshu === side ? null : side});
-    renderDynamic();
-  }
+      <div id="s-aka-p" class="grid5"></div>
+    </div>
 
-  function renderJudge(app, jRole){
-    app.innerHTML = `<div class="wrap">
-      <div class="card" style="margin-bottom:12px">
-        <div class="row" style="justify-content:space-between">
-          <h2 style="margin:0">Суддя ${jRole.toUpperCase()}</h2>
-          <span class="badge" id="jPhase"></span>
-        </div>
-        <div id="jNormal" class="grid2" style="margin-top:12px">
-          <div class="card" style="border-color:var(--aka)">
-            <h3 style="margin:0 0 8px;color:var(--aka)">AKA</h3>
-            <div class="row">
-              <button class="btn aka j-btn" onclick="window._jv('aka','YUKO')">YUKO</button>
-              <button class="btn aka j-btn" onclick="window._jv('aka','WAZARI')">WAZARI</button>
-              <button class="btn aka j-btn" onclick="window._jv('aka','IPPON')">IPPON</button>
-            </div>
-          </div>
-          <div class="card" style="border-color:var(--ao)">
-            <h3 style="margin:0 0 8px;color:var(--ao)">AO</h3>
-            <div class="row">
-              <button class="btn ao j-btn" onclick="window._jv('ao','YUKO')">YUKO</button>
-              <button class="btn ao j-btn" onclick="window._jv('ao','WAZARI')">WAZARI</button>
-              <button class="btn ao j-btn" onclick="window._jv('ao','IPPON')">IPPON</button>
-            </div>
-          </div>
-        </div>
-        <div id="jHantai" class="grid2" style="display:none;margin-top:12px">
-          <button class="btn aka j-btn" onclick="window._hv('aka')">HANTAI: AKA</button>
-          <button class="btn ao j-btn" onclick="window._hv('ao')">HANTAI: AO</button>
-        </div>
-        <div class="row" style="margin-top:12px">
-          <button class="btn warn" onclick="window._clr()">↺ Скинути мій бал</button>
-        </div>
+    <div class="glass" style="padding:14px;border-color:rgba(59,130,246,.45);display:flex;flex-direction:column;gap:10px">
+      <div class="row" style="justify-content:space-between">
+        <input id="s-ao-n" value="БОЄЦЬ AO" onchange="updN()" style="flex:1;color:#60a5fa;text-transform:uppercase">
+        <div id="s-ao-sc" class="mono" style="font-size:34px;font-weight:900">0</div>
       </div>
-    </div>`;
-    window._jv = (side, type) => judgeVote(jRole, side, type);
-    window._hv = (side) => hantaiVote(jRole, side);
-    window._clr = () => clearMyVote(jRole);
-    renderDynamic();
-  }
+      <div class="grid3" style="grid-template-columns:repeat(3,1fr);gap:8px">
+        <button class="btn btn-b" onclick="addS('ao',1)">+1 Yuko</button>
+        <button class="btn btn-b" onclick="addS('ao',2)">+2 Waza</button>
+        <button class="btn btn-b" onclick="addS('ao',3)">+3 Ippon</button>
+      </div>
+      <div class="grid2">
+        <button class="btn" onclick="addS('ao',-1)">-1 бал</button>
+        <button class="btn btn-a" onclick="togSen('ao')">★ SENSHU</button>
+      </div>
+      <div id="s-ao-p" class="grid5"></div>
+    </div>
+  </div>
+</main>
 
-  function renderDynamic(){
-    const rem = computeRemaining(state);
-    const tStr = fmtTime(rem);
-    const pLabels = ['C1','C2','C3','HC','H'];
-    const phaseTxt = state.phase === 'FINISHED'
-      ? `WINNER: ${(state.winner||'').toUpperCase()}`
-      : state.phase;
+<!-- JUDGE -->
+<main id="v-j" class="hidden" style="flex:1;display:flex;flex-direction:column;gap:10px;padding:12px;max-width:560px;width:100%;margin:0 auto;min-height:calc(100vh - 52px)">
+  <div style="text-align:center">
+    <div id="j-title" style="font-size:20px;font-weight:900">СУДДЯ J1</div>
+    <div style="font-size:12px;color:#94a3b8">Збіг 2+ суддів за 1.5 сек висвітить бал на ТВ</div>
+  </div>
 
-    const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-    setTxt('tvClock', tStr);
-    setTxt('secClock', tStr);
-    setTxt('tvAka', state.akaScore);
-    setTxt('tvAo', state.aoScore);
-    setTxt('secAka', state.akaScore);
-    setTxt('secAo', state.aoScore);
-    setTxt('tvPhase', phaseTxt);
-    setTxt('secPhase', phaseTxt);
-    setTxt('jPhase', phaseTxt);
-    setTxt('tvSync', getDbUrl() ? 'Firebase ON' : 'Local only');
+  <div id="j-norm" class="grid2" style="flex:1">
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="text-align:center;font-weight:900;color:#f87171">AKA</div>
+      <button class="jbtn" style="background:linear-gradient(#ef4444,#b91c1c)" onclick="vote('aka',1)"><span style="font-size:26px">YUKO</span><small>+1 БАЛ</small></button>
+      <button class="jbtn" style="background:linear-gradient(#dc2626,#991b1b)" onclick="vote('aka',2)"><span style="font-size:22px">WAZA-ARI</span><small>+2 БАЛИ</small></button>
+      <button class="jbtn" style="background:linear-gradient(#b91c1c,#450a0a)" onclick="vote('aka',3)"><span style="font-size:26px">IPPON</span><small>+3 БАЛИ</small></button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="text-align:center;font-weight:900;color:#60a5fa">AO</div>
+      <button class="jbtn" style="background:linear-gradient(#3b82f6,#1d4ed8)" onclick="vote('ao',1)"><span style="font-size:26px">YUKO</span><small>+1 БАЛ</small></button>
+      <button class="jbtn" style="background:linear-gradient(#2563eb,#1e40af)" onclick="vote('ao',2)"><span style="font-size:22px">WAZA-ARI</span><small>+2 БАЛИ</small></button>
+      <button class="jbtn" style="background:linear-gradient(#1d4ed8,#172554)" onclick="vote('ao',3)"><span style="font-size:26px">IPPON</span><small>+3 БАЛИ</small></button>
+    </div>
+  </div>
 
-    const sAka = document.getElementById('tvSenshuAka');
-    const sAo  = document.getElementById('tvSenshuAo');
-    if (sAka) sAka.innerHTML = state.senshu === 'aka' ? '<span class="senshu">SENSHU</span>' : '';
-    if (sAo)  sAo.innerHTML  = state.senshu === 'ao'  ? '<span class="senshu">SENSHU</span>' : '';
+  <div id="j-last" class="glass" style="text-align:center;padding:9px;font-size:12px;font-weight:700;color:#cbd5e1">Очікування натискання...</div>
+  <button id="j-rst" class="btn" style="padding:12px;font-size:14px" onclick="cancelVote()">↺ Скинути мій бал</button>
 
-    const pAka = document.getElementById('tvPenAka');
-    const pAo  = document.getElementById('tvPenAo');
-    if (pAka) pAka.innerHTML = penHtml(state.akaPen || [0,0,0,0,0], pLabels);
-    if (pAo)  pAo.innerHTML  = penHtml(state.aoPen  || [0,0,0,0,0], pLabels);
+  <div id="j-han" class="hidden" style="flex:1;display:flex;flex-direction:column;gap:12px">
+    <div style="text-align:center;font-size:26px;font-weight:900;color:#facc15">HANTAI</div>
+    <div class="grid2" style="flex:1">
+      <button class="jbtn" style="background:linear-gradient(#ef4444,#7f1d1d);border:2px solid #f87171" onclick="hVote('aka')"><span style="font-size:44px">AKA</span><small>ЧЕРВОНИЙ</small></button>
+      <button class="jbtn" style="background:linear-gradient(#3b82f6,#1e3a8a);border:2px solid #60a5fa" onclick="hVote('ao')"><span style="font-size:44px">AO</span><small>СИНІЙ</small></button>
+    </div>
+    <div id="j-han-st" class="glass" style="text-align:center;padding:10px;font-size:13px;font-weight:800;color:#fcd34d">Очікування вашого голосу...</div>
+  </div>
+</main>
 
-    const jNorm = document.getElementById('jNormal');
-    const jHan  = document.getElementById('jHantai');
-    if (jNorm && jHan){
-      const isHantai = state.phase === 'HANTAI_VOTING' || state.phase === 'FINAL_DECISION';
-      jNorm.style.display = isHantai ? 'none' : 'grid';
-      jHan.style.display  = isHantai ? 'grid' : 'none';
-    }
-  }
-
-  setInterval(() => {
-    checkTimerFinish();
-    renderDynamic();
-  }, 120);
-
+<script>
+const ROLES=[['tv','Головне Табло (TV)','Екран залу'],['secretary','Пульт Секретаря','Таймер і рішення'],['j1','Суддя 1 (J1)','Пульт телефону'],['j2','Суддя 2 (J2)','Пульт телефону'],['j3','Суддя 3 (J3)','Пульт телефону'],['j4','Суддя 4 (J4)','Пульт телефону']];
+const PEN=['C1','C2','C3','HC','H'];
+const SL={1:'YUKO · +1',2:'WAZA-ARI · +2',3:'IPPON · +3'};
+let role='hub',tid='tatami1',burl=location.href.split('?')[0].split('#')[0],fb='',bc=null,ti=null,fbT=null,ac=null,lastBeep='';
+try{tid=localStorage.getItem('wkf_tid')||tid;burl=localStorage.getItem('wkf_url')||burl;fb=localStorage.getItem('wkf_fb')||'';}catch(e){}
+let S={aka:{n:'БОЄЦЬ AKA',s:0,sn:false,p:0},ao:{n:'БОЄЦЬ AO',s:0,sn:false,p:0},t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,win:null,han:{on:false,fin:false,v:{}},upd:0};
+const $=id=>document.getElementById(id);
+const fmt=s=>{const v=Math.max(0,Math.ceil(s));return String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0');};
+function curSec(st=S){
+  if(st.t&&st.t.run&&typeof st.t.endAt==='number')return Math.max(0,(st.t.endAt-Date.now())/1000);
+  return Math.max(0,Number(st.t?.sec??120));
+}
+function toast(m){const e=$('toast');e.textContent=m;e.classList.remove('hidden');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.add('hidden'),2200);}
+function beep(f=880,d=.14){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.stop(ac.currentTime+d);}catch(e){}}
+function normState(d){
+  const m=Object.assign({aka:{n:'БОЄЦЬ AKA',s:0,sn:false,p:0},ao:{n:'БОЄЦЬ AO',s:0,sn:false,p:0},t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,win:null,han:{on:false,fin:false,v:{}},upd:0},d||{});
+  m.aka=Object.assign({n:'БОЄЦЬ AKA',s:0,sn:false,p:0},m.aka||{});
+  m.ao=Object.assign({n:'БОЄЦЬ AO',s:0,sn:false,p:0},m.ao||{});
+  m.t=Object.assign({sec:120,def:120,run:false,endAt:null},m.t||{});
+  m.han=Object.assign({on:false,fin:false,v:{}},m.han||{});
+  return m;
+}
+function acceptRemote(d){
+  if(!d||!d.aka)return;
+  const r=normState(d);
+  if((r.upd||0)<(S.upd||0))return;
+  S=r;render();
+}
+function sync(){
+  try{if(bc)bc.close();if(window.BroadcastChannel){bc=new BroadcastChannel('wkf_'+tid);bc.onmessage=e=>{if(e.data)acceptRemote(e.data);};}}catch(e){bc=null;}
+  try{const x=localStorage.getItem('wkf_s_'+tid);if(x)acceptRemote(JSON.parse(x));}catch(e){}
+  $('sync-badge').textContent=fb?'● Хмара':'● Локально';
+  clearInterval(fbT);
+  if(fb){const c=fb.replace(/\/$/,'');fbT=setInterval(()=>fetch(`${c}/wkf/${tid}.json?t=${Date.now()}`,{cache:'no-store'}).then(r=>r.json()).then(d=>acceptRemote(d)).catch(()=>{}),650);}
+}
+function pub(){
+  S.upd=Date.now();
+  try{localStorage.setItem('wkf_s_'+tid,JSON.stringify(S));}catch(e){}
+  try{if(bc)bc.postMessage(S);}catch(e){}
+  if(fb){const c=fb.replace(/\/$/,'');fetch(`${c}/wkf/${tid}.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(S)}).catch(()=>{});}
   render();
-})();
+}
+function saveCfg(){
+  tid=$('c-tatami').value.trim()||'tatami1';
+  burl=$('c-url').value.trim()||burl;
+  fb=$('c-fb').value.trim();
+  try{localStorage.setItem('wkf_tid',tid);localStorage.setItem('wkf_url',burl);localStorage.setItem('wkf_fb',fb);}catch(e){}
+  sync();hub();toast('Збережено');
+}
+function go(r){
+  role=r;['v-hub','v-tv','v-sec','v-j'].forEach(i=>$(i).classList.add('hidden'));
+  if(r.startsWith('j')){$('v-j').classList.remove('hidden');$('j-title').textContent='СУДДЯ '+r.toUpperCase();}
+  else if(r==='secretary')$('v-sec').classList.remove('hidden');
+  else $('v-'+r).classList.remove('hidden');
+  $('role-badge').textContent=r.toUpperCase();
+  if(r==='hub')hub();
+  render();
+}
+function hub(){
+  const c=$('hub-cards');c.innerHTML='';
+  ROLES.forEach(([id,t,d])=>{
+    const u=`${burl}${burl.includes('?')?'&':'?'}role=${id}&tatami=${encodeURIComponent(tid)}`;
+    const qr=`https://api.qrserver.com/v1/create-qr-code/?size=132x132&data=${encodeURIComponent(u)}`;
+    const el=document.createElement('div');el.className='glass';
+    el.style.cssText='padding:14px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px';
+    el.innerHTML=`<div><div style="font-weight:900;font-size:16px">${t}</div><div style="font-size:11px;color:#94a3b8">${d}</div></div><div class="qr"><img src="${qr}" width="132" height="132" alt="QR" style="border-radius:8px" onerror="this.alt='QR'"></div><div class="row" style="width:100%"><button class="btn btn-p" style="flex:1" onclick="go('${id}')">Відкрити тут</button><button class="btn" onclick="cp('${u.replace(/'/g,"\\'")}')">Копія</button></div>`;
+    c.appendChild(el);
+  });
+}
+function cp(t){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('✓ Скопійовано');}catch(e){}document.body.removeChild(a);}
+function fs(){document.fullscreenElement?document.exitFullscreen?.():document.documentElement.requestFullscreen?.().catch(()=>{});}
+function vote(side,pts){
+  const j=role.toUpperCase(),now=Date.now();if(!S.v)S.v={};S.v[j]={side,pts,ts:now};
+  const m=Object.entries(S.v).filter(([_,v])=>v&&v.side===side&&v.pts===pts&&now-v.ts<=1500).map(([k])=>k);
+  if(m.length>=2){S.pend={side,pts,j:m,ts:now};beep(980,.2);}
+  $('j-last').textContent=`Відправлено: ${side.toUpperCase()} · ${SL[pts]}`;
+  pub();
+}
+function cancelVote(){
+  const j=role.toUpperCase();if(S.v&&S.v[j])delete S.v[j];
+  if(S.pend&&S.pend.j&&S.pend.j.includes(j)){
+    const now=Date.now(),r=Object.entries(S.v||{}).filter(([_,v])=>v&&v.side===S.pend.side&&v.pts===S.pend.pts&&now-v.ts<=1500).map(([k])=>k);
+    if(r.length>=2)S.pend.j=r;else S.pend=null;
+  }
+  $('j-last').textContent='Бал скинуто';beep(440,.12);pub();
+}
+function okPend(){if(!S.pend)return;S[S.pend.side].s=Math.max(0,S[S.pend.side].s+S.pend.pts);S.pend=null;S.v={};beep(1200,.15);pub();}
+function noPend(){S.pend=null;S.v={};pub();}
+function addS(side,d){S[side].s=Math.max(0,S[side].s+d);pub();}
+function togSen(side){const n=!S[side].sn;S.aka.sn=S.ao.sn=false;S[side].sn=n;pub();}
+function setP(side,i){S[side].p=S[side].p===i+1?i:i+1;if(S[side].p>=5){S.win=side==='aka'?'AO (HANSOKU)':'AKA (HANSOKU)';S.t.run=false;S.t.endAt=null;}else S.win=null;pub();}
+function updN(){S.aka.n=$('s-aka-n').value||'БОЄЦЬ AKA';S.ao.n=$('s-ao-n').value||'БОЄЦЬ AO';pub();}
+function setDur(sec){S.t.run=false;S.t.endAt=null;S.t.def=sec;S.t.sec=sec;S.win=null;lastBeep='';pub();}
+function adjT(d){
+  const rem=Math.max(0,curSec()+d);
+  S.t.sec=rem;
+  S.t.endAt=S.t.run&&rem>0?Date.now()+rem*1000:null;
+  if(rem>0){S.win=null;lastBeep='';}
+  pub();
+}
+function setCustomT(){
+  const m=Math.max(0,parseInt($('e-m').value,10)||0),s=Math.max(0,Math.min(59,parseInt($('e-s').value,10)||0)),tot=m*60+s;
+  S.t.run=false;S.t.endAt=null;S.t.sec=tot;if(tot>0){S.t.def=tot;S.win=null;lastBeep='';}$('e-m').value='';$('e-s').value='';pub();toast('Час: '+fmt(tot));
+}
+function togT(){
+  if(S.t.run){
+    S.t.sec=curSec();
+    S.t.run=false;
+    S.t.endAt=null;
+  }else{
+    const rem=curSec();
+    if(rem<=0)return;
+    S.t.sec=rem;
+    S.t.run=true;
+    S.t.endAt=Date.now()+rem*1000;
+    lastBeep='';
+  }
+  pub();
+}
+function rst(){S.aka.s=S.aka.p=S.ao.s=S.ao.p=0;S.aka.sn=S.ao.sn=false;S.t.sec=S.t.def;S.t.run=false;S.t.endAt=null;S.v={};S.pend=null;S.win=null;S.han={on:false,fin:false,v:{}};lastBeep='';pub();}
+function startHan(){S.t.sec=curSec();S.t.run=false;S.t.endAt=null;S.pend=null;S.win=null;S.han={on:true,fin:false,v:{}};beep(740,.22);pub();}
+function cancelHan(){S.han={on:false,fin:false,v:{}};pub();}
+function trigFin(){S.han.on=true;S.han.fin=true;beep(520,.25);pub();}
+function finWin(side){S.win=side.toUpperCase()+' (FINAL DECISION)';S.han={on:false,fin:false,v:{}};beep(1100,.22);pub();}
+function hVote(side){
+  const j=role.toUpperCase();if(!S.han)S.han={on:true,fin:false,v:{}};if(!S.han.v)S.han.v={};S.han.v[j]=side;
+  const vs=Object.values(S.han.v),ak=vs.filter(x=>x==='aka').length,ao=vs.filter(x=>x==='ao').length;
+  if(ak>=3){S.win=`AKA (HANTAI ${ak}-${ao})`;S.han.on=false;beep(1100,.28);}
+  else if(ao>=3){S.win=`AO (HANTAI ${ao}-${ak})`;S.han.on=false;beep(1100,.28);}
+  else beep(880,.12);
+  pub();
+}
+function render(){
+  const rem=curSec();
+  const remInt=Math.ceil(rem);
+  $('tv-aka-n').textContent=S.aka.n;$('tv-ao-n').textContent=S.ao.n;
+  $('tv-aka-sc').textContent=S.aka.s;$('tv-ao-sc').textContent=S.ao.s;
+  $('tv-aka-s').classList.toggle('hidden',!S.aka.sn);$('tv-ao-s').classList.toggle('hidden',!S.ao.sn);
+  $('tv-t').textContent=fmt(rem);
+  const w=$('tv-win');if(S.win){w.textContent='ПЕРЕМОГА: '+S.win;w.classList.remove('hidden');}else w.classList.add('hidden');
+  ['aka','ao'].forEach(sd=>{
+    $(`tv-${sd}-p`).innerHTML=PEN.map((l,i)=>`<span class="pen ${i<S[sd].p?'on':''}">${l}</span>`).join('');
+    $(`s-${sd}-p`).innerHTML=PEN.map((l,i)=>`<button class="btn ${i<S[sd].p?'btn-a':''}" style="padding:7px 2px;font-size:11px" onclick="setP('${sd}',${i})">${l}</button>`).join('');
+  });
+  const fl=$('tv-flash');
+  if(S.pend){fl.className='overlay';fl.style.background=S.pend.side==='aka'?'rgba(185,28,28,.96)':'rgba(29,78,216,.96)';$('fl-side').textContent=S.pend.side.toUpperCase();$('fl-sc').textContent=SL[S.pend.pts];$('fl-j').textContent=S.pend.j.join(', ');}
+  else fl.className='overlay hidden';
+  $('s-aka-sc').textContent=S.aka.s;$('s-ao-sc').textContent=S.ao.s;$('s-t').textContent=fmt(rem);
+  $('s-tbtn').textContent=S.t.run?'⏸ ПАУЗА':'▶ СТАРТ';
+  $('s-pend').classList.toggle('hidden',!S.pend);
+  if(S.pend)$('s-pend-txt').textContent=`${S.pend.side.toUpperCase()} · ${SL[S.pend.pts]} (${S.pend.j.join(', ')})`;
+
+  const h=S.han||{on:false,fin:false,v:{}},hv=h.v||{},vs=Object.values(hv),ak=vs.filter(x=>x==='aka').length,ao=vs.filter(x=>x==='ao').length;
+  const tie=remInt===0&&!S.t.run&&S.aka.s===S.ao.s&&!S.aka.sn&&!S.ao.sn&&!S.win,two=h.on&&ak===2&&ao===2;
+  $('tv-han').classList.toggle('hidden',!h.on);
+  if(h.on){$('th-aka').textContent=ak;$('th-ao').textContent=ao;$('th-title').textContent=h.fin?'FINAL DECISION':'HANTAI';$('th-sub').textContent=h.fin?'Рішення рефері (2 : 2)':two?'Нічия 2:2 — очікується FINAL DECISION':`Проголосувало: ${vs.length} / 4`;}
+  const showSH=tie||h.on;$('s-han').classList.toggle('hidden',!showSH);
+  if(showSH){
+    $('b-han').classList.toggle('hidden',h.on);$('s-han-x').classList.toggle('hidden',!h.on);
+    $('b-fin').classList.toggle('hidden',!(two&&!h.fin));$('s-fin-pick').classList.toggle('hidden',!h.fin);
+    $('s-han-st').textContent=h.fin?'Оберіть переможця:':two?'Рахунок 2–2! Натисніть FINAL DECISION':h.on?`HANTAI · AKA ${ak} : ${ao} AO`:'Нічия без Senshu — запустіть HANTAI';
+  }
+  const jh=h.on&&!h.fin;
+  $('j-han').classList.toggle('hidden',!jh);$('j-norm').classList.toggle('hidden',jh);$('j-last').classList.toggle('hidden',jh);$('j-rst').classList.toggle('hidden',jh);
+  if(jh){const mv=hv[role.toUpperCase()];$('j-han-st').textContent=mv?`Ваш голос: ${mv.toUpperCase()}`:'Очікування вашого голосу...';}
+}
+function startT(){
+  clearInterval(ti);
+  ti=setInterval(()=>{
+    if(!S.t.run)return;
+    const rem=curSec();
+    const remInt=Math.ceil(rem);
+    if(remInt===15&&lastBeep!=='15'){lastBeep='15';beep(660,.28);}
+    if(rem<=0){
+      S.t.sec=0;S.t.run=false;S.t.endAt=null;
+      if(lastBeep!=='0'){lastBeep='0';beep(660,.28);}
+      pub();
+      return;
+    }
+    render();
+  },150);
+}
+window.addEventListener('DOMContentLoaded',()=>{
+  $('c-tatami').value=tid;$('c-url').value=burl;$('c-fb').value=fb;
+  const qp=new URLSearchParams(location.search);
+  const qt=qp.get('tatami');if(qt){tid=qt;$('c-tatami').value=tid;}
+  sync();hub();render();startT();
+  const r=qp.get('role');
+  if(r&&['tv','secretary','j1','j2','j3','j4'].includes(r))go(r);
+});
 </script>
 </body>
 </html>
