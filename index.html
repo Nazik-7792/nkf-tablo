@@ -42,14 +42,14 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 .pen.on{background:#facc15;color:#000;border-color:#fde047}
 .overlay{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;animation:pop .22s ease}
 .overlay.split{padding:0;flex-direction:row;align-items:stretch;justify-content:stretch;background:#020617}
-.award-banner{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:65;pointer-events:none;display:flex;align-items:center;gap:14px;padding:16px 34px;border-radius:24px;font-weight:900;font-size:clamp(2rem,6vw,4.4rem);letter-spacing:1.5px;box-shadow:0 20px 50px rgba(0,0,0,.65),0 0 0 2px rgba(255,255,255,.28);animation:awardPop .26s ease}
-.award-banner.aka{background:linear-gradient(135deg,#dc2626,#7f1d1d);color:#fff}
-.award-banner.ao{background:linear-gradient(135deg,#2563eb,#1e3a8a);color:#fff}
-.award-banner.split{background:#0f172a;color:#fff;padding:12px 18px;gap:12px}
-.award-chip{padding:8px 18px;border-radius:16px}
-.award-chip.aka{background:#dc2626}
-.award-chip.ao{background:#2563eb}
-@keyframes awardPop{0%{transform:translate(-50%,-12px) scale(.92);opacity:0}100%{transform:translate(-50%,0) scale(1);opacity:1}}
+.award-banner{position:fixed;inset:0;z-index:65;pointer-events:none;display:flex;align-items:center;justify-content:center;gap:24px;padding:24px;text-align:center;font-weight:900;font-size:clamp(3.2rem,12vw,9.5rem);letter-spacing:3px;animation:awardFullPop .22s ease}
+.award-banner.aka{background:radial-gradient(circle at 50% 45%,#ef4444 0%,#b91c1c 62%,#450a0a 100%);color:#fff;text-shadow:0 12px 36px rgba(0,0,0,.55)}
+.award-banner.ao{background:radial-gradient(circle at 50% 45%,#3b82f6 0%,#1d4ed8 62%,#172554 100%);color:#fff;text-shadow:0 12px 36px rgba(0,0,0,.55)}
+.award-banner.split{background:#020617;color:#fff;padding:0;gap:0;flex-direction:row;align-items:stretch}
+.award-chip{flex:1;display:flex;align-items:center;justify-content:center;padding:24px;font-size:clamp(2.4rem,8vw,6.2rem)}
+.award-chip.aka{background:radial-gradient(circle at 50% 45%,#ef4444 0%,#991b1b 100%);border-right:2px solid rgba(255,255,255,.22)}
+.award-chip.ao{background:radial-gradient(circle at 50% 45%,#3b82f6 0%,#1e3a8a 100%)}
+@keyframes awardFullPop{0%{transform:scale(.95);opacity:0}100%{transform:scale(1);opacity:1}}
 .split-row{display:flex;width:100%;height:100%}
 .split-half{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;position:relative}
 .split-aka{background:repeating-linear-gradient(115deg,rgba(255,255,255,.04) 0 2px,transparent 2px 10px),radial-gradient(circle at 50% 45%,#ef4444 0%,#dc2626 58%,#991b1b 100%);border-right:2px solid rgba(255,255,255,.22)}
@@ -64,7 +64,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:99;padding:10px 18px;border-radius:14px;background:#0f172a;border:1px solid #6366f1;color:#fff;font-weight:800;font-size:13px;box-shadow:0 12px 30px rgba(0,0,0,.6)}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .qr{background:#fff;padding:8px;border-radius:14px;width:148px;height:148px;display:flex;align-items:center;justify-content:center}
-@media(max-width:680px){.grid2-m{grid-template-columns:1fr}.overlay.split{flex-direction:column}.split-row{flex-direction:column}.split-aka{border-right:none;border-bottom:2px solid rgba(255,255,255,.22)}}
+@media(max-width:680px){.grid2-m{grid-template-columns:1fr}.overlay.split{flex-direction:column}.split-row{flex-direction:column}.split-aka{border-right:none;border-bottom:2px solid rgba(255,255,255,.22)}.award-banner.split{flex-direction:column}.award-chip.aka{border-right:none;border-bottom:2px solid rgba(255,255,255,.22)}}
 </style>
 </head>
 <body>
@@ -360,6 +360,19 @@ function normState(d){
   m.award=normAward(m.award);
   return m;
 }
+function checkGapWin(){
+  if(S.win)return;
+  const diff=S.aka.s-S.ao.s;
+  if(Math.abs(diff)>=8){
+    S.t.sec=curSec();
+    S.t.run=false;
+    S.t.endAt=null;
+    S.pend=null;
+    S.han={on:false,fin:false,v:{}};
+    S.win=(diff>0?'AKA':'AO')+' (8+ GAP)';
+    beep(1250,.28);
+  }
+}
 function fbBase(){return fb.replace(/\/$/,'');}
 function isJudgeOnline(j){
   const ts=Number(S.online?.[j]||0);
@@ -636,7 +649,8 @@ function okPend(onlySide){
     S[S.pend.side].s=Math.max(0,S[S.pend.side].s+pts);
     award={mode:'single',side:S.pend.side,pts,until:now+2600};
   }
-  S.award=award;
+  checkGapWin();
+  S.award=S.win?null:award;
   clearAllVotesRemote();
   beep(1200,.15);
   pubState();
@@ -645,7 +659,16 @@ function noPend(){
   clearAllVotesRemote();
   pubState();
 }
-function addS(side,d){S[side].s=Math.max(0,S[side].s+d);pubState();}
+function addS(side,d){
+  S[side].s=Math.max(0,S[side].s+d);
+  checkGapWin();
+  if(d>0&&!S.win){
+    S.award={mode:'single',side,pts:Math.min(3,Math.max(1,d)),until:Date.now()+2600};
+  }else if(d<0){
+    S.award=null;
+  }
+  pubState();
+}
 function togSen(side){const n=!S[side].sn;S.aka.sn=S.ao.sn=false;S[side].sn=n;pubState();}
 function setP(side,i){S[side].p=S[side].p===i+1?i:i+1;if(S[side].p>=5){S.win=side==='aka'?'AO (HANSOKU)':'AKA (HANSOKU)';S.t.run=false;S.t.endAt=null;}else S.win=null;pubState();}
 function updN(){S.aka.n=$('s-aka-n').value||'БОЄЦЬ AKA';S.ao.n=$('s-ao-n').value||'БОЄЦЬ AO';pubState();}
