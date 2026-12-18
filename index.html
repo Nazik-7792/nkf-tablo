@@ -42,6 +42,14 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 .pen.on{background:#facc15;color:#000;border-color:#fde047}
 .overlay{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;animation:pop .22s ease}
 .overlay.split{padding:0;flex-direction:row;align-items:stretch;justify-content:stretch;background:#020617}
+.award-banner{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:65;pointer-events:none;display:flex;align-items:center;gap:14px;padding:16px 34px;border-radius:24px;font-weight:900;font-size:clamp(2rem,6vw,4.4rem);letter-spacing:1.5px;box-shadow:0 20px 50px rgba(0,0,0,.65),0 0 0 2px rgba(255,255,255,.28);animation:awardPop .26s ease}
+.award-banner.aka{background:linear-gradient(135deg,#dc2626,#7f1d1d);color:#fff}
+.award-banner.ao{background:linear-gradient(135deg,#2563eb,#1e3a8a);color:#fff}
+.award-banner.split{background:#0f172a;color:#fff;padding:12px 18px;gap:12px}
+.award-chip{padding:8px 18px;border-radius:16px}
+.award-chip.aka{background:#dc2626}
+.award-chip.ao{background:#2563eb}
+@keyframes awardPop{0%{transform:translate(-50%,-12px) scale(.92);opacity:0}100%{transform:translate(-50%,0) scale(1);opacity:1}}
 .split-row{display:flex;width:100%;height:100%}
 .split-half{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;position:relative}
 .split-aka{background:repeating-linear-gradient(115deg,rgba(255,255,255,.04) 0 2px,transparent 2px 10px),radial-gradient(circle at 50% 45%,#ef4444 0%,#dc2626 58%,#991b1b 100%);border-right:2px solid rgba(255,255,255,.22)}
@@ -95,6 +103,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 
 <!-- TV -->
 <main id="v-tv" class="hidden" style="flex:1;display:flex;flex-direction:column;min-height:calc(100vh - 52px)">
+  <div id="tv-award" class="award-banner hidden"></div>
   <div class="grid2" style="flex:1;padding:10px;background:#020617">
     <div class="aka">
       <div class="aka-head">
@@ -309,9 +318,10 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 const ROLES=[['tv','Головне Табло (TV)','Екран залу'],['secretary','Пульт Секретаря','Таймер і рішення'],['j1','Суддя 1 (J1)','Пульт телефону'],['j2','Суддя 2 (J2)','Пульт телефону'],['j3','Суддя 3 (J3)','Пульт телефону'],['j4','Суддя 4 (J4)','Пульт телефону']];
 const PEN=['C1','C2','C3','HC','H'];
 const SL={1:'YUKO · +1',2:'WAZA-ARI · +2',3:'IPPON · +3'};
+const SN={1:'YUKO',2:'WAZA-ARI',3:'IPPON'};
 let role='hub',tid='tatami1',burl=location.href.split('?')[0].split('#')[0],fb='',bc=null,ti=null,fbT=null,hbT=null,ac=null,lastBeep='',lastClearTs=0,pubSeq=0;
 try{tid=localStorage.getItem('wkf_tid')||tid;burl=localStorage.getItem('wkf_url')||burl;fb=localStorage.getItem('wkf_fb')||'';}catch(e){}
-let S={aka:{n:'БОЄЦЬ AKA',s:0,sn:false,p:0},ao:{n:'БОЄЦЬ AO',s:0,sn:false,p:0},t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,win:null,han:{on:false,fin:false,v:{}},online:{},upd:0,clearTs:0};
+let S={aka:{n:'БОЄЦЬ AKA',s:0,sn:false,p:0},ao:{n:'БОЄЦЬ AO',s:0,sn:false,p:0},t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,award:null,win:null,han:{on:false,fin:false,v:{}},online:{},upd:0,clearTs:0};
 const $=id=>document.getElementById(id);
 const fmt=s=>{const v=Math.max(0,Math.ceil(s));return String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0');};
 function curSec(st=S){
@@ -329,8 +339,17 @@ function normPend(p){
   }
   return{mode:'single',side:p.side,pts:Number(p.pts)||1,j:Array.isArray(p.j)?p.j.slice():[],ts:p.ts||0};
 }
+function normAward(a){
+  if(!a||typeof a!=='object')return null;
+  const until=Number(a.until)||0;
+  if(until<=Date.now())return null;
+  if(a.mode==='split'){
+    return{mode:'split',aka:a.aka?{pts:Number(a.aka.pts)||1}:null,ao:a.ao?{pts:Number(a.ao.pts)||1}:null,until};
+  }
+  return{mode:'single',side:a.side==='ao'?'ao':'aka',pts:Number(a.pts)||1,until};
+}
 function normState(d){
-  const m=Object.assign({aka:{n:'БОЄЦЬ AKA',s:0,sn:false,p:0},ao:{n:'БОЄЦЬ AO',s:0,sn:false,p:0},t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,win:null,han:{on:false,fin:false,v:{}},online:{},upd:0,clearTs:0},d||{});
+  const m=Object.assign({aka:{n:'БОЄЦЬ AKA',s:0,sn:false,p:0},ao:{n:'БОЄЦЬ AO',s:0,sn:false,p:0},t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,award:null,win:null,han:{on:false,fin:false,v:{}},online:{},upd:0,clearTs:0},d||{});
   m.aka=Object.assign({n:'БОЄЦЬ AKA',s:0,sn:false,p:0},m.aka||{});
   m.ao=Object.assign({n:'БОЄЦЬ AO',s:0,sn:false,p:0},m.ao||{});
   m.t=Object.assign({sec:120,def:120,run:false,endAt:null},m.t||{});
@@ -338,6 +357,7 @@ function normState(d){
   m.v=(m.v&&typeof m.v==='object')?m.v:{};
   m.online=(m.online&&typeof m.online==='object')?m.online:{};
   m.pend=normPend(m.pend);
+  m.award=normAward(m.award);
   return m;
 }
 function fbBase(){return fb.replace(/\/$/,'');}
@@ -600,15 +620,23 @@ function cancelVote(){
 function okPend(onlySide){
   if(!S.pend)return;
   const now=Date.now();
+  let award=null;
   if(S.pend.mode==='split'){
     const akaPts=resolveSidePts(sideEntries('aka',now),S.pend.aka?.pts);
     const aoPts=resolveSidePts(sideEntries('ao',now),S.pend.ao?.pts);
-    if(!onlySide||onlySide==='aka')S.aka.s=Math.max(0,S.aka.s+akaPts);
-    if(!onlySide||onlySide==='ao')S.ao.s=Math.max(0,S.ao.s+aoPts);
+    const addAka=!onlySide||onlySide==='aka';
+    const addAo=!onlySide||onlySide==='ao';
+    if(addAka)S.aka.s=Math.max(0,S.aka.s+akaPts);
+    if(addAo)S.ao.s=Math.max(0,S.ao.s+aoPts);
+    if(addAka&&addAo)award={mode:'split',aka:{pts:akaPts},ao:{pts:aoPts},until:now+2600};
+    else if(addAka)award={mode:'single',side:'aka',pts:akaPts,until:now+2600};
+    else if(addAo)award={mode:'single',side:'ao',pts:aoPts,until:now+2600};
   }else{
     const pts=resolveSidePts(sideEntries(S.pend.side,now),S.pend.pts);
     S[S.pend.side].s=Math.max(0,S[S.pend.side].s+pts);
+    award={mode:'single',side:S.pend.side,pts,until:now+2600};
   }
+  S.award=award;
   clearAllVotesRemote();
   beep(1200,.15);
   pubState();
@@ -648,7 +676,7 @@ function togT(){
   }
   pubState();
 }
-function rst(){S.aka.s=S.aka.p=S.ao.s=S.ao.p=0;S.aka.sn=S.ao.sn=false;S.t.sec=S.t.def;S.t.run=false;S.t.endAt=null;S.win=null;S.han={on:false,fin:false,v:{}};clearAllVotesRemote();lastBeep='';pubState();}
+function rst(){S.aka.s=S.aka.p=S.ao.s=S.ao.p=0;S.aka.sn=S.ao.sn=false;S.t.sec=S.t.def;S.t.run=false;S.t.endAt=null;S.win=null;S.award=null;S.han={on:false,fin:false,v:{}};clearAllVotesRemote();lastBeep='';pubState();}
 function startHan(){S.t.sec=curSec();S.t.run=false;S.t.endAt=null;S.pend=null;S.win=null;S.han={on:true,fin:false,v:{}};beep(740,.22);pubState();}
 function cancelHan(){S.han={on:false,fin:false,v:{}};pubState();}
 function trigFin(){S.han.on=true;S.han.fin=true;beep(520,.25);pubState();}
@@ -661,8 +689,31 @@ function hVote(side){
   else beep(880,.12);
   pubState();
 }
+function renderAwardBanner(){
+  const el=$('tv-award');
+  if(!el)return;
+  const a=normAward(S.award);
+  if(!a||S.pend||(S.han&&S.han.on)||S.win){
+    S.award=null;
+    el.className='award-banner hidden';
+    el.innerHTML='';
+    return;
+  }
+  if(a.mode==='split'){
+    el.className='award-banner split';
+    const parts=[];
+    if(a.aka)parts.push(`<span class="award-chip aka">AKA ${SN[a.aka.pts]||''}</span>`);
+    if(a.ao)parts.push(`<span class="award-chip ao">AO ${SN[a.ao.pts]||''}</span>`);
+    el.innerHTML=parts.join('');
+  }else{
+    const sd=a.side==='ao'?'ao':'aka';
+    el.className='award-banner '+sd;
+    el.textContent=`${sd.toUpperCase()} ${SN[a.pts]||''}`;
+  }
+}
 function render(){
   renderJudgePresence();
+  renderAwardBanner();
   const rem=curSec();
   const remInt=Math.ceil(rem);
   $('tv-aka-n').textContent=S.aka.n;$('tv-ao-n').textContent=S.ao.n;
@@ -760,6 +811,7 @@ function startT(){
   clearInterval(ti);
   ti=setInterval(()=>{
     renderJudgePresence();
+    renderAwardBanner();
     if(!S.t.run)return;
     const rem=curSec();
     const remInt=Math.ceil(rem);
