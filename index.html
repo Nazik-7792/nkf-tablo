@@ -161,7 +161,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 <main id="v-sec" class="hidden wrap" style="display:flex;flex-direction:column;gap:14px">
   <div id="s-pend" class="hidden glass" style="padding:14px;border:2px solid #facc15;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
     <div>
-      <div style="font-size:11px;font-weight:900;color:#facc15">ЗБІГ / ОДНОЧАСНІ ОЦІНКИ СУДДІВ (1.5 СЕК)</div>
+      <div style="font-size:11px;font-weight:900;color:#facc15">ЗБІГ / ОДНОЧАСНІ ОЦІНКИ СУДДІВ</div>
       <div id="s-pend-txt" style="font-size:22px;font-weight:900"></div>
     </div>
     <div id="s-pend-btns" class="row">
@@ -334,7 +334,7 @@ function sideMatch(side,now){
   const last=entries[entries.length-1][1];
   return{side,pts:last.pts,j:entries.map(([k])=>k),ts:last.ts};
 }
-function recomputePendFromVotes(){
+function detectPendingFromVotes(){
   const now=Date.now();
   const clearTs=S.clearTs||0;
   const akaEntries=sideEntries('aka',now);
@@ -342,7 +342,6 @@ function recomputePendFromVotes(){
   const akaM=sideMatch('aka',now);
   const aoM=sideMatch('ao',now);
 
-  // Суддя натиснув одночасно AKA і AO (або 2+ з обох боків)
   const sameJudgeBoth=Object.entries(S.vSide||{}).some(([_,sides])=>{
     const a=sides&&sides.aka,b=sides&&sides.ao;
     return a&&b&&(!clearTs||((a.ts||0)>clearTs&&(b.ts||0)>clearTs))&&(now-(a.ts||0)<=1500)&&(now-(b.ts||0)<=1500);
@@ -351,28 +350,27 @@ function recomputePendFromVotes(){
   if((akaM&&aoM)||(sameJudgeBoth&&akaEntries.length>=1&&aoEntries.length>=1)){
     const aLast=akaEntries[akaEntries.length-1];
     const bLast=aoEntries[aoEntries.length-1];
-    S.pend={
+    return{
       mode:'split',
-      aka:akaM||{side:'aka',pts:aLast[1].pts,j:aLast?akaEntries.map(([k])=>k):[],ts:aLast[1].ts},
-      ao:aoM||{side:'ao',pts:bLast[1].pts,j:bLast?aoEntries.map(([k])=>k):[],ts:bLast[1].ts},
+      aka:akaM||{side:'aka',pts:aLast[1].pts,j:akaEntries.map(([k])=>k),ts:aLast[1].ts},
+      ao:aoM||{side:'ao',pts:bLast[1].pts,j:aoEntries.map(([k])=>k),ts:bLast[1].ts},
       ts:now
     };
-  }else if(akaM){
-    S.pend={mode:'single',side:'aka',pts:akaM.pts,j:akaM.j,ts:now};
-  }else if(aoM){
-    S.pend={mode:'single',side:'ao',pts:aoM.pts,j:aoM.j,ts:now};
-  }else{
-    S.pend=null;
   }
+  if(akaM)return{mode:'single',side:'aka',pts:akaM.pts,j:akaM.j,ts:now};
+  if(aoM)return{mode:'single',side:'ao',pts:aoM.pts,j:aoM.j,ts:now};
+  return null;
 }
 function acceptRemoteState(d){
   if(!d||!d.aka)return;
   const r=normState(d);
   if((r.upd||0)<(S.upd||0))return;
   const prevClear=S.clearTs||0;
+  const keepPend=S.pend&&!r.pend&&(!r.clearTs||r.clearTs<=prevClear)?S.pend:r.pend;
   const mergedV=Object.assign({},r.v||{});
   const mergedVS=Object.assign({},r.vSide||{});
   S=r;
+  S.pend=keepPend;
   S.v=mergedV;
   S.vSide=mergedVS;
   if((S.clearTs||0)!==prevClear||(S.clearTs&&S.clearTs!==lastClearTs)){
@@ -411,8 +409,12 @@ function acceptRemoteVotes(votesObj){
   }
   S.v=cleanV;
   S.vSide=cleanVS;
-  if(role==='secretary'||role==='tv'){
-    recomputePendFromVotes();
+  if(!S.pend){
+    const detected=detectPendingFromVotes();
+    if(detected){
+      S.pend=detected;
+      if(role==='secretary')pubState();
+    }
   }
   render();
 }
@@ -460,6 +462,14 @@ function pubJudgeVote(j,sidesObj){
       headers:{'Content-Type':'application/json'},
       body:sidesObj&&(sidesObj.aka||sidesObj.ao)?JSON.stringify(sidesObj):undefined
     }).catch(()=>{});
+  }
+  if(!S.pend){
+    const detected=detectPendingFromVotes();
+    if(detected){
+      S.pend=detected;
+      pubState();
+      return;
+    }
   }
   render();
 }
@@ -509,7 +519,6 @@ function vote(side,pts){
   const j=role.toUpperCase(),now=Date.now();
   S.vSide=S.vSide||{};
   const prev=Object.assign({},S.vSide[j]||{});
-  // Зберігаємо обидві сторони, якщо натиснуто в межах 1.5 сек
   const next={};
   ['aka','ao'].forEach(sd=>{
     if(sd===side)next[sd]={pts,ts:now};
