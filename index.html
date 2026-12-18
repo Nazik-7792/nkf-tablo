@@ -396,7 +396,8 @@ function sideMatch(side,now){
   if(entries.length<2)return null;
   const last=entries[entries.length-1][1];
   const prevPts=S.pend?(S.pend.mode==='split'?S.pend[side]?.pts:(S.pend.side===side?S.pend.pts:null)):null;
-  return{side,pts:last.pts||prevPts||1,j:entries.map(([k])=>k),ts:last.ts};
+  const maxPts=entries.reduce((m,[_,e])=>Math.max(m,Number(e?.pts)||0),Number(prevPts)||0)||1;
+  return{side,pts:maxPts,j:entries.map(([k])=>k),ts:last.ts};
 }
 function detectPendingFromVotes(){
   const now=Date.now();
