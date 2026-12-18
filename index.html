@@ -126,6 +126,14 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
     </div>
     <div id="th-sub" style="font-size:18px;font-weight:700;color:#cbd5e1">Очікування голосів суддів (J1–J4)</div>
   </div>
+
+  <!-- Winner Fullscreen Overlay -->
+  <div id="tv-win-ov" class="overlay hidden" style="z-index:70">
+    <div style="font-size:clamp(1.6rem,4vw,2.8rem);font-weight:900;letter-spacing:3px;opacity:.92">ПЕРЕМОГА</div>
+    <div id="wo-side" style="font-size:clamp(5rem,18vw,13rem);font-weight:900;line-height:.95;margin:10px 0;text-shadow:0 12px 36px rgba(0,0,0,.45)">AKA</div>
+    <div id="wo-name" style="font-size:clamp(1.6rem,4.5vw,3rem);font-weight:900;margin-bottom:14px">БОЄЦЬ AKA</div>
+    <div id="wo-sub" style="font-size:clamp(1.1rem,3vw,1.9rem);font-weight:800;background:rgba(0,0,0,.35);padding:10px 26px;border-radius:16px;border:1px solid rgba(255,255,255,.25)">ЗА ОЧКАМИ</div>
+  </div>
 </main>
 
 <!-- SECRETARY -->
@@ -396,6 +404,16 @@ function render(){
   $('tv-aka-s').classList.toggle('hidden',!S.aka.sn);$('tv-ao-s').classList.toggle('hidden',!S.ao.sn);
   $('tv-t').textContent=fmt(rem);
   const w=$('tv-win');if(S.win){w.textContent='ПЕРЕМОГА: '+S.win;w.classList.remove('hidden');}else w.classList.add('hidden');
+  const wo=$('tv-win-ov');
+  if(S.win&&!(S.han&&S.han.on)){
+    const isAka=String(S.win).startsWith('AKA');
+    const reason=String(S.win).includes('(')?String(S.win).slice(String(S.win).indexOf('(')+1,String(S.win).lastIndexOf(')')):'';
+    wo.className='overlay';
+    wo.style.background=isAka?'radial-gradient(circle at 50% 35%,rgba(239,68,68,.97),rgba(127,29,29,.98))':'radial-gradient(circle at 50% 35%,rgba(59,130,246,.97),rgba(23,37,84,.98))';
+    $('wo-side').textContent=isAka?'AKA':'AO';
+    $('wo-name').textContent=isAka?S.aka.n:S.ao.n;
+    $('wo-sub').textContent=reason||'ПЕРЕМОГА';
+  }else wo.className='overlay hidden';
   ['aka','ao'].forEach(sd=>{
     $(`tv-${sd}-p`).innerHTML=PEN.map((l,i)=>`<span class="pen ${i<S[sd].p?'on':''}">${l}</span>`).join('');
     $(`s-${sd}-p`).innerHTML=PEN.map((l,i)=>`<button class="btn ${i<S[sd].p?'btn-a':''}" style="padding:7px 2px;font-size:11px" onclick="setP('${sd}',${i})">${l}</button>`).join('');
@@ -431,6 +449,12 @@ function startT(){
     if(remInt===15&&lastBeep!=='15'){lastBeep='15';beep(660,.28);}
     if(rem<=0){
       S.t.sec=0;S.t.run=false;S.t.endAt=null;
+      if(!S.win){
+        if(S.aka.s>S.ao.s)S.win=`AKA (${S.aka.s}:${S.ao.s})`;
+        else if(S.ao.s>S.aka.s)S.win=`AO (${S.ao.s}:${S.aka.s})`;
+        else if(S.aka.sn)S.win='AKA (SENSHU)';
+        else if(S.ao.sn)S.win='AO (SENSHU)';
+      }
       if(lastBeep!=='0'){lastBeep='0';beep(660,.28);}
       pub();
       return;
