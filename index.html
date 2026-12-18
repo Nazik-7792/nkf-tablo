@@ -304,6 +304,15 @@ function curSec(st=S){
 }
 function toast(m){const e=$('toast');e.textContent=m;e.classList.remove('hidden');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.add('hidden'),2200);}
 function beep(f=880,d=.14){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.stop(ac.currentTime+d);}catch(e){}}
+function normPend(p){
+  if(!p||typeof p!=='object')return null;
+  if(p.mode==='split'){
+    const a=p.aka?{side:'aka',pts:p.aka.pts,j:Array.isArray(p.aka.j)?p.aka.j.slice():[],ts:p.aka.ts||0}:null;
+    const b=p.ao?{side:'ao',pts:p.ao.pts,j:Array.isArray(p.ao.j)?p.ao.j.slice():[],ts:p.ao.ts||0}:null;
+    return{mode:'split',aka:a,ao:b,ts:p.ts||0};
+  }
+  return{mode:'single',side:p.side,pts:p.pts,j:Array.isArray(p.j)?p.j.slice():[],ts:p.ts||0};
+}
 function normState(d){
   const m=Object.assign({aka:{n:'БОЄЦЬ AKA',s:0,sn:false,p:0},ao:{n:'БОЄЦЬ AO',s:0,sn:false,p:0},t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,win:null,han:{on:false,fin:false,v:{}},upd:0,clearTs:0},d||{});
   m.aka=Object.assign({n:'БОЄЦЬ AKA',s:0,sn:false,p:0},m.aka||{});
@@ -311,35 +320,45 @@ function normState(d){
   m.t=Object.assign({sec:120,def:120,run:false,endAt:null},m.t||{});
   m.han=Object.assign({on:false,fin:false,v:{}},m.han||{});
   m.v=(m.v&&typeof m.v==='object')?m.v:{};
+  m.pend=normPend(m.pend);
   return m;
 }
 function fbBase(){return fb.replace(/\/$/,'');}
 function sideEntries(side,now){
   const clearTs=S.clearTs||0;
   const locked=!!S.pend;
-  return Object.entries(S.v||{}).filter(([_,e])=>{
+  const list=Object.entries(S.v||{}).filter(([_,e])=>{
     if(!e||e.side!==side)return false;
     if(clearTs&&(e.ts||0)<=clearTs)return false;
     if(locked)return true;
     return now-(e.ts||0)<=1500;
   }).sort((a,b)=>(a[1].ts||0)-(b[1].ts||0));
+  if(locked&&S.pend){
+    const prevJ=S.pend.mode==='split'?(S.pend[side]?.j||[]):(S.pend.side===side?(S.pend.j||[]):[]);
+    if(prevJ.length>list.length){
+      const have=new Set(list.map(([k])=>k));
+      prevJ.forEach(k=>{if(!have.has(k))list.push([k,{side,pts:S.pend.mode==='split'?S.pend[side]?.pts:S.pend.pts,ts:S.pend.ts||0}]);});
+    }
+  }
+  return list;
 }
 function sideMatch(side,now){
   const entries=sideEntries(side,now);
   if(entries.length<2)return null;
   const last=entries[entries.length-1][1];
-  return{side,pts:last.pts,j:entries.map(([k])=>k),ts:last.ts};
+  const prevPts=S.pend?(S.pend.mode==='split'?S.pend[side]?.pts:(S.pend.side===side?S.pend.pts:null)):null;
+  return{side,pts:last.pts||prevPts||1,j:entries.map(([k])=>k),ts:last.ts};
 }
 function detectPendingFromVotes(){
   const now=Date.now();
   const akaM=sideMatch('aka',now);
   const aoM=sideMatch('ao',now);
   if(akaM&&aoM){
-    return{mode:'split',aka:akaM,ao:aoM,ts:S.pend?.ts||now};
+    return normPend({mode:'split',aka:akaM,ao:aoM,ts:S.pend?.ts||now});
   }
-  if(akaM)return{mode:'single',side:'aka',pts:akaM.pts,j:akaM.j,ts:S.pend?.ts||now};
-  if(aoM)return{mode:'single',side:'ao',pts:aoM.pts,j:aoM.j,ts:S.pend?.ts||now};
-  return null;
+  if(akaM)return normPend({mode:'single',side:'aka',pts:akaM.pts,j:akaM.j,ts:S.pend?.ts||now});
+  if(aoM)return normPend({mode:'single',side:'ao',pts:aoM.pts,j:aoM.j,ts:S.pend?.ts||now});
+  return S.pend?normPend(S.pend):null;
 }
 function pendEqual(a,b){
   if(!a&&!b)return true;
@@ -351,7 +370,7 @@ function acceptRemoteState(d){
   const r=normState(d);
   if((r.upd||0)<(S.upd||0))return;
   const prevClear=S.clearTs||0;
-  const keepPend=S.pend&&!r.pend&&(!r.clearTs||r.clearTs<=prevClear)?S.pend:r.pend;
+  const keepPend=S.pend&&!r.pend&&(!r.clearTs||r.clearTs<=prevClear)?normPend(S.pend):r.pend;
   const mergedV=Object.assign({},r.v||{});
   S=r;
   S.pend=keepPend;
@@ -380,7 +399,13 @@ function acceptRemoteVotes(votesObj){
       }
     });
   }
-  S.v=cleanV;
+  S.v=Object.assign({},S.v||{},cleanV);
+  if(!locked){
+    Object.keys(S.v).forEach(k=>{
+      const e=S.v[k];
+      if(!e||(clearTs&&(e.ts||0)<=clearTs)||(now-(e.ts||0)>1500))delete S.v[k];
+    });
+  }
   const detected=detectPendingFromVotes();
   if(detected&&!pendEqual(detected,S.pend)){
     S.pend=detected;
@@ -596,7 +621,7 @@ function render(){
       $('fl-single').classList.remove('hidden');
       $('fl-side').textContent=S.pend.side.toUpperCase();
       $('fl-sc').textContent=SL[S.pend.pts];
-      $('fl-j').textContent=S.pend.j.join(', ');
+      $('fl-j').textContent=(S.pend.j||[]).join(', ');
     }
   }else{
     fl.className='overlay hidden';
@@ -611,7 +636,7 @@ function render(){
       $('s-pend-txt').textContent=`AKA: ${SL[S.pend.aka?.pts]} (${(S.pend.aka?.j||[]).join(', ')})  |  AO: ${SL[S.pend.ao?.pts]} (${(S.pend.ao?.j||[]).join(', ')})`;
       $('s-pend-btns').innerHTML=`<button class="btn btn-g" onclick="okPend()">✓ ЗАРАХУВАТИ ОБИДВА</button><button class="btn btn-r" onclick="okPend('aka')">+ AKA</button><button class="btn btn-b" onclick="okPend('ao')">+ AO</button><button class="btn" onclick="noPend()">✕ ВІДХИЛИТИ</button>`;
     }else{
-      $('s-pend-txt').textContent=`${S.pend.side.toUpperCase()} · ${SL[S.pend.pts]} (${S.pend.j.join(', ')})`;
+      $('s-pend-txt').textContent=`${S.pend.side.toUpperCase()} · ${SL[S.pend.pts]} (${(S.pend.j||[]).join(', ')})`;
       $('s-pend-btns').innerHTML=`<button class="btn btn-g" onclick="okPend()">✓ ЗАРАХУВАТИ</button><button class="btn" onclick="noPend()">✕ ВІДХИЛИТИ</button>`;
     }
   }
@@ -653,7 +678,7 @@ function startT(){
       S.t.sec=0;S.t.run=false;S.t.endAt=null;
       if(!S.win){
         if(S.aka.s>S.ao.s)S.win=`AKA (${S.aka.s}:${S.ao.s})`;
-        else if(S.ao.s>S.aka.s)S.win=`AO (${S.ao.s}:${S.aka.s})`;
+        else if(S.ao.s>S.aka.s)S.win=`AO (${S.ao.s}:${S.ao.s})`;
         else if(S.aka.sn)S.win='AKA (SENSHU)';
         else if(S.ao.sn)S.win='AO (SENSHU)';
       }
