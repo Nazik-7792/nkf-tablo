@@ -49,6 +49,9 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 .award-chip{flex:1;display:flex;align-items:center;justify-content:center;padding:24px;font-size:clamp(2.4rem,8vw,6.2rem)}
 .award-chip.aka{background:radial-gradient(circle at 50% 45%,#ef4444 0%,#991b1b 100%);border-right:2px solid rgba(255,255,255,.22)}
 .award-chip.ao{background:radial-gradient(circle at 50% 45%,#3b82f6 0%,#1e3a8a 100%)}
+.pen-overlay{position:fixed;inset:0;z-index:66;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;animation:awardFullPop .2s ease}
+.pen-overlay.aka{background:radial-gradient(circle at 50% 42%,#dc2626 0%,#7f1d1d 62%,#2a0606 100%);color:#fff}
+.pen-overlay.ao{background:radial-gradient(circle at 50% 42%,#2563eb 0%,#1e3a8a 62%,#0f1d45 100%);color:#fff}
 @keyframes awardFullPop{0%{transform:scale(.95);opacity:0}100%{transform:scale(1);opacity:1}}
 .split-row{display:flex;width:100%;height:100%}
 .split-half{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;position:relative}
@@ -104,6 +107,11 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 <!-- TV -->
 <main id="v-tv" class="hidden" style="flex:1;display:flex;flex-direction:column;min-height:calc(100vh - 52px)">
   <div id="tv-award" class="award-banner hidden"></div>
+  <div id="tv-pen" class="pen-overlay hidden">
+    <div id="tp-side" style="font-size:clamp(2.2rem,6vw,4.5rem);font-weight:900;letter-spacing:3px;opacity:.95">AKA</div>
+    <div id="tp-code" class="mono" style="font-size:clamp(5rem,18vw,13rem);font-weight:900;line-height:.95;margin:10px 0;color:#fde047;text-shadow:0 12px 36px rgba(0,0,0,.55)">C1</div>
+    <div id="tp-name" style="font-size:clamp(1.3rem,3.6vw,2.6rem);font-weight:900;background:rgba(0,0,0,.38);padding:12px 28px;border-radius:18px;border:1px solid rgba(255,255,255,.25)">ПОПЕРЕДЖЕННЯ</div>
+  </div>
   <div class="grid2" style="flex:1;padding:10px;background:#020617">
     <div class="aka">
       <div class="aka-head">
@@ -317,11 +325,12 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 <script>
 const ROLES=[['tv','Головне Табло (TV)','Екран залу'],['secretary','Пульт Секретаря','Таймер і рішення'],['j1','Суддя 1 (J1)','Пульт телефону'],['j2','Суддя 2 (J2)','Пульт телефону'],['j3','Суддя 3 (J3)','Пульт телефону'],['j4','Суддя 4 (J4)','Пульт телефону']];
 const PEN=['C1','C2','C3','HC','H'];
+const PEN_NAME={C1:'CHUKOKU 1',C2:'CHUKOKU 2',C3:'CHUKOKU 3',HC:'HANSOKU CHUI',H:'HANSOKU'};
 const SL={1:'YUKO · +1',2:'WAZA-ARI · +2',3:'IPPON · +3'};
 const SN={1:'YUKO',2:'WAZA-ARI',3:'IPPON'};
 let role='hub',tid='tatami1',burl=location.href.split('?')[0].split('#')[0],fb='',bc=null,ti=null,fbT=null,hbT=null,ac=null,lastBeep='',lastClearTs=0,pubSeq=0;
 try{tid=localStorage.getItem('wkf_tid')||tid;burl=localStorage.getItem('wkf_url')||burl;fb=localStorage.getItem('wkf_fb')||'';}catch(e){}
-let S={aka:{n:'БОЄЦЬ AKA',s:0,sn:false,p:0},ao:{n:'БОЄЦЬ AO',s:0,sn:false,p:0},t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,award:null,win:null,han:{on:false,fin:false,v:{}},online:{},upd:0,clearTs:0};
+let S={aka:{n:'БОЄЦЬ AKA',s:0,sn:false,p:0},ao:{n:'БОЄЦЬ AO',s:0,sn:false,p:0},t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,award:null,penAlert:null,win:null,han:{on:false,fin:false,v:{}},online:{},upd:0,clearTs:0};
 const $=id=>document.getElementById(id);
 const fmt=s=>{const v=Math.max(0,Math.ceil(s));return String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0');};
 function curSec(st=S){
@@ -348,8 +357,16 @@ function normAward(a){
   }
   return{mode:'single',side:a.side==='ao'?'ao':'aka',pts:Number(a.pts)||1,until};
 }
+function normPenAlert(p){
+  if(!p||typeof p!=='object')return null;
+  const until=Number(p.until)||0;
+  if(until<=Date.now())return null;
+  const code=String(p.code||'').toUpperCase();
+  if(!PEN.includes(code))return null;
+  return{side:p.side==='ao'?'ao':'aka',code,name:PEN_NAME[code]||code,until};
+}
 function normState(d){
-  const m=Object.assign({aka:{n:'БОЄЦЬ AKA',s:0,sn:false,p:0},ao:{n:'БОЄЦЬ AO',s:0,sn:false,p:0},t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,award:null,win:null,han:{on:false,fin:false,v:{}},online:{},upd:0,clearTs:0},d||{});
+  const m=Object.assign({aka:{n:'БОЄЦЬ AKA',s:0,sn:false,p:0},ao:{n:'БОЄЦЬ AO',s:0,sn:false,p:0},t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,award:null,penAlert:null,win:null,han:{on:false,fin:false,v:{}},online:{},upd:0,clearTs:0},d||{});
   m.aka=Object.assign({n:'БОЄЦЬ AKA',s:0,sn:false,p:0},m.aka||{});
   m.ao=Object.assign({n:'БОЄЦЬ AO',s:0,sn:false,p:0},m.ao||{});
   m.t=Object.assign({sec:120,def:120,run:false,endAt:null},m.t||{});
@@ -358,6 +375,7 @@ function normState(d){
   m.online=(m.online&&typeof m.online==='object')?m.online:{};
   m.pend=normPend(m.pend);
   m.award=normAward(m.award);
+  m.penAlert=normPenAlert(m.penAlert);
   return m;
 }
 function checkGapWin(){
@@ -675,7 +693,22 @@ function addS(side,d){
   pubState();
 }
 function togSen(side){const n=!S[side].sn;S.aka.sn=S.ao.sn=false;S[side].sn=n;pubState();}
-function setP(side,i){S[side].p=S[side].p===i+1?i:i+1;if(S[side].p>=5){S.win=side==='aka'?'AO (HANSOKU)':'AKA (HANSOKU)';S.t.run=false;S.t.endAt=null;}else if(String(S.win||'').includes('HANSOKU'))S.win=null;checkGapWin();pubState();}
+function setP(side,i){
+  const nextP=S[side].p===i+1?i:i+1;
+  const raised=nextP>S[side].p;
+  S[side].p=nextP;
+  if(raised&&nextP>=1){
+    const code=PEN[Math.min(PEN.length-1,nextP-1)];
+    S.penAlert={side,code,name:PEN_NAME[code]||code,until:Date.now()+2600};
+    beep(560,.2);
+  }else if(!raised){
+    S.penAlert=null;
+  }
+  if(S[side].p>=5){S.win=side==='aka'?'AO (HANSOKU)':'AKA (HANSOKU)';S.t.run=false;S.t.endAt=null;}
+  else if(String(S.win||'').includes('HANSOKU'))S.win=null;
+  checkGapWin();
+  pubState();
+}
 function updN(){S.aka.n=$('s-aka-n').value||'БОЄЦЬ AKA';S.ao.n=$('s-ao-n').value||'БОЄЦЬ AO';pubState();}
 function setDur(sec){S.t.run=false;S.t.endAt=null;S.t.def=sec;S.t.sec=sec;S.win=null;lastBeep='';pubState();}
 function adjT(d){
@@ -704,7 +737,7 @@ function togT(){
   }
   pubState();
 }
-function rst(){S.aka.s=S.aka.p=S.ao.s=S.ao.p=0;S.aka.sn=S.ao.sn=false;S.t.sec=S.t.def;S.t.run=false;S.t.endAt=null;S.win=null;S.award=null;S.han={on:false,fin:false,v:{}};clearAllVotesRemote();lastBeep='';pubState();}
+function rst(){S.aka.s=S.aka.p=S.ao.s=S.ao.p=0;S.aka.sn=S.ao.sn=false;S.t.sec=S.t.def;S.t.run=false;S.t.endAt=null;S.win=null;S.award=null;S.penAlert=null;S.han={on:false,fin:false,v:{}};clearAllVotesRemote();lastBeep='';pubState();}
 function startHan(){S.t.sec=curSec();S.t.run=false;S.t.endAt=null;S.pend=null;S.win=null;S.han={on:true,fin:false,v:{}};beep(740,.22);pubState();}
 function cancelHan(){S.han={on:false,fin:false,v:{}};pubState();}
 function trigFin(){S.han.on=true;S.han.fin=true;beep(520,.25);pubState();}
@@ -717,11 +750,26 @@ function hVote(side){
   else beep(880,.12);
   pubState();
 }
+function renderPenOverlay(){
+  const el=$('tv-pen');
+  if(!el)return;
+  const p=normPenAlert(S.penAlert);
+  if(!p||S.pend||(S.han&&S.han.on)){
+    S.penAlert=null;
+    el.className='pen-overlay hidden';
+    return;
+  }
+  const sd=p.side==='ao'?'ao':'aka';
+  el.className='pen-overlay '+sd;
+  $('tp-side').textContent=sd.toUpperCase();
+  $('tp-code').textContent=p.code;
+  $('tp-name').textContent=p.name;
+}
 function renderAwardBanner(){
   const el=$('tv-award');
   if(!el)return;
   const a=normAward(S.award);
-  if(!a||S.pend||(S.han&&S.han.on)||S.win){
+  if(!a||S.pend||(S.han&&S.han.on)||S.win||normPenAlert(S.penAlert)){
     S.award=null;
     el.className='award-banner hidden';
     el.innerHTML='';
@@ -741,6 +789,7 @@ function renderAwardBanner(){
 }
 function render(){
   renderJudgePresence();
+  renderPenOverlay();
   renderAwardBanner();
   const rem=curSec();
   const remInt=Math.ceil(rem);
@@ -750,7 +799,8 @@ function render(){
   $('tv-t').textContent=fmt(rem);
   const w=$('tv-win');if(S.win){w.textContent='ПЕРЕМОГА: '+S.win;w.classList.remove('hidden');}else w.classList.add('hidden');
   const wo=$('tv-win-ov');
-  if(S.win&&!(S.han&&S.han.on)){
+  const showWin=!!S.win&&!(S.han&&S.han.on)&&!normPenAlert(S.penAlert);
+  if(showWin){
     const isAka=String(S.win).startsWith('AKA');
     const reason=String(S.win).includes('(')?String(S.win).slice(String(S.win).indexOf('(')+1,String(S.win).lastIndexOf(')')):'';
     wo.className='overlay';
@@ -839,6 +889,7 @@ function startT(){
   clearInterval(ti);
   ti=setInterval(()=>{
     renderJudgePresence();
+    renderPenOverlay();
     renderAwardBanner();
     if(!S.t.run)return;
     const rem=curSec();
