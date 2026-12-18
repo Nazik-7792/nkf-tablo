@@ -323,11 +323,11 @@ function beep(f=880,d=.14){try{if(!ac)ac=new(window.AudioContext||window.webkitA
 function normPend(p){
   if(!p||typeof p!=='object')return null;
   if(p.mode==='split'){
-    const a=p.aka?{side:'aka',pts:p.aka.pts,j:Array.isArray(p.aka.j)?p.aka.j.slice():[],ts:p.aka.ts||0}:null;
-    const b=p.ao?{side:'ao',pts:p.ao.pts,j:Array.isArray(p.ao.j)?p.ao.j.slice():[],ts:p.ao.ts||0}:null;
+    const a=p.aka?{side:'aka',pts:Number(p.aka.pts)||1,j:Array.isArray(p.aka.j)?p.aka.j.slice():[],ts:p.aka.ts||0}:null;
+    const b=p.ao?{side:'ao',pts:Number(p.ao.pts)||1,j:Array.isArray(p.ao.j)?p.ao.j.slice():[],ts:p.ao.ts||0}:null;
     return{mode:'split',aka:a,ao:b,ts:p.ts||0};
   }
-  return{mode:'single',side:p.side,pts:p.pts,j:Array.isArray(p.j)?p.j.slice():[],ts:p.ts||0};
+  return{mode:'single',side:p.side,pts:Number(p.pts)||1,j:Array.isArray(p.j)?p.j.slice():[],ts:p.ts||0};
 }
 function normState(d){
   const m=Object.assign({aka:{n:'БОЄЦЬ AKA',s:0,sn:false,p:0},ao:{n:'БОЄЦЬ AO',s:0,sn:false,p:0},t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,win:null,han:{on:false,fin:false,v:{}},online:{},upd:0,clearTs:0},d||{});
@@ -391,13 +391,27 @@ function sideEntries(side,now){
   }
   return list;
 }
+function resolveSidePts(entries,fallbackPts){
+  const counts={};
+  (entries||[]).forEach(([_,e])=>{
+    const p=Number(e?.pts);
+    if(p>=1&&p<=3)counts[p]=(counts[p]||0)+1;
+  });
+  let bestPts=0,bestCnt=0;
+  [1,2,3].forEach(p=>{
+    const c=counts[p]||0;
+    if(c>bestCnt||(c>0&&c===bestCnt&&p>bestPts)){bestCnt=c;bestPts=p;}
+  });
+  if(bestPts>0)return bestPts;
+  return Number(fallbackPts)||1;
+}
 function sideMatch(side,now){
   const entries=sideEntries(side,now);
   if(entries.length<2)return null;
   const last=entries[entries.length-1][1];
   const prevPts=S.pend?(S.pend.mode==='split'?S.pend[side]?.pts:(S.pend.side===side?S.pend.pts:null)):null;
-  const maxPts=entries.reduce((m,[_,e])=>Math.max(m,Number(e?.pts)||0),Number(prevPts)||0)||1;
-  return{side,pts:maxPts,j:entries.map(([k])=>k),ts:last.ts};
+  const pts=resolveSidePts(entries,prevPts);
+  return{side,pts,j:entries.map(([k])=>k),ts:last.ts};
 }
 function detectPendingFromVotes(){
   const now=Date.now();
@@ -427,6 +441,15 @@ function acceptRemoteState(d){
   S.pend=keepPend;
   S.v=mergedV;
   S.online=mergedOnline;
+  if(S.pend){
+    const now=Date.now();
+    if(S.pend.mode==='split'){
+      if(S.pend.aka)S.pend.aka.pts=resolveSidePts(sideEntries('aka',now),S.pend.aka.pts);
+      if(S.pend.ao)S.pend.ao.pts=resolveSidePts(sideEntries('ao',now),S.pend.ao.pts);
+    }else{
+      S.pend.pts=resolveSidePts(sideEntries(S.pend.side,now),S.pend.pts);
+    }
+  }
   if((S.clearTs||0)!==prevClear||(S.clearTs&&S.clearTs!==lastClearTs)){
     lastClearTs=S.clearTs||0;
     S.v={};
@@ -576,11 +599,15 @@ function cancelVote(){
 }
 function okPend(onlySide){
   if(!S.pend)return;
+  const now=Date.now();
   if(S.pend.mode==='split'){
-    if(!onlySide||onlySide==='aka')S.aka.s=Math.max(0,S.aka.s+(S.pend.aka?.pts||0));
-    if(!onlySide||onlySide==='ao')S.ao.s=Math.max(0,S.ao.s+(S.pend.ao?.pts||0));
+    const akaPts=resolveSidePts(sideEntries('aka',now),S.pend.aka?.pts);
+    const aoPts=resolveSidePts(sideEntries('ao',now),S.pend.ao?.pts);
+    if(!onlySide||onlySide==='aka')S.aka.s=Math.max(0,S.aka.s+akaPts);
+    if(!onlySide||onlySide==='ao')S.ao.s=Math.max(0,S.ao.s+aoPts);
   }else{
-    S[S.pend.side].s=Math.max(0,S[S.pend.side].s+S.pend.pts);
+    const pts=resolveSidePts(sideEntries(S.pend.side,now),S.pend.pts);
+    S[S.pend.side].s=Math.max(0,S[S.pend.side].s+pts);
   }
   clearAllVotesRemote();
   beep(1200,.15);
@@ -659,22 +686,26 @@ function render(){
   });
   const fl=$('tv-flash');
   if(S.pend){
+    const now=Date.now();
     fl.classList.remove('hidden');
     if(S.pend.mode==='split'){
       fl.classList.add('split');
       $('fl-single').classList.add('hidden');
       $('fl-split').classList.remove('hidden');
-      $('fl-aka-sc').textContent=SL[S.pend.aka?.pts]||'+1';
+      const akaPts=resolveSidePts(sideEntries('aka',now),S.pend.aka?.pts);
+      const aoPts=resolveSidePts(sideEntries('ao',now),S.pend.ao?.pts);
+      $('fl-aka-sc').textContent=SL[akaPts]||'+1';
       $('fl-aka-j').textContent=(S.pend.aka?.j||[]).join(', ')||'J';
-      $('fl-ao-sc').textContent=SL[S.pend.ao?.pts]||'+1';
+      $('fl-ao-sc').textContent=SL[aoPts]||'+1';
       $('fl-ao-j').textContent=(S.pend.ao?.j||[]).join(', ')||'J';
     }else{
       fl.classList.remove('split');
       fl.style.background=S.pend.side==='aka'?'rgba(185,28,28,.96)':'rgba(29,78,216,.96)';
       $('fl-split').classList.add('hidden');
       $('fl-single').classList.remove('hidden');
+      const pts=resolveSidePts(sideEntries(S.pend.side,now),S.pend.pts);
       $('fl-side').textContent=S.pend.side.toUpperCase();
-      $('fl-sc').textContent=SL[S.pend.pts];
+      $('fl-sc').textContent=SL[pts];
       $('fl-j').textContent=(S.pend.j||[]).join(', ');
     }
   }else{
@@ -686,11 +717,15 @@ function render(){
   $('s-tbtn').textContent=S.t.run?'⏸ ПАУЗА':'▶ СТАРТ';
   $('s-pend').classList.toggle('hidden',!S.pend);
   if(S.pend){
+    const now=Date.now();
     if(S.pend.mode==='split'){
-      $('s-pend-txt').textContent=`AKA: ${SL[S.pend.aka?.pts]} (${(S.pend.aka?.j||[]).join(', ')})  |  AO: ${SL[S.pend.ao?.pts]} (${(S.pend.ao?.j||[]).join(', ')})`;
+      const akaPts=resolveSidePts(sideEntries('aka',now),S.pend.aka?.pts);
+      const aoPts=resolveSidePts(sideEntries('ao',now),S.pend.ao?.pts);
+      $('s-pend-txt').textContent=`AKA: ${SL[akaPts]} (${(S.pend.aka?.j||[]).join(', ')})  |  AO: ${SL[aoPts]} (${(S.pend.ao?.j||[]).join(', ')})`;
       $('s-pend-btns').innerHTML=`<button class="btn btn-g" onclick="okPend()">✓ ЗАРАХУВАТИ ОБИДВА</button><button class="btn btn-r" onclick="okPend('aka')">+ AKA</button><button class="btn btn-b" onclick="okPend('ao')">+ AO</button><button class="btn" onclick="noPend()">✕ ВІДХИЛИТИ</button>`;
     }else{
-      $('s-pend-txt').textContent=`${S.pend.side.toUpperCase()} · ${SL[S.pend.pts]} (${(S.pend.j||[]).join(', ')})`;
+      const pts=resolveSidePts(sideEntries(S.pend.side,now),S.pend.pts);
+      $('s-pend-txt').textContent=`${S.pend.side.toUpperCase()} · ${SL[pts]} (${(S.pend.j||[]).join(', ')})`;
       $('s-pend-btns').innerHTML=`<button class="btn btn-g" onclick="okPend()">✓ ЗАРАХУВАТИ</button><button class="btn" onclick="noPend()">✕ ВІДХИЛИТИ</button>`;
     }
   }
