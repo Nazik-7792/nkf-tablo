@@ -316,12 +316,12 @@ function normState(d){
 function fbBase(){return fb.replace(/\/$/,'');}
 function sideEntries(side,now){
   const clearTs=S.clearTs||0;
-  const anchorTs=S.pend?.ts||0;
-  const win=anchorTs?Math.max(1500,now-anchorTs+1500):1500;
+  const locked=!!S.pend;
   return Object.entries(S.v||{}).filter(([_,e])=>{
     if(!e||e.side!==side)return false;
     if(clearTs&&(e.ts||0)<=clearTs)return false;
-    return (now-(e.ts||0)<=1500)||(anchorTs&&(e.ts||0)>=anchorTs-1500&&(now-(e.ts||0)<=win));
+    if(locked)return true;
+    return now-(e.ts||0)<=1500;
   }).sort((a,b)=>(a[1].ts||0)-(b[1].ts||0));
 }
 function sideMatch(side,now){
@@ -368,13 +368,13 @@ function acceptRemoteVotes(votesObj){
   const cleanV={};
   const now=Date.now();
   const clearTs=S.clearTs||0;
-  const anchorTs=S.pend?.ts||0;
+  const locked=!!S.pend;
   if(votesObj&&typeof votesObj==='object'){
     Object.entries(votesObj).forEach(([k,v])=>{
       if(!v||typeof v!=='object')return;
       if(v.side){
         if(clearTs&&(v.ts||0)<=clearTs)return;
-        if((now-(v.ts||0)<=1500)||(anchorTs&&(v.ts||0)>=anchorTs-1500&&(now-(v.ts||0)<=4500))){
+        if(locked||(now-(v.ts||0)<=1500)){
           cleanV[k]={side:v.side,pts:v.pts,ts:v.ts};
         }
       }
@@ -479,7 +479,7 @@ function vote(side,pts){
   S.v=S.v||{};
   const existing=S.v[j];
   const clearTs=S.clearTs||0;
-  if(existing&&(!clearTs||(existing.ts||0)>clearTs)&&(now-(existing.ts||0)<=1500)&&existing.side!==side){
+  if(existing&&(!clearTs||(existing.ts||0)>clearTs)&&existing.side!==side){
     beep(320,.14);
     toast(`Ви вже обрали ${existing.side.toUpperCase()}. Натисніть «Скинути мій бал»`);
     return;
