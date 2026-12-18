@@ -67,7 +67,7 @@ input{background:#0c1322;border:1px solid var(--line);border-radius:10px;padding
     room,
     durationSec: 180,
     timerRemaining: 180,
-    timerEndAt: null,      // мс epoch (у шкалі серверного часу Firebase) — єдине джерело правди
+    timerEndAt: null,      // мс epoch — єдине джерело правди під час відліку
     running: false,
     akaScore: 0,
     aoScore: 0,
@@ -86,12 +86,6 @@ input{background:#0c1322;border:1px solid var(--line);border-radius:10px;padding
   const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('wkf_' + room) : null;
   let fbPollTimer = null;
   let lastFlashTs = 0;
-  let serverOffsetMs = 0;
-  let finishingInFlight = false;
-
-  function nowServer(){
-    return Date.now() + serverOffsetMs;
-  }
 
   function loadLocalState(){
     try {
@@ -119,8 +113,8 @@ input{background:#0c1322;border:1px solid var(--line);border-radius:10px;padding
     return u.toString();
   }
 
-  function computeRemaining(st = state, now = nowServer()){
-    if (st.running && typeof st.timerEndAt === 'number' && Number.isFinite(st.timerEndAt)){
+  function computeRemaining(st = state, now = Date.now()){
+    if (st.running && typeof st.timerEndAt === 'number'){
       return Math.max(0, (st.timerEndAt - now) / 1000);
     }
     return Math.max(0, Number(st.timerRemaining ?? st.durationSec ?? 180));
@@ -131,21 +125,6 @@ input{background:#0c1322;border:1px solid var(--line);border-radius:10px;padding
     const m = Math.floor(s / 60);
     const r = s % 60;
     return String(m).padStart(2,'0') + ':' + String(r).padStart(2,'0');
-  }
-
-  async function syncServerOffset(){
-    const db = getDbUrl();
-    if (!db) { serverOffsetMs = 0; return; }
-    try {
-      const t0 = Date.now();
-      const res = await fetch(`${db}/.info/serverTimeOffset.json?t=${t0}`, {cache:'no-store'});
-      if (!res.ok) return;
-      const val = await res.json();
-      if (typeof val === 'number' && Number.isFinite(val)){
-        const rtt = (Date.now() - t0) / 2;
-        serverOffsetMs = val + rtt * 0;
-      }
-    } catch {}
   }
 
   async function fbPut(patch){
@@ -174,33 +153,26 @@ input{background:#0c1322;border:1px solid var(--line);border-radius:10px;padding
     if (!remote || typeof remote !== 'object') return;
     const rTime = Number(remote.updatedAt || 0);
     const lTime = Number(state.updatedAt || 0);
-    if (rTime < lTime) return;
-    const merged = Object.assign(defaultState(), remote);
-    if (merged.running && typeof merged.timerEndAt === 'number'){
-      merged.timerRemaining = computeRemaining(merged, nowServer());
-    }
-    state = merged;
-    if (!state.running) finishingInFlight = false;
+    if (rTime < lTime && state.running) return;
+    state = Object.assign(defaultState(), remote);
     localStorage.setItem(LS_STATE, JSON.stringify(state));
     maybeTriggerFlash(state.lastFlash);
     renderDynamic();
   }
 
   function saveAndSync(patch){
-    const now = nowServer();
-    const nextPatch = Object.assign({}, patch, { room, updatedAt: now });
-    state = Object.assign({}, state, nextPatch);
-    if (!state.running) finishingInFlight = false;
+    const now = Date.now();
+    state = Object.assign({}, state, patch, { room, updatedAt: now });
     localStorage.setItem(LS_STATE, JSON.stringify(state));
     if (bc) bc.postMessage({type:'state', state});
-    fbPut(nextPatch);
+    fbPut(Object.assign({}, patch, { updatedAt: now }));
     maybeTriggerFlash(state.lastFlash);
     renderDynamic();
   }
 
   function maybeTriggerFlash(fl){
     if (!fl || !fl.ts || fl.ts === lastFlashTs) return;
-    if (nowServer() - fl.ts > 4000) return;
+    if (Date.now() - fl.ts > 4000) return;
     lastFlashTs = fl.ts;
     const el = document.getElementById('flash');
     el.className = 'flash show ' + (fl.side === 'ao' ? 'ao' : 'aka');
@@ -219,12 +191,10 @@ input{background:#0c1322;border:1px solid var(--line);border-radius:10px;padding
   function startSyncLoop(){
     clearInterval(fbPollTimer);
     if (getDbUrl()){
-      syncServerOffset();
       fbPollTimer = setInterval(async () => {
         const remote = await fbGet();
         if (remote) applyRemoteState(remote);
       }, 450);
-      setInterval(syncServerOffset, 30000);
     }
   }
 
@@ -232,18 +202,16 @@ input{background:#0c1322;border:1px solid var(--line);border-radius:10px;padding
   function startTimer(){
     const rem = computeRemaining(state);
     if (rem <= 0) return;
-    finishingInFlight = false;
     saveAndSync({
       running: true,
       timerRemaining: rem,
-      timerEndAt: nowServer() + rem * 1000,
+      timerEndAt: Date.now() + rem * 1000,
       phase: state.phase === 'HANTAI_READY' ? 'HANTAI_READY' : 'NORMAL'
     });
   }
 
   function pauseTimer(){
     const rem = computeRemaining(state);
-    finishingInFlight = false;
     saveAndSync({
       running: false,
       timerRemaining: rem,
@@ -254,28 +222,25 @@ input{background:#0c1322;border:1px solid var(--line);border-radius:10px;padding
   function adjustTime(deltaSec){
     const base = computeRemaining(state);
     const next = Math.max(0, Math.min(600, base + deltaSec));
-    finishingInFlight = false;
     saveAndSync({
       timerRemaining: next,
-      timerEndAt: state.running ? nowServer() + next * 1000 : null
+      timerEndAt: state.running ? Date.now() + next * 1000 : null
     });
   }
 
   function setExactTime(min, sec){
     const total = Math.max(0, Math.min(600, (Number(min)||0)*60 + (Number(sec)||0)));
-    finishingInFlight = false;
     saveAndSync({
       durationSec: total,
       timerRemaining: total,
-      timerEndAt: state.running ? nowServer() + total * 1000 : null
+      timerEndAt: state.running ? Date.now() + total * 1000 : null
     });
   }
 
   function checkTimerFinish(){
-    if (!state.running || finishingInFlight) return;
+    if (!state.running) return;
     const rem = computeRemaining(state);
     if (rem <= 0){
-      finishingInFlight = true;
       const tied = state.akaScore === state.aoScore && !state.senshu;
       saveAndSync({
         running: false,
@@ -290,7 +255,7 @@ input{background:#0c1322;border:1px solid var(--line);border-radius:10px;padding
   // --- Суддівські голоси (збіг 2+ за 1.5 сек) ---
   const PTS = { YUKO:1, WAZARI:2, IPPON:3 };
   function judgeVote(jRole, side, type){
-    const now = nowServer();
+    const now = Date.now();
     const votes = Object.assign({}, state.votes, { [jRole]: { side, type, ts: now } });
     const match = Object.entries(votes).filter(([,v]) => v && v.side === side && v.type === type && (now - v.ts) <= 1500);
     let patch = { votes };
@@ -544,7 +509,7 @@ input{background:#0c1322;border:1px solid var(--line);border-radius:10px;padding
   setInterval(() => {
     checkTimerFinish();
     renderDynamic();
-  }, 100);
+  }, 120);
 
   render();
 })();
