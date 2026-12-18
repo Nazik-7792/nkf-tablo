@@ -36,6 +36,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 .pen.on{background:#facc15;color:#000;border-color:#fde047}
 .overlay{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;animation:pop .28s ease}
 .overlay.split{padding:0;flex-direction:row;align-items:stretch;justify-content:stretch;background:transparent}
+.split-row{display:flex;width:100%;height:100%}
 .split-half{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
 .split-aka{background:radial-gradient(circle at 50% 35%,rgba(239,68,68,.97),rgba(127,29,29,.99));border-right:3px solid rgba(255,255,255,.25)}
 .split-ao{background:radial-gradient(circle at 50% 35%,rgba(59,130,246,.97),rgba(23,37,84,.99))}
@@ -46,7 +47,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:99;padding:10px 18px;border-radius:14px;background:#0f172a;border:1px solid #6366f1;color:#fff;font-weight:800;font-size:13px;box-shadow:0 12px 30px rgba(0,0,0,.6)}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .qr{background:#fff;padding:8px;border-radius:14px;width:148px;height:148px;display:flex;align-items:center;justify-content:center}
-@media(max-width:680px){.grid2-m{grid-template-columns:1fr}.overlay.split{flex-direction:column}.split-aka{border-right:none;border-bottom:3px solid rgba(255,255,255,.25)}}
+@media(max-width:680px){.grid2-m{grid-template-columns:1fr}.overlay.split{flex-direction:column}.split-row{flex-direction:column}.split-aka{border-right:none;border-bottom:3px solid rgba(255,255,255,.25)}}
 </style>
 </head>
 <body>
@@ -116,16 +117,16 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
       <div id="fl-j" style="font-size:clamp(1.2rem,3vw,2rem);font-weight:800;background:rgba(0,0,0,.35);padding:10px 22px;border-radius:16px">J1, J2</div>
       <div style="margin-top:14px;font-size:14px;font-weight:700;opacity:.85">ОЧІКУЄ ПІДТВЕРДЖЕННЯ СЕКРЕТАРЯ</div>
     </div>
-    <div id="fl-split" class="hidden" style="display:flex;width:100%;height:100%">
+    <div id="fl-split" class="split-row hidden">
       <div class="split-half split-aka">
         <div style="font-size:clamp(2rem,5vw,3.5rem);font-weight:900">AKA</div>
         <div id="fl-aka-sc" style="font-size:clamp(2.8rem,8vw,6rem);font-weight:900;line-height:1;margin:8px 0">YUKO · +1</div>
-        <div id="fl-aka-j" style="font-size:clamp(1.1rem,2.5vw,1.7rem);font-weight:800;background:rgba(0,0,0,.35);padding:8px 18px;border-radius:14px">J1, J2</div>
+        <div id="fl-aka-j" style="font-size:clamp(1.1rem,2.5vw,1.7rem);font-weight:800;background:rgba(0,0,0,.35);padding:8px 18px;border-radius:14px">J1</div>
       </div>
       <div class="split-half split-ao">
         <div style="font-size:clamp(2rem,5vw,3.5rem);font-weight:900">AO</div>
         <div id="fl-ao-sc" style="font-size:clamp(2.8rem,8vw,6rem);font-weight:900;line-height:1;margin:8px 0">YUKO · +1</div>
-        <div id="fl-ao-j" style="font-size:clamp(1.1rem,2.5vw,1.7rem);font-weight:800;background:rgba(0,0,0,.35);padding:8px 18px;border-radius:14px">J3, J4</div>
+        <div id="fl-ao-j" style="font-size:clamp(1.1rem,2.5vw,1.7rem);font-weight:800;background:rgba(0,0,0,.35);padding:8px 18px;border-radius:14px">J1</div>
       </div>
     </div>
   </div>
@@ -160,7 +161,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 <main id="v-sec" class="hidden wrap" style="display:flex;flex-direction:column;gap:14px">
   <div id="s-pend" class="hidden glass" style="padding:14px;border:2px solid #facc15;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
     <div>
-      <div style="font-size:11px;font-weight:900;color:#facc15">ЗБІГ 2+ СУДДІВ (1.5 СЕК)</div>
+      <div style="font-size:11px;font-weight:900;color:#facc15">ЗБІГ / ОДНОЧАСНІ ОЦІНКИ СУДДІВ (1.5 СЕК)</div>
       <div id="s-pend-txt" style="font-size:22px;font-weight:900"></div>
     </div>
     <div id="s-pend-btns" class="row">
@@ -252,7 +253,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 <main id="v-j" class="hidden" style="flex:1;display:flex;flex-direction:column;gap:10px;padding:12px;max-width:560px;width:100%;margin:0 auto;min-height:calc(100vh - 52px)">
   <div style="text-align:center">
     <div id="j-title" style="font-size:20px;font-weight:900">СУДДЯ J1</div>
-    <div style="font-size:12px;color:#94a3b8">Збіг 2+ суддів за 1.5 сек висвітить бал на ТВ</div>
+    <div style="font-size:12px;color:#94a3b8">Збіг 2+ суддів або одночасні AKA+AO за 1.5 сек</div>
   </div>
 
   <div id="j-norm" class="grid2" style="flex:1">
@@ -289,7 +290,7 @@ const PEN=['C1','C2','C3','HC','H'];
 const SL={1:'YUKO · +1',2:'WAZA-ARI · +2',3:'IPPON · +3'};
 let role='hub',tid='tatami1',burl=location.href.split('?')[0].split('#')[0],fb='',bc=null,ti=null,fbT=null,ac=null,lastBeep='',lastClearTs=0,pubSeq=0;
 try{tid=localStorage.getItem('wkf_tid')||tid;burl=localStorage.getItem('wkf_url')||burl;fb=localStorage.getItem('wkf_fb')||'';}catch(e){}
-let S={aka:{n:'БОЄЦЬ AKA',s:0,sn:false,p:0},ao:{n:'БОЄЦЬ AO',s:0,sn:false,p:0},t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,win:null,han:{on:false,fin:false,v:{}},upd:0,clearTs:0};
+let S={aka:{n:'БОЄЦЬ AKA',s:0,sn:false,p:0},ao:{n:'БОЄЦЬ AO',s:0,sn:false,p:0},t:{sec:120,def:120,run:false,endAt:null},v:{},vSide:{},pend:null,win:null,han:{on:false,fin:false,v:{}},upd:0,clearTs:0};
 const $=id=>document.getElementById(id);
 const fmt=s=>{const v=Math.max(0,Math.ceil(s));return String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0');};
 function curSec(st=S){
@@ -299,21 +300,63 @@ function curSec(st=S){
 function toast(m){const e=$('toast');e.textContent=m;e.classList.remove('hidden');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.add('hidden'),2200);}
 function beep(f=880,d=.14){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.stop(ac.currentTime+d);}catch(e){}}
 function normState(d){
-  const m=Object.assign({aka:{n:'БОЄЦЬ AKA',s:0,sn:false,p:0},ao:{n:'БОЄЦЬ AO',s:0,sn:false,p:0},t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,win:null,han:{on:false,fin:false,v:{}},upd:0,clearTs:0},d||{});
+  const m=Object.assign({aka:{n:'БОЄЦЬ AKA',s:0,sn:false,p:0},ao:{n:'БОЄЦЬ AO',s:0,sn:false,p:0},t:{sec:120,def:120,run:false,endAt:null},v:{},vSide:{},pend:null,win:null,han:{on:false,fin:false,v:{}},upd:0,clearTs:0},d||{});
   m.aka=Object.assign({n:'БОЄЦЬ AKA',s:0,sn:false,p:0},m.aka||{});
   m.ao=Object.assign({n:'БОЄЦЬ AO',s:0,sn:false,p:0},m.ao||{});
   m.t=Object.assign({sec:120,def:120,run:false,endAt:null},m.t||{});
   m.han=Object.assign({on:false,fin:false,v:{}},m.han||{});
   m.v=(m.v&&typeof m.v==='object')?m.v:{};
+  m.vSide=(m.vSide&&typeof m.vSide==='object')?m.vSide:{};
   return m;
 }
 function fbBase(){return fb.replace(/\/$/,'');}
+function sideEntries(side,now){
+  const clearTs=S.clearTs||0;
+  const map={};
+  Object.entries(S.vSide||{}).forEach(([j,sides])=>{
+    const e=sides&&sides[side];
+    if(!e)return;
+    if(clearTs&&(e.ts||0)<=clearTs)return;
+    if(now-(e.ts||0)<=1500)map[j]=e;
+  });
+  Object.entries(S.v||{}).forEach(([j,e])=>{
+    if(!e||e.side!==side)return;
+    if(clearTs&&(e.ts||0)<=clearTs)return;
+    if(now-(e.ts||0)<=1500){
+      if(!map[j]||(e.ts||0)>=(map[j].ts||0))map[j]=e;
+    }
+  });
+  return Object.entries(map).sort((a,b)=>(a[1].ts||0)-(b[1].ts||0));
+}
+function sideMatch(side,now){
+  const entries=sideEntries(side,now);
+  if(entries.length<2)return null;
+  const last=entries[entries.length-1][1];
+  return{side,pts:last.pts,j:entries.map(([k])=>k),ts:last.ts};
+}
 function recomputePendFromVotes(){
   const now=Date.now();
+  const clearTs=S.clearTs||0;
+  const akaEntries=sideEntries('aka',now);
+  const aoEntries=sideEntries('ao',now);
   const akaM=sideMatch('aka',now);
   const aoM=sideMatch('ao',now);
-  if(akaM&&aoM){
-    S.pend={mode:'split',aka:akaM,ao:aoM,ts:now};
+
+  // Суддя натиснув одночасно AKA і AO (або 2+ з обох боків)
+  const sameJudgeBoth=Object.entries(S.vSide||{}).some(([_,sides])=>{
+    const a=sides&&sides.aka,b=sides&&sides.ao;
+    return a&&b&&(!clearTs||((a.ts||0)>clearTs&&(b.ts||0)>clearTs))&&(now-(a.ts||0)<=1500)&&(now-(b.ts||0)<=1500);
+  });
+
+  if((akaM&&aoM)||(sameJudgeBoth&&akaEntries.length>=1&&aoEntries.length>=1)){
+    const aLast=akaEntries[akaEntries.length-1];
+    const bLast=aoEntries[aoEntries.length-1];
+    S.pend={
+      mode:'split',
+      aka:akaM||{side:'aka',pts:aLast[1].pts,j:aLast?akaEntries.map(([k])=>k):[],ts:aLast[1].ts},
+      ao:aoM||{side:'ao',pts:bLast[1].pts,j:bLast?aoEntries.map(([k])=>k):[],ts:bLast[1].ts},
+      ts:now
+    };
   }else if(akaM){
     S.pend={mode:'single',side:'aka',pts:akaM.pts,j:akaM.j,ts:now};
   }else if(aoM){
@@ -327,29 +370,47 @@ function acceptRemoteState(d){
   const r=normState(d);
   if((r.upd||0)<(S.upd||0))return;
   const prevClear=S.clearTs||0;
-  const mergedVotes=Object.assign({},r.v||{});
+  const mergedV=Object.assign({},r.v||{});
+  const mergedVS=Object.assign({},r.vSide||{});
   S=r;
-  S.v=mergedVotes;
+  S.v=mergedV;
+  S.vSide=mergedVS;
   if((S.clearTs||0)!==prevClear||(S.clearTs&&S.clearTs!==lastClearTs)){
     lastClearTs=S.clearTs||0;
     S.v={};
+    S.vSide={};
     S.pend=null;
     if($('j-last'))$('j-last').textContent='Очікування натискання...';
   }
   render();
 }
 function acceptRemoteVotes(votesObj){
-  const clean={};
+  const cleanV={},cleanVS={};
   const now=Date.now();
   const clearTs=S.clearTs||0;
   if(votesObj&&typeof votesObj==='object'){
     Object.entries(votesObj).forEach(([k,v])=>{
       if(!v||typeof v!=='object')return;
-      if(clearTs&&(v.ts||0)<=clearTs)return;
-      if(now-(v.ts||0)<=1500)clean[k]=v;
+      if(v.aka||v.ao){
+        const sides={};
+        ['aka','ao'].forEach(sd=>{
+          const e=v[sd];
+          if(e&&(!clearTs||(e.ts||0)>clearTs)&&(now-(e.ts||0)<=1500))sides[sd]=e;
+        });
+        if(sides.aka||sides.ao)cleanVS[k]=sides;
+        const latest=sides.ao&&sides.aka?((sides.ao.ts||0)>=(sides.aka.ts||0)?{side:'ao',...sides.ao}:{side:'aka',...sides.aka}):(sides.ao?{side:'ao',...sides.ao}:(sides.aka?{side:'aka',...sides.aka}:null));
+        if(latest)cleanV[k]=latest;
+      }else if(v.side){
+        if(clearTs&&(v.ts||0)<=clearTs)return;
+        if(now-(v.ts||0)<=1500){
+          cleanV[k]=v;
+          cleanVS[k]={[v.side]:v};
+        }
+      }
     });
   }
-  S.v=clean;
+  S.v=cleanV;
+  S.vSide=cleanVS;
   if(role==='secretary'||role==='tv'){
     recomputePendFromVotes();
   }
@@ -379,23 +440,32 @@ function pubState(){
   }
   render();
 }
-function pubJudgeVote(j,entry){
+function pubJudgeVote(j,sidesObj){
+  S.vSide=S.vSide||{};
   S.v=S.v||{};
-  if(entry)S.v[j]=entry;else delete S.v[j];
+  if(sidesObj&&(sidesObj.aka||sidesObj.ao)){
+    S.vSide[j]=sidesObj;
+    const a=sidesObj.aka,b=sidesObj.ao;
+    S.v[j]=a&&b?((b.ts||0)>=(a.ts||0)?{side:'ao',...b}:{side:'aka',...a}):(b?{side:'ao',...b}:{side:'aka',...a});
+  }else{
+    delete S.vSide[j];
+    delete S.v[j];
+  }
   try{localStorage.setItem('wkf_s_'+tid,JSON.stringify(S));}catch(e){}
-  try{if(bc)bc.postMessage({kind:'votes',votes:S.v});}catch(e){}
+  try{if(bc)bc.postMessage({kind:'votes',votes:S.vSide});}catch(e){}
   if(fb){
     const c=fbBase();
     fetch(`${c}/wkf/${tid}/votes/${j}.json`,{
-      method:entry?'PUT':'DELETE',
+      method:sidesObj&&(sidesObj.aka||sidesObj.ao)?'PUT':'DELETE',
       headers:{'Content-Type':'application/json'},
-      body:entry?JSON.stringify(entry):undefined
+      body:sidesObj&&(sidesObj.aka||sidesObj.ao)?JSON.stringify(sidesObj):undefined
     }).catch(()=>{});
   }
   render();
 }
 function clearAllVotesRemote(){
   S.v={};
+  S.vSide={};
   S.pend=null;
   S.clearTs=Date.now();
   lastClearTs=S.clearTs;
@@ -406,7 +476,6 @@ function clearAllVotesRemote(){
   }
   if($('j-last'))$('j-last').textContent='Очікування натискання...';
 }
-function pub(){pubState();}
 function saveCfg(){
   tid=$('c-tatami').value.trim()||'tatami1';
   burl=$('c-url').value.trim()||burl;
@@ -436,25 +505,23 @@ function hub(){
 }
 function cp(t){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('✓ Скопійовано');}catch(e){}document.body.removeChild(a);}
 function fs(){document.fullscreenElement?document.exitFullscreen?.():document.documentElement.requestFullscreen?.().catch(()=>{});}
-function sideMatch(side,now){
-  const entries=Object.entries(S.v||{}).filter(([_,v])=>v&&v.side===side&&(now-v.ts<=1500));
-  if(entries.length<2)return null;
-  entries.sort((a,b)=>(a[1].ts||0)-(b[1].ts||0));
-  const last=entries[entries.length-1][1];
-  return{side,pts:last.pts,j:entries.map(([k])=>k),ts:last.ts};
-}
 function vote(side,pts){
   const j=role.toUpperCase(),now=Date.now();
-  const entry={side,pts,ts:now};
-  S.v=S.v||{};
-  S.v[j]=entry;
+  S.vSide=S.vSide||{};
+  const prev=Object.assign({},S.vSide[j]||{});
+  // Зберігаємо обидві сторони, якщо натиснуто в межах 1.5 сек
+  const next={};
+  ['aka','ao'].forEach(sd=>{
+    if(sd===side)next[sd]={pts,ts:now};
+    else if(prev[sd]&&(now-(prev[sd].ts||0)<=1500))next[sd]=prev[sd];
+  });
   beep(980,.16);
-  if($('j-last'))$('j-last').textContent=`Відправлено: ${side.toUpperCase()} · ${SL[pts]}`;
-  pubJudgeVote(j,entry);
+  const label=next.aka&&next.ao?`AKA ${SL[next.aka.pts]} + AO ${SL[next.ao.pts]}`:`${side.toUpperCase()} · ${SL[pts]}`;
+  if($('j-last'))$('j-last').textContent='Відправлено: '+label;
+  pubJudgeVote(j,next);
 }
 function cancelVote(){
   const j=role.toUpperCase();
-  if(S.v&&S.v[j])delete S.v[j];
   if($('j-last'))$('j-last').textContent='Бал скинуто';
   beep(440,.12);
   pubJudgeVote(j,null);
@@ -546,13 +613,12 @@ function render(){
     fl.classList.remove('hidden');
     if(S.pend.mode==='split'){
       fl.classList.add('split');
-      fl.style.background='transparent';
       $('fl-single').classList.add('hidden');
       $('fl-split').classList.remove('hidden');
       $('fl-aka-sc').textContent=SL[S.pend.aka?.pts]||'+1';
-      $('fl-aka-j').textContent=(S.pend.aka?.j||[]).join(', ');
+      $('fl-aka-j').textContent=(S.pend.aka?.j||[]).join(', ')||'J';
       $('fl-ao-sc').textContent=SL[S.pend.ao?.pts]||'+1';
-      $('fl-ao-j').textContent=(S.pend.ao?.j||[]).join(', ');
+      $('fl-ao-j').textContent=(S.pend.ao?.j||[]).join(', ')||'J';
     }else{
       fl.classList.remove('split');
       fl.style.background=S.pend.side==='aka'?'rgba(185,28,28,.96)':'rgba(29,78,216,.96)';
@@ -594,15 +660,19 @@ function render(){
   $('j-han').classList.toggle('hidden',!jh);$('j-norm').classList.toggle('hidden',jh);$('j-last').classList.toggle('hidden',jh);$('j-rst').classList.toggle('hidden',jh);
   if(role.startsWith('j')&&!jh){
     const j=role.toUpperCase();
-    const myVote=(S.v&&S.v[j])?S.v[j]:null;
+    const sides=(S.vSide&&S.vSide[j])?S.vSide[j]:null;
     document.querySelectorAll('#j-norm .jbtn').forEach(b=>b.classList.remove('active-vote'));
-    if(myVote){
-      const btn=$('jb-'+myVote.side+'-'+myVote.pts);
-      if(btn)btn.classList.add('active-vote');
-      if($('j-last'))$('j-last').textContent=`Відправлено: ${myVote.side.toUpperCase()} · ${SL[myVote.pts]}`;
-    }else if($('j-last')){
-      $('j-last').textContent='Очікування натискання...';
+    const parts=[];
+    if(sides){
+      ['aka','ao'].forEach(sd=>{
+        if(sides[sd]){
+          const btn=$('jb-'+sd+'-'+sides[sd].pts);
+          if(btn)btn.classList.add('active-vote');
+          parts.push(`${sd.toUpperCase()} · ${SL[sides[sd].pts]}`);
+        }
+      });
     }
+    if($('j-last'))$('j-last').textContent=parts.length?'Відправлено: '+parts.join(' | '):'Очікування натискання...';
   }
   if(jh){const mv=hv[role.toUpperCase()];$('j-han-st').textContent=mv?`Ваш голос: ${mv.toUpperCase()}`:'Очікування вашого голосу...';}
 }
