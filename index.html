@@ -361,16 +361,20 @@ function normState(d){
   return m;
 }
 function checkGapWin(){
-  if(S.win)return;
-  const diff=S.aka.s-S.ao.s;
+  const diff=(Number(S.aka?.s)||0)-(Number(S.ao?.s)||0);
   if(Math.abs(diff)>=8){
-    S.t.sec=curSec();
-    S.t.run=false;
-    S.t.endAt=null;
-    S.pend=null;
-    S.han={on:false,fin:false,v:{}};
-    S.win=(diff>0?'AKA':'AO')+' (8+ GAP)';
-    beep(1250,.28);
+    if(!S.win){
+      S.t.sec=curSec();
+      S.t.run=false;
+      S.t.endAt=null;
+      S.pend=null;
+      S.award=null;
+      S.han={on:false,fin:false,v:{}};
+      S.win=(diff>0?'AKA':'AO')+' (8+ GAP)';
+      beep(1250,.28);
+    }
+  }else if(String(S.win||'').includes('8+ GAP')){
+    S.win=null;
   }
 }
 function fbBase(){return fb.replace(/\/$/,'');}
@@ -474,6 +478,7 @@ function acceptRemoteState(d){
   S.pend=keepPend;
   S.v=mergedV;
   S.online=mergedOnline;
+  checkGapWin();
   if(S.pend){
     const now=Date.now();
     if(S.pend.mode==='split'){
@@ -670,7 +675,7 @@ function addS(side,d){
   pubState();
 }
 function togSen(side){const n=!S[side].sn;S.aka.sn=S.ao.sn=false;S[side].sn=n;pubState();}
-function setP(side,i){S[side].p=S[side].p===i+1?i:i+1;if(S[side].p>=5){S.win=side==='aka'?'AO (HANSOKU)':'AKA (HANSOKU)';S.t.run=false;S.t.endAt=null;}else S.win=null;pubState();}
+function setP(side,i){S[side].p=S[side].p===i+1?i:i+1;if(S[side].p>=5){S.win=side==='aka'?'AO (HANSOKU)':'AKA (HANSOKU)';S.t.run=false;S.t.endAt=null;}else if(String(S.win||'').includes('HANSOKU'))S.win=null;checkGapWin();pubState();}
 function updN(){S.aka.n=$('s-aka-n').value||'БОЄЦЬ AKA';S.ao.n=$('s-ao-n').value||'БОЄЦЬ AO';pubState();}
 function setDur(sec){S.t.run=false;S.t.endAt=null;S.t.def=sec;S.t.sec=sec;S.win=null;lastBeep='';pubState();}
 function adjT(d){
