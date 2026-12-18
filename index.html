@@ -18,6 +18,12 @@ header{position:sticky;top:0;z-index:40;display:flex;flex-wrap:wrap;align-items:
 .btn-g{background:#059669;border-color:#10b981}
 .btn-a{background:#f59e0b;border-color:#fbbf24;color:#000}
 .btn-v{background:#7c3aed;border-color:#8b5cf6}
+.jstat{border-radius:12px;padding:9px 12px;font-weight:900;font-size:12px;letter-spacing:.3px;display:inline-flex;align-items:center;gap:7px;border:1px solid transparent;transition:background .15s,border-color .15s,color .15s}
+.jstat.off{background:rgba(127,29,29,.42);border-color:#ef4444;color:#fecaca}
+.jstat.on{background:rgba(6,78,59,.55);border-color:#10b981;color:#a7f3d0}
+.jdot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.jstat.off .jdot{background:#ef4444;box-shadow:0 0 8px #ef4444}
+.jstat.on .jdot{background:#10b981;box-shadow:0 0 8px #10b981}
 .badge{padding:4px 10px;border-radius:99px;font-size:11px;font-weight:800;background:rgba(99,102,241,.2);color:#a5b4fc;border:1px solid rgba(99,102,241,.35)}
 .hidden{display:none!important}
 .wrap{width:100%;max-width:1100px;margin:0 auto;padding:14px;flex:1}
@@ -164,6 +170,16 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 
 <!-- SECRETARY -->
 <main id="v-sec" class="hidden wrap" style="display:flex;flex-direction:column;gap:14px">
+  <div class="glass" style="padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
+    <span style="font-size:11px;font-weight:900;color:#94a3b8;text-transform:uppercase;letter-spacing:.6px">Статус суддів</span>
+    <div class="row">
+      <button id="jstat-j1" class="jstat off" type="button" onclick="toast('Judge 1: офлайн')"><span class="jdot"></span>Judge 1</button>
+      <button id="jstat-j2" class="jstat off" type="button" onclick="toast('Judge 2: офлайн')"><span class="jdot"></span>Judge 2</button>
+      <button id="jstat-j3" class="jstat off" type="button" onclick="toast('Judge 3: офлайн')"><span class="jdot"></span>Judge 3</button>
+      <button id="jstat-j4" class="jstat off" type="button" onclick="toast('Judge 4: офлайн')"><span class="jdot"></span>Judge 4</button>
+    </div>
+  </div>
+
   <div id="s-pend" class="hidden glass" style="padding:14px;border:2px solid #facc15;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
     <div>
       <div style="font-size:11px;font-weight:900;color:#facc15">ЗБІГ / ОДНОЧАСНІ ОЦІНКИ СУДДІВ</div>
@@ -293,9 +309,9 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 const ROLES=[['tv','Головне Табло (TV)','Екран залу'],['secretary','Пульт Секретаря','Таймер і рішення'],['j1','Суддя 1 (J1)','Пульт телефону'],['j2','Суддя 2 (J2)','Пульт телефону'],['j3','Суддя 3 (J3)','Пульт телефону'],['j4','Суддя 4 (J4)','Пульт телефону']];
 const PEN=['C1','C2','C3','HC','H'];
 const SL={1:'YUKO · +1',2:'WAZA-ARI · +2',3:'IPPON · +3'};
-let role='hub',tid='tatami1',burl=location.href.split('?')[0].split('#')[0],fb='',bc=null,ti=null,fbT=null,ac=null,lastBeep='',lastClearTs=0,pubSeq=0;
+let role='hub',tid='tatami1',burl=location.href.split('?')[0].split('#')[0],fb='',bc=null,ti=null,fbT=null,hbT=null,ac=null,lastBeep='',lastClearTs=0,pubSeq=0;
 try{tid=localStorage.getItem('wkf_tid')||tid;burl=localStorage.getItem('wkf_url')||burl;fb=localStorage.getItem('wkf_fb')||'';}catch(e){}
-let S={aka:{n:'БОЄЦЬ AKA',s:0,sn:false,p:0},ao:{n:'БОЄЦЬ AO',s:0,sn:false,p:0},t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,win:null,han:{on:false,fin:false,v:{}},upd:0,clearTs:0};
+let S={aka:{n:'БОЄЦЬ AKA',s:0,sn:false,p:0},ao:{n:'БОЄЦЬ AO',s:0,sn:false,p:0},t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,win:null,han:{on:false,fin:false,v:{}},online:{},upd:0,clearTs:0};
 const $=id=>document.getElementById(id);
 const fmt=s=>{const v=Math.max(0,Math.ceil(s));return String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0');};
 function curSec(st=S){
@@ -314,16 +330,49 @@ function normPend(p){
   return{mode:'single',side:p.side,pts:p.pts,j:Array.isArray(p.j)?p.j.slice():[],ts:p.ts||0};
 }
 function normState(d){
-  const m=Object.assign({aka:{n:'БОЄЦЬ AKA',s:0,sn:false,p:0},ao:{n:'БОЄЦЬ AO',s:0,sn:false,p:0},t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,win:null,han:{on:false,fin:false,v:{}},upd:0,clearTs:0},d||{});
+  const m=Object.assign({aka:{n:'БОЄЦЬ AKA',s:0,sn:false,p:0},ao:{n:'БОЄЦЬ AO',s:0,sn:false,p:0},t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,win:null,han:{on:false,fin:false,v:{}},online:{},upd:0,clearTs:0},d||{});
   m.aka=Object.assign({n:'БОЄЦЬ AKA',s:0,sn:false,p:0},m.aka||{});
   m.ao=Object.assign({n:'БОЄЦЬ AO',s:0,sn:false,p:0},m.ao||{});
   m.t=Object.assign({sec:120,def:120,run:false,endAt:null},m.t||{});
   m.han=Object.assign({on:false,fin:false,v:{}},m.han||{});
   m.v=(m.v&&typeof m.v==='object')?m.v:{};
+  m.online=(m.online&&typeof m.online==='object')?m.online:{};
   m.pend=normPend(m.pend);
   return m;
 }
 function fbBase(){return fb.replace(/\/$/,'');}
+function isJudgeOnline(j){
+  const ts=Number(S.online?.[j]||0);
+  return ts>0&&(Date.now()-ts<=6500);
+}
+function renderJudgePresence(){
+  ['j1','j2','j3','j4'].forEach((j,i)=>{
+    const el=$('jstat-'+j);
+    if(!el)return;
+    const on=isJudgeOnline(j);
+    el.className='jstat '+(on?'on':'off');
+    el.innerHTML=`<span class="jdot"></span>Judge ${i+1}${on?' · онлайн':''}`;
+    el.onclick=()=>toast(`Judge ${i+1}: ${on?'в кабінеті':'не зайшов'}`);
+  });
+}
+function sendPresence(){
+  if(!role.startsWith('j'))return;
+  const ts=Date.now();
+  S.online=S.online||{};
+  S.online[role]=ts;
+  try{localStorage.setItem('wkf_s_'+tid,JSON.stringify(S));}catch(e){}
+  try{if(bc)bc.postMessage({kind:'presence',judge:role,ts});}catch(e){}
+  if(fb){
+    const c=fbBase();
+    fetch(`${c}/wkf/${tid}/presence/${role}.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(ts)}).catch(()=>{});
+  }
+  renderJudgePresence();
+}
+function acceptRemotePresence(obj){
+  if(!obj||typeof obj!=='object')return;
+  S.online=Object.assign({},S.online||{},obj);
+  renderJudgePresence();
+}
 function sideEntries(side,now){
   const clearTs=S.clearTs||0;
   const locked=!!S.pend;
@@ -372,9 +421,11 @@ function acceptRemoteState(d){
   const prevClear=S.clearTs||0;
   const keepPend=S.pend&&!r.pend&&(!r.clearTs||r.clearTs<=prevClear)?normPend(S.pend):r.pend;
   const mergedV=Object.assign({},r.v||{});
+  const mergedOnline=Object.assign({},S.online||{},r.online||{});
   S=r;
   S.pend=keepPend;
   S.v=mergedV;
+  S.online=mergedOnline;
   if((S.clearTs||0)!==prevClear||(S.clearTs&&S.clearTs!==lastClearTs)){
     lastClearTs=S.clearTs||0;
     S.v={};
@@ -414,7 +465,7 @@ function acceptRemoteVotes(votesObj){
   render();
 }
 function sync(){
-  try{if(bc)bc.close();if(window.BroadcastChannel){bc=new BroadcastChannel('wkf_'+tid);bc.onmessage=e=>{if(!e.data)return;if(e.data.kind==='votes')acceptRemoteVotes(e.data.votes);else acceptRemoteState(e.data);};}}catch(e){bc=null;}
+  try{if(bc)bc.close();if(window.BroadcastChannel){bc=new BroadcastChannel('wkf_'+tid);bc.onmessage=e=>{if(!e.data)return;if(e.data.kind==='votes')acceptRemoteVotes(e.data.votes);else if(e.data.kind==='presence')acceptRemotePresence({[e.data.judge]:e.data.ts});else acceptRemoteState(e.data);};}}catch(e){bc=null;}
   try{const x=localStorage.getItem('wkf_s_'+tid);if(x)acceptRemoteState(JSON.parse(x));}catch(e){}
   $('sync-badge').textContent=fb?'● Хмара':'● Локально';
   clearInterval(fbT);
@@ -423,6 +474,7 @@ function sync(){
     fbT=setInterval(()=>{
       fetch(`${c}/wkf/${tid}/state.json?t=${Date.now()}`,{cache:'no-store'}).then(r=>r.json()).then(d=>acceptRemoteState(d)).catch(()=>{});
       fetch(`${c}/wkf/${tid}/votes.json?t=${Date.now()}`,{cache:'no-store'}).then(r=>r.json()).then(d=>acceptRemoteVotes(d)).catch(()=>{});
+      fetch(`${c}/wkf/${tid}/presence.json?t=${Date.now()}`,{cache:'no-store'}).then(r=>r.json()).then(d=>acceptRemotePresence(d)).catch(()=>{});
     },350);
   }
 }
@@ -479,7 +531,7 @@ function saveCfg(){
 }
 function go(r){
   role=r;['v-hub','v-tv','v-sec','v-j'].forEach(i=>$(i).classList.add('hidden'));
-  if(r.startsWith('j')){$('v-j').classList.remove('hidden');$('j-title').textContent='СУДДЯ '+r.toUpperCase();}
+  if(r.startsWith('j')){$('v-j').classList.remove('hidden');$('j-title').textContent='СУДДЯ '+r.toUpperCase();sendPresence();}
   else if(r==='secretary')$('v-sec').classList.remove('hidden');
   else $('v-'+r).classList.remove('hidden');
   $('role-badge').textContent=r.toUpperCase();
@@ -582,6 +634,7 @@ function hVote(side){
   pubState();
 }
 function render(){
+  renderJudgePresence();
   const rem=curSec();
   const remInt=Math.ceil(rem);
   $('tv-aka-n').textContent=S.aka.n;$('tv-ao-n').textContent=S.ao.n;
@@ -670,6 +723,7 @@ function render(){
 function startT(){
   clearInterval(ti);
   ti=setInterval(()=>{
+    renderJudgePresence();
     if(!S.t.run)return;
     const rem=curSec();
     const remInt=Math.ceil(rem);
@@ -694,6 +748,8 @@ window.addEventListener('DOMContentLoaded',()=>{
   const qp=new URLSearchParams(location.search);
   const qt=qp.get('tatami');if(qt){tid=qt;$('c-tatami').value=tid;}
   sync();hub();render();startT();
+  clearInterval(hbT);
+  hbT=setInterval(()=>{if(role.startsWith('j'))sendPresence();},2000);
   const r=qp.get('role');
   if(r&&['tv','secretary','j1','j2','j3','j4'].includes(r))go(r);
 });
