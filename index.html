@@ -29,6 +29,7 @@ input:focus{border-color:#6366f1}
 label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;margin-bottom:4px}
 .aka{background:radial-gradient(circle at 30% 20%,rgba(239,68,68,.48),rgba(153,27,27,.88) 55%,#450a0a);border:1px solid rgba(248,113,113,.45);border-radius:22px;padding:16px;display:flex;flex-direction:column;justify-content:space-between}
 .ao{background:radial-gradient(circle at 70% 20%,rgba(59,130,246,.48),rgba(30,64,175,.88) 55%,#172554);border:1px solid rgba(96,165,250,.45);border-radius:22px;padding:16px;display:flex;flex-direction:column;justify-content:space-between}
+.aka-head{display:flex;flex-direction:column;align-items:flex-end;text-align:right}
 .score-big{font-size:clamp(5.5rem,18vw,13rem);font-weight:900;line-height:1;text-align:center;text-shadow:0 0 36px rgba(255,255,255,.28),0 10px 24px rgba(0,0,0,.5)}
 .senshu{padding:4px 10px;border-radius:10px;background:linear-gradient(90deg,#fde047,#f59e0b);color:#000;font-weight:900;font-size:14px}
 .pen{padding:5px 10px;border-radius:9px;font-size:13px;font-weight:900;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.3);color:rgba(255,255,255,.4)}
@@ -81,8 +82,8 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 <main id="v-tv" class="hidden" style="flex:1;display:flex;flex-direction:column;min-height:calc(100vh - 52px)">
   <div class="grid2" style="flex:1;padding:10px;background:#020617">
     <div class="aka">
-      <div>
-        <div class="row"><span style="font-size:clamp(1.6rem,4vw,3rem);font-weight:900">AKA</span><span id="tv-aka-s" class="senshu hidden">SENSHU</span></div>
+      <div class="aka-head">
+        <div class="row" style="justify-content:flex-end"><span id="tv-aka-s" class="senshu hidden">SENSHU</span><span style="font-size:clamp(1.6rem,4vw,3rem);font-weight:900">AKA</span></div>
         <div id="tv-aka-n" style="font-size:clamp(1rem,2.5vw,1.8rem);font-weight:800;color:#fee2e2">БОЄЦЬ AKA</div>
       </div>
       <div id="tv-aka-sc" class="score-big mono">0</div>
