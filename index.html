@@ -35,6 +35,10 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 .pen{padding:5px 10px;border-radius:9px;font-size:13px;font-weight:900;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.3);color:rgba(255,255,255,.4)}
 .pen.on{background:#facc15;color:#000;border-color:#fde047}
 .overlay{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;animation:pop .28s ease}
+.overlay.split{padding:0;flex-direction:row;align-items:stretch;justify-content:stretch}
+.split-half{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.split-aka{background:radial-gradient(circle at 50% 35%,rgba(239,68,68,.97),rgba(127,29,29,.99));border-right:3px solid rgba(255,255,255,.22)}
+.split-ao{background:radial-gradient(circle at 50% 35%,rgba(59,130,246,.97),rgba(23,37,84,.99))}
 @keyframes pop{0%{transform:scale(.9);opacity:0}100%{transform:scale(1);opacity:1}}
 .jbtn{border:none;border-radius:22px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;color:#fff;font-weight:900;cursor:pointer;box-shadow:0 10px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25)}
 .jbtn:active{transform:scale(.94);filter:brightness(1.18)}
@@ -42,7 +46,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:99;padding:10px 18px;border-radius:14px;background:#0f172a;border:1px solid #6366f1;color:#fff;font-weight:800;font-size:13px;box-shadow:0 12px 30px rgba(0,0,0,.6)}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .qr{background:#fff;padding:8px;border-radius:14px;width:148px;height:148px;display:flex;align-items:center;justify-content:center}
-@media(max-width:680px){.grid2-m{grid-template-columns:1fr}}
+@media(max-width:680px){.grid2-m{grid-template-columns:1fr}.overlay.split{flex-direction:column}.split-aka{border-right:none;border-bottom:3px solid rgba(255,255,255,.22)}}
 </style>
 </head>
 <body>
@@ -106,10 +110,24 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 
   <!-- Flash -->
   <div id="tv-flash" class="overlay hidden">
-    <div id="fl-side" style="font-size:clamp(2rem,5vw,3.5rem);font-weight:900">AKA</div>
-    <div id="fl-sc" style="font-size:clamp(3.2rem,10vw,7.5rem);font-weight:900;line-height:1;margin:8px 0">YUKO · +1</div>
-    <div id="fl-j" style="font-size:clamp(1.2rem,3vw,2rem);font-weight:800;background:rgba(0,0,0,.35);padding:10px 22px;border-radius:16px">J1, J2</div>
-    <div style="margin-top:14px;font-size:14px;font-weight:700;opacity:.85">ОЧІКУЄ ПІДТВЕРДЖЕННЯ СЕКРЕТАРЯ</div>
+    <div id="fl-single" style="display:flex;flex-direction:column;align-items:center;justify-content:center">
+      <div id="fl-side" style="font-size:clamp(2rem,5vw,3.5rem);font-weight:900">AKA</div>
+      <div id="fl-sc" style="font-size:clamp(3.2rem,10vw,7.5rem);font-weight:900;line-height:1;margin:8px 0">YUKO · +1</div>
+      <div id="fl-j" style="font-size:clamp(1.2rem,3vw,2rem);font-weight:800;background:rgba(0,0,0,.35);padding:10px 22px;border-radius:16px">J1, J2</div>
+      <div style="margin-top:14px;font-size:14px;font-weight:700;opacity:.85">ОЧІКУЄ ПІДТВЕРДЖЕННЯ СЕКРЕТАРЯ</div>
+    </div>
+    <div id="fl-split" class="hidden" style="display:flex;width:100%;height:100%">
+      <div class="split-half split-aka">
+        <div style="font-size:clamp(2rem,5vw,3.5rem);font-weight:900">AKA</div>
+        <div id="fl-aka-sc" style="font-size:clamp(2.8rem,8vw,6rem);font-weight:900;line-height:1;margin:8px 0">YUKO · +1</div>
+        <div id="fl-aka-j" style="font-size:clamp(1.1rem,2.5vw,1.7rem);font-weight:800;background:rgba(0,0,0,.35);padding:8px 18px;border-radius:14px">J1, J2</div>
+      </div>
+      <div class="split-half split-ao">
+        <div style="font-size:clamp(2rem,5vw,3.5rem);font-weight:900">AO</div>
+        <div id="fl-ao-sc" style="font-size:clamp(2.8rem,8vw,6rem);font-weight:900;line-height:1;margin:8px 0">YUKO · +1</div>
+        <div id="fl-ao-j" style="font-size:clamp(1.1rem,2.5vw,1.7rem);font-weight:800;background:rgba(0,0,0,.35);padding:8px 18px;border-radius:14px">J3, J4</div>
+      </div>
+    </div>
   </div>
 
   <!-- Hantai -->
@@ -145,7 +163,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
       <div style="font-size:11px;font-weight:900;color:#facc15">ЗБІГ 2+ СУДДІВ (1.5 СЕК)</div>
       <div id="s-pend-txt" style="font-size:22px;font-weight:900"></div>
     </div>
-    <div class="row">
+    <div id="s-pend-btns" class="row">
       <button class="btn btn-g" onclick="okPend()">✓ ЗАРАХУВАТИ</button>
       <button class="btn" onclick="noPend()">✕ ВІДХИЛИТИ</button>
     </div>
@@ -345,42 +363,70 @@ function hub(){
 }
 function cp(t){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('✓ Скопійовано');}catch(e){}document.body.removeChild(a);}
 function fs(){document.fullscreenElement?document.exitFullscreen?.():document.documentElement.requestFullscreen?.().catch(()=>{});}
+function sideMatch(side,now){
+  const entries=Object.entries(S.v||{}).filter(([_,v])=>v&&v.side===side&&(now-v.ts<=1500));
+  if(entries.length<2)return null;
+  entries.sort((a,b)=>(a[1].ts||0)-(b[1].ts||0));
+  const last=entries[entries.length-1][1];
+  return{side,pts:last.pts,j:entries.map(([k])=>k),ts:last.ts};
+}
 function vote(side,pts){
   const j=role.toUpperCase(),now=Date.now();
   if(!S.v||typeof S.v!=='object')S.v={};
   S.v[j]={side,pts,ts:now};
-  const m=Object.entries(S.v).filter(([_,v])=>v&&v.side===side&&v.pts===pts&&now-v.ts<=1500).map(([k])=>k);
-  if(m.length>=2){S.pend={side,pts,j:m,ts:now};beep(980,.2);}
+  const akaM=sideMatch('aka',now);
+  const aoM=sideMatch('ao',now);
+  if(akaM&&aoM){
+    S.pend={mode:'split',aka:akaM,ao:aoM,ts:now};
+    beep(980,.22);
+  }else{
+    const m=side=== 'aka'?akaM:aoM;
+    if(m){S.pend={mode:'single',side:m.side,pts:m.pts,j:m.j,ts:now};beep(980,.2);}
+  }
   if($('j-last'))$('j-last').textContent=`Відправлено: ${side.toUpperCase()} · ${SL[pts]}`;
   pub();
 }
 function cancelVote(){
   const j=role.toUpperCase();
   if(S.v&&S.v[j])delete S.v[j];
-  if(S.pend&&S.pend.j&&S.pend.j.includes(j)){
-    const now=Date.now(),r=Object.entries(S.v||{}).filter(([_,v])=>v&&v.side===S.pend.side&&v.pts===S.pend.pts&&now-v.ts<=1500).map(([k])=>k);
-    if(r.length>=2)S.pend.j=r;else S.pend=null;
+  if(S.pend){
+    const now=Date.now();
+    if(S.pend.mode==='split'){
+      const akaM=sideMatch('aka',now),aoM=sideMatch('ao',now);
+      if(akaM&&aoM)S.pend={mode:'split',aka:akaM,ao:aoM,ts:now};
+      else if(akaM)S.pend={mode:'single',side:'aka',pts:akaM.pts,j:akaM.j,ts:now};
+      else if(aoM)S.pend={mode:'single',side:'ao',pts:aoM.pts,j:aoM.j,ts:now};
+      else S.pend=null;
+    }else if(S.pend.j&&S.pend.j.includes(j)){
+      const m=sideMatch(S.pend.side,now);
+      if(m)S.pend={mode:'single',side:m.side,pts:m.pts,j:m.j,ts:now};
+      else S.pend=null;
+    }
   }
   if($('j-last'))$('j-last').textContent='Бал скинуто';
   beep(440,.12);pub();
 }
-function okPend(){
-  if(!S.pend)return;
-  S[S.pend.side].s=Math.max(0,S[S.pend.side].s+S.pend.pts);
+function clearPendState(){
   S.pend=null;
   S.v={};
   S.clearTs=Date.now();
   lastClearTs=S.clearTs;
   if($('j-last'))$('j-last').textContent='Очікування натискання...';
+}
+function okPend(onlySide){
+  if(!S.pend)return;
+  if(S.pend.mode==='split'){
+    if(!onlySide||onlySide==='aka')S.aka.s=Math.max(0,S.aka.s+(S.pend.aka?.pts||0));
+    if(!onlySide||onlySide==='ao')S.ao.s=Math.max(0,S.ao.s+(S.pend.ao?.pts||0));
+  }else{
+    S[S.pend.side].s=Math.max(0,S[S.pend.side].s+S.pend.pts);
+  }
+  clearPendState();
   beep(1200,.15);
   pub();
 }
 function noPend(){
-  S.pend=null;
-  S.v={};
-  S.clearTs=Date.now();
-  lastClearTs=S.clearTs;
-  if($('j-last'))$('j-last').textContent='Очікування натискання...';
+  clearPendState();
   pub();
 }
 function addS(side,d){S[side].s=Math.max(0,S[side].s+d);pub();}
@@ -414,7 +460,7 @@ function togT(){
   }
   pub();
 }
-function rst(){S.aka.s=S.aka.p=S.ao.s=S.ao.p=0;S.aka.sn=S.ao.sn=false;S.t.sec=S.t.def;S.t.run=false;S.t.endAt=null;S.v={};S.pend=null;S.win=null;S.han={on:false,fin:false,v:{}};S.clearTs=Date.now();lastClearTs=S.clearTs;lastBeep='';pub();}
+function rst(){S.aka.s=S.aka.p=S.ao.s=S.ao.p=0;S.aka.sn=S.ao.sn=false;S.t.sec=S.t.def;S.t.run=false;S.t.endAt=null;S.win=null;S.han={on:false,fin:false,v:{}};clearPendState();lastBeep='';pub();}
 function startHan(){S.t.sec=curSec();S.t.run=false;S.t.endAt=null;S.pend=null;S.win=null;S.han={on:true,fin:false,v:{}};beep(740,.22);pub();}
 function cancelHan(){S.han={on:false,fin:false,v:{}};pub();}
 function trigFin(){S.han.on=true;S.han.fin=true;beep(520,.25);pub();}
@@ -450,12 +496,43 @@ function render(){
     $(`s-${sd}-p`).innerHTML=PEN.map((l,i)=>`<button class="btn ${i<S[sd].p?'btn-a':''}" style="padding:7px 2px;font-size:11px" onclick="setP('${sd}',${i})">${l}</button>`).join('');
   });
   const fl=$('tv-flash');
-  if(S.pend){fl.className='overlay';fl.style.background=S.pend.side==='aka'?'rgba(185,28,28,.96)':'rgba(29,78,216,.96)';$('fl-side').textContent=S.pend.side.toUpperCase();$('fl-sc').textContent=SL[S.pend.pts];$('fl-j').textContent=S.pend.j.join(', ');}
-  else fl.className='overlay hidden';
+  if(S.pend){
+    fl.classList.remove('hidden');
+    if(S.pend.mode==='split'){
+      fl.classList.add('split');
+      fl.style.background='transparent';
+      $('fl-single').classList.add('hidden');
+      $('fl-split').classList.remove('hidden');
+      $('fl-aka-sc').textContent=SL[S.pend.aka?.pts]||'+1';
+      $('fl-aka-j').textContent=(S.pend.aka?.j||[]).join(', ');
+      $('fl-ao-sc').textContent=SL[S.pend.ao?.pts]||'+1';
+      $('fl-ao-j').textContent=(S.pend.ao?.j||[]).join(', ');
+    }else{
+      fl.classList.remove('split');
+      fl.style.background=S.pend.side==='aka'?'rgba(185,28,28,.96)':'rgba(29,78,216,.96)';
+      $('fl-split').classList.add('hidden');
+      $('fl-single').classList.remove('hidden');
+      $('fl-side').textContent=S.pend.side.toUpperCase();
+      $('fl-sc').textContent=SL[S.pend.pts];
+      $('fl-j').textContent=S.pend.j.join(', ');
+    }
+  }else{
+    fl.className='overlay hidden';
+    $('fl-split').classList.add('hidden');
+    $('fl-single').classList.remove('hidden');
+  }
   $('s-aka-sc').textContent=S.aka.s;$('s-ao-sc').textContent=S.ao.s;$('s-t').textContent=fmt(rem);
   $('s-tbtn').textContent=S.t.run?'⏸ ПАУЗА':'▶ СТАРТ';
   $('s-pend').classList.toggle('hidden',!S.pend);
-  if(S.pend)$('s-pend-txt').textContent=`${S.pend.side.toUpperCase()} · ${SL[S.pend.pts]} (${S.pend.j.join(', ')})`;
+  if(S.pend){
+    if(S.pend.mode==='split'){
+      $('s-pend-txt').textContent=`AKA: ${SL[S.pend.aka?.pts]} (${(S.pend.aka?.j||[]).join(', ')})  |  AO: ${SL[S.pend.ao?.pts]} (${(S.pend.ao?.j||[]).join(', ')})`;
+      $('s-pend-btns').innerHTML=`<button class="btn btn-g" onclick="okPend()">✓ ЗАРАХУВАТИ ОБИДВА</button><button class="btn btn-r" onclick="okPend('aka')">+ AKA</button><button class="btn btn-b" onclick="okPend('ao')">+ AO</button><button class="btn" onclick="noPend()">✕ ВІДХИЛИТИ</button>`;
+    }else{
+      $('s-pend-txt').textContent=`${S.pend.side.toUpperCase()} · ${SL[S.pend.pts]} (${S.pend.j.join(', ')})`;
+      $('s-pend-btns').innerHTML=`<button class="btn btn-g" onclick="okPend()">✓ ЗАРАХУВАТИ</button><button class="btn" onclick="noPend()">✕ ВІДХИЛИТИ</button>`;
+    }
+  }
 
   const h=S.han||{on:false,fin:false,v:{}},hv=h.v||{},vs=Object.values(hv),ak=vs.filter(x=>x==='aka').length,ao=vs.filter(x=>x==='ao').length;
   const tie=remInt===0&&!S.t.run&&S.aka.s===S.ao.s&&!S.aka.sn&&!S.ao.sn&&!S.win,two=h.on&&ak===2&&ao===2;
