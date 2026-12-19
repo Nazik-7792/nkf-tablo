@@ -38,7 +38,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 .aka-head{display:flex;flex-direction:column;align-items:flex-end;text-align:right}
 .score-big{font-size:clamp(5.5rem,18vw,13rem);font-weight:900;line-height:1;text-align:center;text-shadow:0 0 36px rgba(255,255,255,.28),0 10px 24px rgba(0,0,0,.5)}
 .senshu{padding:4px 10px;border-radius:10px;background:linear-gradient(90deg,#fde047,#f59e0b);color:#000;font-weight:900;font-size:14px}
-.sen-overlay{position:fixed;inset:0;z-index:69;pointer-events:none;display:flex;align-items:center;justify-content:center;padding:32px;text-align:center;animation:awardFullPop .2s ease}
+.sen-overlay{position:fixed;inset:0;z-index:69;pointer-events:none;display:flex;align-items:center;justify-content:center;padding:32px;text-align:center;animation:awardFullPop .16s ease}
 .sen-overlay.aka{background:radial-gradient(circle at 50% 42%,#dc2626 0%,#7f1d1d 62%,#2a0606 100%);color:#fff}
 .sen-overlay.ao{background:radial-gradient(circle at 50% 42%,#2563eb 0%,#1e3a8a 62%,#0f1d45 100%);color:#fff}
 .sen-text{font-size:clamp(3.6rem,12vw,10rem);font-weight:900;line-height:1.02;letter-spacing:3px;color:#fde047;text-shadow:0 14px 40px rgba(0,0,0,.65);text-transform:uppercase}
@@ -713,7 +713,7 @@ function togSen(side){
   S[side].sn=n;
   if(n){
     senSeq++;
-    S.senAlert={side,label:`${side.toUpperCase()} SENSHU`,until:Date.now()+2800,seq:senSeq};
+    S.senAlert={side,label:`${side.toUpperCase()} SENSHU`,until:Date.now()+1000,seq:senSeq};
     beep(1040,.18);
   }else{
     S.senAlert=null;
