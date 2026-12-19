@@ -35,8 +35,8 @@ header{position:sticky;top:0;z-index:40;display:flex;flex-wrap:wrap;align-items:
 .tv-arena > div{flex:1;min-width:0}
 .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
 .grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-input{width:100%;padding:9px 11px;border-radius:10px;background:#020617;border:1px solid #334155;color:#fff;font-size:13px;font-weight:700;outline:none}
-input:focus{border-color:#6366f1}
+input,select,textarea{width:100%;padding:9px 11px;border-radius:10px;background:#020617;border:1px solid #334155;color:#fff;font-size:13px;font-weight:700;outline:none;font-family:inherit}
+input:focus,select:focus,textarea:focus{border-color:#6366f1}
 label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;margin-bottom:4px}
 .aka{background:radial-gradient(circle at 30% 20%,rgba(239,68,68,.48),rgba(153,27,27,.88) 55%,#450a0a);border:1px solid rgba(248,113,113,.45);border-radius:22px;padding:16px;display:flex;flex-direction:column;justify-content:space-between}
 .ao{background:radial-gradient(circle at 70% 20%,rgba(59,130,246,.48),rgba(30,64,175,.88) 55%,#172554);border:1px solid rgba(96,165,250,.45);border-radius:22px;padding:16px;display:flex;flex-direction:column;justify-content:space-between}
@@ -88,6 +88,11 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:99;padding:10px 18px;border-radius:14px;background:#0f172a;border:1px solid #6366f1;color:#fff;font-weight:800;font-size:13px;box-shadow:0 12px 30px rgba(0,0,0,.6)}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .qr{background:#fff;padding:8px;border-radius:14px;width:148px;height:148px;display:flex;align-items:center;justify-content:center}
+.bout-card{padding:10px 12px;border-radius:12px;background:rgba(2,6,23,.7);border:1px solid #334155;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.bout-card.done{border-color:#10b981;background:rgba(6,78,59,.25)}
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th,.tbl td{padding:7px 8px;border-bottom:1px solid rgba(148,163,184,.18);text-align:left}
+.tbl th{color:#94a3b8;text-transform:uppercase;font-size:10px}
 @media(max-width:680px){.grid2-m{grid-template-columns:1fr}.tv-arena{flex-direction:column}.tv-arena.swapped{flex-direction:column-reverse}.overlay.split{flex-direction:column}.split-row{flex-direction:column}.split-row.swapped{flex-direction:column-reverse}.split-aka{border-right:none;border-bottom:2px solid rgba(255,255,255,.22)}.award-banner.split{flex-direction:column}.award-banner.split.swapped{flex-direction:column-reverse}.award-chip.aka{border-right:none;border-bottom:2px solid rgba(255,255,255,.22)}}
 </style>
 </head>
@@ -114,7 +119,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
     <h1 style="font-size:clamp(1.8rem,5vw,3rem);font-weight:900">
       <span style="color:#ef4444">AKA</span> <span style="color:#64748b">VS</span> <span style="color:#3b82f6">AO</span>
     </h1>
-    <p style="color:#94a3b8;font-size:13px;margin-top:4px">Скануйте QR-код з 4 телефонів суддів, пульта секретаря та ТВ</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:4px">Скануйте QR-код з 4 телефонів суддів, пульта секретаря, сіток та ТВ</p>
   </div>
 
   <div class="glass grid3" style="padding:14px;margin-bottom:16px">
@@ -124,6 +129,75 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
   </div>
 
   <div id="hub-cards" class="grid3"></div>
+</main>
+
+<!-- BRACKETS / TOURNAMENT -->
+<main id="v-brackets" class="hidden wrap" style="display:flex;flex-direction:column;gap:14px">
+  <div class="glass" style="padding:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
+    <div>
+      <div style="font-size:11px;font-weight:900;color:#a5b4fc;text-transform:uppercase">Турнірний модуль</div>
+      <h2 style="font-size:20px;font-weight:900">Учасники, категорії, сітки та round-robin</h2>
+    </div>
+    <div class="row">
+      <button class="btn btn-g" onclick="buildAllCategories()">⚡ Згенерувати сітки</button>
+      <button class="btn btn-p" onclick="go('secretary')">🎛 До пульта секретаря</button>
+      <button class="btn" onclick="clearTournament()">🗑 Очистити турнір</button>
+    </div>
+  </div>
+
+  <div id="b-active-bar" class="hidden glass" style="padding:12px 14px;border:2px solid #10b981;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
+    <div>
+      <div style="font-size:11px;font-weight:900;color:#34d399">Активний бій на татамі</div>
+      <div id="b-active-txt" style="font-size:15px;font-weight:900"></div>
+    </div>
+    <div class="row">
+      <button class="btn btn-r" onclick="recordBoutWinner('aka')">✓ Переміг AKA</button>
+      <button class="btn btn-b" onclick="recordBoutWinner('ao')">✓ Переміг AO</button>
+      <button class="btn" onclick="recordBoutFromScore()">✓ Записати з табло</button>
+    </div>
+  </div>
+
+  <div class="grid2 grid2-m">
+    <div class="glass" style="padding:14px;display:flex;flex-direction:column;gap:10px">
+      <div style="font-weight:900;font-size:15px">Додати учасника</div>
+      <div class="grid2">
+        <div><label>Ім'я та прізвище</label><input id="a-name" placeholder="Іван Петренко"></div>
+        <div><label>Клуб</label><input id="a-club" placeholder="Чемпіон"></div>
+      </div>
+      <div class="grid3" style="grid-template-columns:repeat(3,1fr);gap:8px">
+        <div><label>Стать</label><select id="a-sex"><option value="M">M (хлопець)</option><option value="F">F (дівчина)</option></select></div>
+        <div><label>Вік (років)</label><input id="a-age" type="number" min="4" max="99" value="12"></div>
+        <div><label>Вага (кг)</label><input id="a-kg" type="number" step="0.5" value="42"></div>
+      </div>
+      <button class="btn btn-p" onclick="addAthlete()">+ Додати учасника</button>
+    </div>
+
+    <div class="glass" style="padding:14px;display:flex;flex-direction:column;gap:10px">
+      <div style="font-weight:900;font-size:15px">Масовий імпорт (по 1 на рядок)</div>
+      <textarea id="a-bulk" rows="4" placeholder="Іван Петренко; M; 12; 42; Чемпіон&#10;Олена Коваль; F; 13; 45; Самурай"></textarea>
+      <button class="btn" onclick="importAthletes()">📥 Імпортувати список</button>
+    </div>
+  </div>
+
+  <div class="glass" style="padding:14px">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <div style="font-weight:900">Список учасників (<span id="a-count">0</span>)</div>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="tbl">
+        <thead><tr><th>Учасник</th><th>Стать</th><th>Вік</th><th>Вага</th><th>Клуб</th><th>Категорія</th><th></th></tr></thead>
+        <tbody id="a-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="glass" style="padding:14px">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <div style="font-weight:900;font-size:16px">Категорії, сітки та round-robin</div>
+      <div class="row" id="cat-tabs"></div>
+    </div>
+    <div id="cat-view"></div>
+  </div>
 </main>
 
 <!-- TV -->
@@ -255,6 +329,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
       <button id="s-tbtn" class="btn btn-p" onclick="togT()">▶ Старт</button>
       <button class="btn" onclick="rst()">↺ Скинути</button>
       <button id="s-swap" class="btn btn-a" onclick="swapSides()">⇄ Поміняти сторони</button>
+      <button class="btn" onclick="go('brackets')">🥋 Сітки</button>
     </div>
     <div class="row">
       <button class="btn" onclick="adjT(-10)">-10с</button>
@@ -357,14 +432,16 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 </main>
 
 <script>
-const ROLES=[['tv','Головне табло (TV)','Екран арени'],['secretary','Пульт секретаря','Таймер і рішення'],['j1','Суддя 1 (J1)','Пульт телефону'],['j2','Суддя 2 (J2)','Пульт телефону'],['j3','Суддя 3 (J3)','Пульт телефону'],['j4','Суддя 4 (J4)','Пульт телефону']];
+const ROLES=[['tv','Головне табло (TV)','Екран арени'],['secretary','Пульт секретаря','Таймер і рішення'],['brackets','Сітки та учасники','Категорії й round-robin'],['j1','Суддя 1 (J1)','Пульт телефону'],['j2','Суддя 2 (J2)','Пульт телефону'],['j3','Суддя 3 (J3)','Пульт телефону'],['j4','Суддя 4 (J4)','Пульт телефону']];
 const PEN=['C1','C2','C3','HC','H'];
 const PEN_LABEL={C1:'CHUI 1',C2:'CHUI 2',C3:'CHUI 3',HC:'HANSOKU CHUI',H:'HANSOKU',KIKEN:'KIKEN',SHIKAKU:'SHIKAKU'};
 const SL={1:'YUKO · +1',2:'WAZA-ARI · +2',3:'IPPON · +3'};
 const SN={1:'YUKO',2:'WAZA-ARI',3:'IPPON'};
 let role='hub',tid='tatami1',burl=location.href.split('?')[0].split('#')[0],fb='',bc=null,ti=null,fbT=null,hbT=null,ac=null,lastBeep='',lastFlashSoundKey='',lastClearTs=0,pubSeq=0,penSeq=0,senSeq=0;
 try{tid=localStorage.getItem('wkf_tid')||tid;burl=localStorage.getItem('wkf_url')||burl;fb=localStorage.getItem('wkf_fb')||'';}catch(e){}
-let S={aka:{n:'AKA',s:0,sn:false,p:0},ao:{n:'AO',s:0,sn:false,p:0},swap:false,t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,award:null,penAlert:null,senAlert:null,win:null,han:{on:false,fin:false,v:{}},online:{},upd:0,clearTs:0};
+let S={aka:{n:'AKA',s:0,sn:false,p:0},ao:{n:'AO',s:0,sn:false,p:0},swap:false,t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,award:null,penAlert:null,senAlert:null,win:null,han:{on:false,fin:false,v:{}},online:{},upd:0,clearTs:0,boutRef:null};
+let T={athletes:[],categories:{},activeCat:''};
+try{const tx=localStorage.getItem('wkf_t_'+tid);if(tx)T=Object.assign({athletes:[],categories:{},activeCat:''},JSON.parse(tx));}catch(e){}
 const $=id=>document.getElementById(id);
 const fmt=s=>{const v=Math.max(0,Math.ceil(s));return String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0');};
 function curSec(st=S){
@@ -508,7 +585,7 @@ function normSenAlert(s){
   return{side,label:`${side.toUpperCase()} SENSHU`,until,seq:Number(s.seq)||0};
 }
 function normState(d){
-  const m=Object.assign({aka:{n:'AKA',s:0,sn:false,p:0},ao:{n:'AO',s:0,sn:false,p:0},swap:false,t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,award:null,penAlert:null,senAlert:null,win:null,han:{on:false,fin:false,v:{}},online:{},upd:0,clearTs:0},d||{});
+  const m=Object.assign({aka:{n:'AKA',s:0,sn:false,p:0},ao:{n:'AO',s:0,sn:false,p:0},swap:false,t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,award:null,penAlert:null,senAlert:null,win:null,han:{on:false,fin:false,v:{}},online:{},upd:0,clearTs:0,boutRef:null},d||{});
   m.aka=Object.assign({n:'AKA',s:0,sn:false,p:0},m.aka||{});
   m.ao=Object.assign({n:'AO',s:0,sn:false,p:0},m.ao||{});
   m.swap=Boolean(m.swap);
@@ -691,6 +768,7 @@ function acceptRemoteVotes(votesObj){
 function sync(){
   try{if(bc)bc.close();if(window.BroadcastChannel){bc=new BroadcastChannel('wkf_'+tid);bc.onmessage=e=>{if(!e.data)return;if(e.data.kind==='votes')acceptRemoteVotes(e.data.votes);else if(e.data.kind==='presence')acceptRemotePresence({[e.data.judge]:e.data.ts});else acceptRemoteState(e.data);};}}catch(e){bc=null;}
   try{const x=localStorage.getItem('wkf_s_'+tid);if(x)acceptRemoteState(JSON.parse(x));}catch(e){}
+  try{const tx=localStorage.getItem('wkf_t_'+tid);if(tx)T=Object.assign({athletes:[],categories:{},activeCat:''},JSON.parse(tx));}catch(e){}
   $('sync-badge').textContent=fb?'● Хмара':'● Локально';
   clearInterval(fbT);
   if(fb){
@@ -752,12 +830,14 @@ function saveCfg(){
   burl=$('c-url').value.trim()||burl;
   fb=$('c-fb').value.trim();
   try{localStorage.setItem('wkf_tid',tid);localStorage.setItem('wkf_url',burl);localStorage.setItem('wkf_fb',fb);}catch(e){}
-  sync();hub();toast('Збережено');
+  try{const tx=localStorage.getItem('wkf_t_'+tid);T=tx?Object.assign({athletes:[],categories:{},activeCat:''},JSON.parse(tx)):{athletes:[],categories:{},activeCat:''};}catch(e){}
+  sync();hub();render();toast('Збережено');
 }
 function go(r){
-  role=r;['v-hub','v-tv','v-sec','v-j'].forEach(i=>$(i).classList.add('hidden'));
+  role=r;['v-hub','v-tv','v-sec','v-j','v-brackets'].forEach(i=>$(i).classList.add('hidden'));
   if(r.startsWith('j')){$('v-j').classList.remove('hidden');$('j-title').textContent='Суддя '+r.toUpperCase();sendPresence();}
   else if(r==='secretary')$('v-sec').classList.remove('hidden');
+  else if(r==='brackets'){$('v-brackets').classList.remove('hidden');renderBrackets();}
   else $('v-'+r).classList.remove('hidden');
   $('role-badge').textContent=r.toUpperCase();
   if(r==='hub')hub();
@@ -776,6 +856,209 @@ function hub(){
 }
 function cp(t){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('✓ Скопійовано');}catch(e){}document.body.removeChild(a);}
 function fs(){document.fullscreenElement?document.exitFullscreen?.():document.documentElement.requestFullscreen?.().catch(()=>{});}
+
+/* TOURNAMENT / BRACKETS */
+function saveT(){try{localStorage.setItem('wkf_t_'+tid,JSON.stringify(T));}catch(e){}}
+function ageGroup(age){
+  const n=Number(age)||0;
+  if(n<=9)return 'U10';
+  if(n<=11)return 'U12';
+  if(n<=13)return 'U14';
+  if(n<=15)return 'U16';
+  if(n<=17)return 'U18';
+  return 'Senior';
+}
+function weightClass(kg){
+  const w=Number(kg)||0;
+  if(w<=35)return '-35kg';
+  if(w<=40)return '-40kg';
+  if(w<=45)return '-45kg';
+  if(w<=50)return '-50kg';
+  if(w<=55)return '-55kg';
+  if(w<=60)return '-60kg';
+  if(w<=67)return '-67kg';
+  if(w<=75)return '-75kg';
+  if(w<=84)return '-84kg';
+  return '+84kg';
+}
+function catKeyOf(a){return `${a.sex==='F'?'F':'M'} · ${ageGroup(a.age)} · ${weightClass(a.kg)}`;}
+function addAthlete(){
+  const name=$('a-name').value.trim();
+  if(!name)return toast('Введіть ім’я учасника');
+  T.athletes.push({
+    id:'a_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),
+    name,
+    club:$('a-club').value.trim()||'—',
+    sex:$('a-sex').value==='F'?'F':'M',
+    age:Number($('a-age').value)||12,
+    kg:Number($('a-kg').value)||45
+  });
+  $('a-name').value='';
+  saveT();renderBrackets();toast('Учасника додано');
+}
+function importAthletes(){
+  const raw=$('a-bulk').value.trim();
+  if(!raw)return;
+  let added=0;
+  raw.split(/\r?\n/).forEach(line=>{
+    const p=line.split(/[;,|\t]/).map(s=>s.trim()).filter(Boolean);
+    if(!p.length)return;
+    T.athletes.push({
+      id:'a_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),
+      name:p[0],
+      sex:/^f|ж|дів/i.test(p[1]||'')?'F':'M',
+      age:Number(p[2])||12,
+      kg:Number(p[3])||45,
+      club:p[4]||'—'
+    });
+    added++;
+  });
+  $('a-bulk').value='';
+  saveT();renderBrackets();toast(`Імпортовано: ${added}`);
+}
+function delAthlete(id){
+  T.athletes=T.athletes.filter(a=>a.id!==id);
+  saveT();renderBrackets();
+}
+function clearTournament(){
+  T={athletes:[],categories:{},activeCat:''};
+  S.boutRef=null;
+  saveT();pubState();renderBrackets();toast('Турнір очищено');
+}
+function makeRoundRobinRounds(list){
+  const arr=list.slice();
+  if(arr.length%2===1)arr.push({id:'BYE',name:'BYE',bye:true});
+  const n=arr.length,half=n/2,rounds=[];
+  for(let r=0;r<n-1;r++){
+    const matches=[];
+    for(let i=0;i<half;i++){
+      const a=arr[i],b=arr[n-1-i];
+      if(a.bye&&b.bye)continue;
+      const done=a.bye||b.bye;
+      const winner=a.bye?b.name:(b.bye?a.name:null);
+      matches.push({id:`rr_${r}_${i}`,aka:a.name,ao:b.name,winner,done});
+    }
+    rounds.push({title:`Тур ${r+1}`,matches});
+    const last=arr.pop();arr.splice(1,0,last);
+  }
+  return rounds;
+}
+function makeEliminationRounds(list){
+  let size=1;while(size<list.length)size*=2;
+  const slots=list.slice();
+  while(slots.length<size)slots.push({id:'BYE_'+slots.length,name:'BYE',bye:true});
+  const rounds=[];
+  const r0=[];
+  for(let i=0;i<size;i+=2){
+    const a=slots[i],b=slots[i+1];
+    const winner=a.bye?b.name:(b.bye?a.name:null);
+    r0.push({id:`r0_m${i/2}`,aka:a.name,ao:b.name,winner,done:Boolean(winner)});
+  }
+  rounds.push({title:size===2?'Фінал':`1/${size/2}`,matches:r0});
+  let curSize=size/2,rIdx=1;
+  while(curSize>=2){
+    const ms=[];
+    for(let i=0;i<curSize/2;i++){
+      const prevA=rounds[rIdx-1].matches[i*2]?.winner||null;
+      const prevB=rounds[rIdx-1].matches[i*2+1]?.winner||null;
+      ms.push({id:`r${rIdx}_m${i}`,aka:prevA||'TBD',ao:prevB||'TBD',winner:null,done:false});
+    }
+    rounds.push({title:curSize===2?'Фінал':`1/${curSize/2}`,matches:ms});
+    curSize/=2;rIdx++;
+  }
+  return rounds;
+}
+function buildAllCategories(){
+  const groups={};
+  T.athletes.forEach(a=>{
+    const k=catKeyOf(a);
+    if(!groups[k])groups[k]=[];
+    groups[k].push(a);
+  });
+  const cats={};
+  Object.entries(groups).forEach(([k,list])=>{
+    const mode=list.length<=5?'round-robin':'elimination';
+    const rounds=mode==='round-robin'?makeRoundRobinRounds(list):makeEliminationRounds(list);
+    cats[k]={key:k,mode,athletes:list,rounds};
+  });
+  T.categories=cats;
+  const keys=Object.keys(cats);
+  if(!keys.includes(T.activeCat))T.activeCat=keys[0]||'';
+  saveT();renderBrackets();toast(`Сформовано категорій: ${keys.length}`);
+}
+function loadBoutToSecretary(catKey,rIdx,mIdx){
+  const cat=T.categories?.[catKey];
+  const m=cat?.rounds?.[rIdx]?.matches?.[mIdx];
+  if(!m)return;
+  S.aka.n=m.aka||'AKA';
+  S.ao.n=m.ao||'AO';
+  S.aka.s=S.ao.s=S.aka.p=S.ao.p=0;
+  S.aka.sn=S.ao.sn=false;
+  S.win=null;S.award=null;S.penAlert=null;S.senAlert=null;
+  S.t.sec=S.t.def;S.t.run=false;S.t.endAt=null;
+  S.boutRef={catKey,rIdx,mIdx};
+  $('s-aka-n').value=S.aka.n;
+  $('s-ao-n').value=S.ao.n;
+  pubState();
+  go('secretary');
+  toast(`Завантажено: ${S.aka.n} vs ${S.ao.n}`);
+}
+function recordBoutWinner(side){
+  const ref=S.boutRef;
+  if(!ref)return toast('Немає активного бою з сітки');
+  const cat=T.categories?.[ref.catKey];
+  const m=cat?.rounds?.[ref.rIdx]?.matches?.[ref.mIdx];
+  if(!m)return;
+  const winnerName=side==='ao'?S.ao.n:S.aka.n;
+  m.winner=winnerName;
+  m.done=true;
+  if(cat.mode==='elimination'&&ref.rIdx+1<cat.rounds.length){
+    const nextMatch=cat.rounds[ref.rIdx+1].matches[Math.floor(ref.mIdx/2)];
+    if(nextMatch){
+      if(ref.mIdx%2===0)nextMatch.aka=winnerName;
+      else nextMatch.ao=winnerName;
+    }
+  }
+  saveT();renderBrackets();toast(`Записано переможця: ${winnerName}`);
+}
+function recordBoutFromScore(){
+  if(!S.win)return toast('Спочатку зафіксуйте перемогу на пульті');
+  recordBoutWinner(String(S.win).startsWith('AO')?'ao':'aka');
+}
+function renderBrackets(){
+  $('a-count').textContent=T.athletes.length;
+  $('a-tbody').innerHTML=T.athletes.map(a=>`<tr><td><b>${a.name}</b></td><td>${a.sex}</td><td>${a.age}</td><td>${a.kg}</td><td>${a.club}</td><td><span class="badge">${catKeyOf(a)}</span></td><td><button class="btn" style="padding:4px 8px;font-size:11px" onclick="delAthlete('${a.id}')">✕</button></td></tr>`).join('')||'<tr><td colspan="7" style="color:#94a3b8">Учасників ще немає</td></tr>';
+
+  const ref=S.boutRef;
+  const bar=$('b-active-bar');
+  if(ref&&T.categories?.[ref.catKey]){
+    bar.classList.remove('hidden');
+    $('b-active-txt').textContent=`${ref.catKey} · ${S.aka.n} VS ${S.ao.n}`;
+  }else bar.classList.add('hidden');
+
+  const keys=Object.keys(T.categories||{});
+  $('cat-tabs').innerHTML=keys.map(k=>`<button class="btn ${T.activeCat===k?'btn-p':''}" style="padding:6px 10px;font-size:11px" onclick="T.activeCat='${k.replace(/'/g,"\\'")}';saveT();renderBrackets()">${k}</button>`).join('');
+
+  const cat=T.categories?.[T.activeCat];
+  if(!cat){$('cat-view').innerHTML='<div style="color:#94a3b8;font-size:13px">Додайте учасників і натисніть «Згенерувати сітки».</div>';return;}
+
+  let html=`<div class="badge" style="margin-bottom:10px">Формат: ${cat.mode==='round-robin'?'Round-Robin (колова)':'Олімпійська сітка'}</div>`;
+  if(cat.mode==='round-robin'){
+    const stats={};
+    cat.athletes.forEach(a=>stats[a.name]={name:a.name,w:0,m:0});
+    cat.rounds.forEach(r=>r.matches.forEach(m=>{
+      if(!m.done||!m.winner)return;
+      if(stats[m.aka])stats[m.aka].m++;
+      if(stats[m.ao])stats[m.ao].m++;
+      if(stats[m.winner])stats[m.winner].w++;
+    }));
+    const rows=Object.values(stats).sort((a,b)=>b.w-a.w);
+    html+=`<table class="tbl" style="margin-bottom:12px"><thead><tr><th>#</th><th>Учасник</th><th>Боїв</th><th>Перемог</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td><b>${r.name}</b></td><td>${r.m}</td><td>${r.w}</td></tr>`).join('')}</tbody></table>`;
+  }
+  html+=cat.rounds.map((r,ri)=>`<div style="margin-bottom:12px"><div style="font-weight:900;font-size:13px;color:#cbd5e1;margin-bottom:6px">${r.title}</div><div style="display:flex;flex-direction:column;gap:6px">${r.matches.map((m,mi)=>`<div class="bout-card ${m.done?'done':''}"><div><span style="color:#f87171;font-weight:800">${m.aka}</span> <span style="color:#64748b">vs</span> <span style="color:#60a5fa;font-weight:800">${m.ao}</span>${m.winner?` · <span style="color:#34d399;font-weight:900">Переможець: ${m.winner}</span>`:''}</div><button class="btn btn-p" style="padding:6px 10px;font-size:11px" onclick="loadBoutToSecretary('${cat.key.replace(/'/g,"\\'")}',${ri},${mi})">▶ На татамі</button></div>`).join('')}</div></div>`).join('');
+  $('cat-view').innerHTML=html;
+}
+
 function vote(side,pts){
   const j=role.toUpperCase(),now=Date.now();
   S.v=S.v||{};
@@ -1205,7 +1488,7 @@ window.addEventListener('DOMContentLoaded',()=>{
   clearInterval(hbT);
   hbT=setInterval(()=>{if(role.startsWith('j'))sendPresence();},2000);
   const r=qp.get('role');
-  if(r&&['tv','secretary','j1','j2','j3','j4'].includes(r))go(r);
+  if(r&&['tv','secretary','brackets','j1','j2','j3','j4'].includes(r))go(r);
 });
 </script>
 </body>
