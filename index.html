@@ -15,7 +15,7 @@ header{position:sticky;top:0;z-index:40;display:flex;flex-wrap:wrap;align-items:
 .btn-p{background:#4f46e5;border-color:#6366f1}
 .btn-r{background:#dc2626;border-color:#ef4444}
 .btn-b{background:#2563eb;border-color:#3b82f6}
-.btn-g{background:#059669;border-color:#10b981}
+.btn-g{background:#059669;border-color:#10b981;color:#fff}
 .btn-a{background:#f59e0b;border-color:#fbbf24;color:#000}
 .btn-v{background:#7c3aed;border-color:#8b5cf6}
 .jstat{border-radius:12px;padding:9px 12px;font-weight:900;font-size:12px;letter-spacing:.3px;display:inline-flex;align-items:center;gap:7px;border:1px solid transparent;transition:background .15s,border-color .15s,color .15s}
@@ -114,7 +114,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
   <div class="grid2" style="flex:1;padding:10px;background:#020617">
     <div class="aka">
       <div class="aka-head">
-        <div class="row" style="justify-content:flex-end"><span id="tv-aka-s" class="senshu hidden">SENSHU</span><span style="font-size:clamp(1.6rem,4vw,3rem);font-weight:900">AKA</span></div>
+        <div class="row" style="justify-content:flex-end"><span id="tv-aka-s" class="senshu hidden">AKA SENSHU</span><span style="font-size:clamp(1.6rem,4vw,3rem);font-weight:900">AKA</span></div>
         <div id="tv-aka-n" style="font-size:clamp(1rem,2.5vw,1.8rem);font-weight:800;color:#fee2e2">AKA</div>
       </div>
       <div id="tv-aka-sc" class="score-big mono">0</div>
@@ -122,7 +122,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
     </div>
     <div class="ao">
       <div>
-        <div class="row"><span style="font-size:clamp(1.6rem,4vw,3rem);font-weight:900">AO</span><span id="tv-ao-s" class="senshu hidden">SENSHU</span></div>
+        <div class="row"><span style="font-size:clamp(1.6rem,4vw,3rem);font-weight:900">AO</span><span id="tv-ao-s" class="senshu hidden">AO SENSHU</span></div>
         <div id="tv-ao-n" style="font-size:clamp(1rem,2.5vw,1.8rem);font-weight:800;color:#dbeafe">AO</div>
       </div>
       <div id="tv-ao-sc" class="score-big mono">0</div>
@@ -262,7 +262,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
       </div>
       <div class="grid2">
         <button class="btn" onclick="addS('aka',-1)">-1 бал</button>
-        <button class="btn btn-a" onclick="togSen('aka')">★ SENSHU</button>
+        <button id="s-aka-sen" class="btn btn-a" onclick="togSen('aka')">★ SENSHU</button>
       </div>
       <div id="s-aka-p" class="grid5"></div>
     </div>
@@ -279,7 +279,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
       </div>
       <div class="grid2">
         <button class="btn" onclick="addS('ao',-1)">-1 бал</button>
-        <button class="btn btn-a" onclick="togSen('ao')">★ SENSHU</button>
+        <button id="s-ao-sen" class="btn btn-a" onclick="togSen('ao')">★ SENSHU</button>
       </div>
       <div id="s-ao-p" class="grid5"></div>
     </div>
@@ -817,7 +817,19 @@ function render(){
   const remInt=Math.ceil(rem);
   $('tv-aka-n').textContent=S.aka.n;$('tv-ao-n').textContent=S.ao.n;
   $('tv-aka-sc').textContent=S.aka.s;$('tv-ao-sc').textContent=S.ao.s;
+  $('tv-aka-s').textContent='AKA SENSHU';
+  $('tv-ao-s').textContent='AO SENSHU';
   $('tv-aka-s').classList.toggle('hidden',!S.aka.sn);$('tv-ao-s').classList.toggle('hidden',!S.ao.sn);
+  const akaSenBtn=$('s-aka-sen');
+  const aoSenBtn=$('s-ao-sen');
+  if(akaSenBtn){
+    akaSenBtn.className='btn '+(S.aka.sn?'btn-g':'btn-a');
+    akaSenBtn.textContent=S.aka.sn?'✓ SENSHU':'★ SENSHU';
+  }
+  if(aoSenBtn){
+    aoSenBtn.className='btn '+(S.ao.sn?'btn-g':'btn-a');
+    aoSenBtn.textContent=S.ao.sn?'✓ SENSHU':'★ SENSHU';
+  }
   $('tv-t').textContent=fmt(rem);
   const w=$('tv-win');if(S.win){w.textContent='WINNER: '+S.win;w.classList.remove('hidden');}else w.classList.add('hidden');
   const wo=$('tv-win-ov');
