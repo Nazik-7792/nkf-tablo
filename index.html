@@ -30,6 +30,9 @@ header{position:sticky;top:0;z-index:40;display:flex;flex-wrap:wrap;align-items:
 .hidden{display:none!important}
 .wrap{width:100%;max-width:1100px;margin:0 auto;padding:14px;flex:1}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tv-arena{flex:1;display:flex;gap:12px;padding:10px;background:#020617}
+.tv-arena.swapped{flex-direction:row-reverse}
+.tv-arena > div{flex:1;min-width:0}
 .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
 .grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 input{width:100%;padding:9px 11px;border-radius:10px;background:#020617;border:1px solid #334155;color:#fff;font-size:13px;font-weight:700;outline:none}
@@ -52,6 +55,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 .award-banner.aka{background:radial-gradient(circle at 50% 45%,#ef4444 0%,#b91c1c 62%,#450a0a 100%);color:#fff;text-shadow:0 12px 36px rgba(0,0,0,.55)}
 .award-banner.ao{background:radial-gradient(circle at 50% 45%,#3b82f6 0%,#1d4ed8 62%,#172554 100%);color:#fff;text-shadow:0 12px 36px rgba(0,0,0,.55)}
 .award-banner.split{background:#020617;color:#fff;padding:0;gap:0;flex-direction:row;align-items:stretch}
+.award-banner.split.swapped{flex-direction:row-reverse}
 .award-chip{flex:1;display:flex;align-items:center;justify-content:center;padding:24px;font-size:clamp(2.4rem,8vw,6.2rem)}
 .award-chip.aka{background:radial-gradient(circle at 50% 45%,#ef4444 0%,#991b1b 100%);border-right:2px solid rgba(255,255,255,.22)}
 .award-chip.ao{background:radial-gradient(circle at 50% 45%,#3b82f6 0%,#1e3a8a 100%)}
@@ -62,6 +66,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 .pen-text.dq{color:#fde047;text-shadow:0 0 36px rgba(253,224,71,.55),0 14px 40px rgba(0,0,0,.75)}
 @keyframes awardFullPop{0%{transform:scale(.95);opacity:0}100%{transform:scale(1);opacity:1}}
 .split-row{display:flex;width:100%;height:100%}
+.split-row.swapped{flex-direction:row-reverse}
 .split-half{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;position:relative}
 .split-aka{background:repeating-linear-gradient(115deg,rgba(255,255,255,.04) 0 2px,transparent 2px 10px),radial-gradient(circle at 50% 45%,#ef4444 0%,#dc2626 58%,#991b1b 100%);border-right:2px solid rgba(255,255,255,.22)}
 .split-ao{background:repeating-linear-gradient(115deg,rgba(255,255,255,.04) 0 2px,transparent 2px 10px),radial-gradient(circle at 50% 45%,#3b82f6 0%,#2563eb 58%,#1d4ed8 100%)}
@@ -75,7 +80,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:99;padding:10px 18px;border-radius:14px;background:#0f172a;border:1px solid #6366f1;color:#fff;font-weight:800;font-size:13px;box-shadow:0 12px 30px rgba(0,0,0,.6)}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .qr{background:#fff;padding:8px;border-radius:14px;width:148px;height:148px;display:flex;align-items:center;justify-content:center}
-@media(max-width:680px){.grid2-m{grid-template-columns:1fr}.overlay.split{flex-direction:column}.split-row{flex-direction:column}.split-aka{border-right:none;border-bottom:2px solid rgba(255,255,255,.22)}.award-banner.split{flex-direction:column}.award-chip.aka{border-right:none;border-bottom:2px solid rgba(255,255,255,.22)}}
+@media(max-width:680px){.grid2-m{grid-template-columns:1fr}.tv-arena{flex-direction:column}.tv-arena.swapped{flex-direction:column-reverse}.overlay.split{flex-direction:column}.split-row{flex-direction:column}.split-row.swapped{flex-direction:column-reverse}.split-aka{border-right:none;border-bottom:2px solid rgba(255,255,255,.22)}.award-banner.split{flex-direction:column}.award-banner.split.swapped{flex-direction:column-reverse}.award-chip.aka{border-right:none;border-bottom:2px solid rgba(255,255,255,.22)}}
 </style>
 </head>
 <body>
@@ -122,7 +127,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
   <div id="tv-pen" class="pen-overlay hidden">
     <div id="tp-text" class="pen-text">AKA CHUI 1</div>
   </div>
-  <div class="grid2" style="flex:1;padding:10px;background:#020617">
+  <div id="tv-grid" class="tv-arena">
     <div class="aka">
       <div class="aka-head">
         <div class="row" style="justify-content:flex-end"><span id="tv-aka-s" class="senshu hidden">SENSHU</span><span style="font-size:clamp(1.6rem,4vw,3rem);font-weight:900">AKA</span></div>
@@ -241,6 +246,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
       <div id="s-t" class="mono" style="font-size:36px;font-weight:900">02:00</div>
       <button id="s-tbtn" class="btn btn-p" onclick="togT()">▶ Старт</button>
       <button class="btn" onclick="rst()">↺ Скинути</button>
+      <button id="s-swap" class="btn btn-a" onclick="swapSides()">⇄ Поміняти сторони</button>
     </div>
     <div class="row">
       <button class="btn" onclick="adjT(-10)">-10с</button>
@@ -348,7 +354,7 @@ const SL={1:'YUKO · +1',2:'WAZA-ARI · +2',3:'IPPON · +3'};
 const SN={1:'YUKO',2:'WAZA-ARI',3:'IPPON'};
 let role='hub',tid='tatami1',burl=location.href.split('?')[0].split('#')[0],fb='',bc=null,ti=null,fbT=null,hbT=null,ac=null,lastBeep='',lastFlashSoundKey='',lastClearTs=0,pubSeq=0,penSeq=0,senSeq=0;
 try{tid=localStorage.getItem('wkf_tid')||tid;burl=localStorage.getItem('wkf_url')||burl;fb=localStorage.getItem('wkf_fb')||'';}catch(e){}
-let S={aka:{n:'AKA',s:0,sn:false,p:0},ao:{n:'AO',s:0,sn:false,p:0},t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,award:null,penAlert:null,senAlert:null,win:null,han:{on:false,fin:false,v:{}},online:{},upd:0,clearTs:0};
+let S={aka:{n:'AKA',s:0,sn:false,p:0},ao:{n:'AO',s:0,sn:false,p:0},swap:false,t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,award:null,penAlert:null,senAlert:null,win:null,han:{on:false,fin:false,v:{}},online:{},upd:0,clearTs:0};
 const $=id=>document.getElementById(id);
 const fmt=s=>{const v=Math.max(0,Math.ceil(s));return String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0');};
 function curSec(st=S){
@@ -412,6 +418,11 @@ function buzzMatch(){
     });
   }catch(e){}
 }
+function swapSides(){
+  S.swap=!S.swap;
+  pubState();
+  toast(S.swap?'Сторони на ТВ: AO зліва · AKA справа':'Сторони на ТВ: AKA зліва · AO справа');
+}
 function normPend(p){
   if(!p||typeof p!=='object')return null;
   if(p.mode==='split'){
@@ -447,9 +458,10 @@ function normSenAlert(s){
   return{side,label:`${side.toUpperCase()} SENSHU`,until,seq:Number(s.seq)||0};
 }
 function normState(d){
-  const m=Object.assign({aka:{n:'AKA',s:0,sn:false,p:0},ao:{n:'AO',s:0,sn:false,p:0},t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,award:null,penAlert:null,senAlert:null,win:null,han:{on:false,fin:false,v:{}},online:{},upd:0,clearTs:0},d||{});
+  const m=Object.assign({aka:{n:'AKA',s:0,sn:false,p:0},ao:{n:'AO',s:0,sn:false,p:0},swap:false,t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,award:null,penAlert:null,senAlert:null,win:null,han:{on:false,fin:false,v:{}},online:{},upd:0,clearTs:0},d||{});
   m.aka=Object.assign({n:'AKA',s:0,sn:false,p:0},m.aka||{});
   m.ao=Object.assign({n:'AO',s:0,sn:false,p:0},m.ao||{});
+  m.swap=Boolean(m.swap);
   m.t=Object.assign({sec:120,def:120,run:false,endAt:null},m.t||{});
   m.han=Object.assign({on:false,fin:false,v:{}},m.han||{});
   m.v=(m.v&&typeof m.v==='object')?m.v:{};
@@ -926,7 +938,7 @@ function renderAwardBanner(){
     return;
   }
   if(a.mode==='split'){
-    el.className='award-banner split';
+    el.className='award-banner split'+(S.swap?' swapped':'');
     const parts=[];
     if(a.aka)parts.push(`<span class="award-chip aka">AKA ${SN[a.aka.pts]||''}</span>`);
     if(a.ao)parts.push(`<span class="award-chip ao">AO ${SN[a.ao.pts]||''}</span>`);
@@ -942,6 +954,10 @@ function render(){
   renderSenOverlay();
   renderPenOverlay();
   renderAwardBanner();
+  const tvGrid=$('tv-grid');
+  if(tvGrid)tvGrid.classList.toggle('swapped',Boolean(S.swap));
+  const swapBtn=$('s-swap');
+  if(swapBtn)swapBtn.textContent=S.swap?'⇄ Сторони: AO | AKA':'⇄ Поміняти сторони';
   const rem=curSec();
   const remInt=Math.ceil(rem);
   $('tv-aka-n').textContent=S.aka.n;$('tv-ao-n').textContent=S.ao.n;
@@ -985,6 +1001,7 @@ function render(){
       fl.classList.add('split');
       $('fl-single').classList.add('hidden');
       $('fl-split').classList.remove('hidden');
+      $('fl-split').classList.toggle('swapped',Boolean(S.swap));
       const akaEnt=sideEntries('aka',now);
       const aoEnt=sideEntries('ao',now);
       const akaPts=resolveSidePts(akaEnt,S.pend.aka?.pts);
