@@ -139,7 +139,8 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
       <h2 style="font-size:20px;font-weight:900">Учасники, категорії, сітки та round-robin</h2>
     </div>
     <div class="row">
-      <button class="btn btn-g" onclick="buildAllCategories()">⚡ Згенерувати сітки</button>
+      <button class="btn btn-g" onclick="buildAllCategories('elimination')">⚡ Сітка (Elimination)</button>
+      <button class="btn btn-a" onclick="buildAllCategories('round-robin')">🔁 Round-Robin (Колова)</button>
       <button class="btn btn-p" onclick="go('secretary')">🎛 До пульта секретаря</button>
       <button class="btn" onclick="clearTournament()">🗑 Очистити турнір</button>
     </div>
@@ -968,7 +969,8 @@ function makeEliminationRounds(list){
   }
   return rounds;
 }
-function buildAllCategories(){
+function buildAllCategories(forcedMode){
+  const mode=forcedMode==='round-robin'?'round-robin':'elimination';
   const groups={};
   T.athletes.forEach(a=>{
     const k=catKeyOf(a);
@@ -977,14 +979,14 @@ function buildAllCategories(){
   });
   const cats={};
   Object.entries(groups).forEach(([k,list])=>{
-    const mode=list.length<=5?'round-robin':'elimination';
     const rounds=mode==='round-robin'?makeRoundRobinRounds(list):makeEliminationRounds(list);
     cats[k]={key:k,mode,athletes:list,rounds};
   });
   T.categories=cats;
   const keys=Object.keys(cats);
   if(!keys.includes(T.activeCat))T.activeCat=keys[0]||'';
-  saveT();renderBrackets();toast(`Сформовано категорій: ${keys.length}`);
+  saveT();renderBrackets();
+  toast(`${mode==='round-robin'?'Round-Robin':'Сітку'} згенеровано (${keys.length} кат.)`);
 }
 function loadBoutToSecretary(catKey,rIdx,mIdx){
   const cat=T.categories?.[catKey];
@@ -1040,7 +1042,7 @@ function renderBrackets(){
   $('cat-tabs').innerHTML=keys.map(k=>`<button class="btn ${T.activeCat===k?'btn-p':''}" style="padding:6px 10px;font-size:11px" onclick="T.activeCat='${k.replace(/'/g,"\\'")}';saveT();renderBrackets()">${k}</button>`).join('');
 
   const cat=T.categories?.[T.activeCat];
-  if(!cat){$('cat-view').innerHTML='<div style="color:#94a3b8;font-size:13px">Додайте учасників і натисніть «Згенерувати сітки».</div>';return;}
+  if(!cat){$('cat-view').innerHTML='<div style="color:#94a3b8;font-size:13px">Додайте учасників і натисніть «Сітка (Elimination)» або «Round-Robin (Колова)».</div>';return;}
 
   let html=`<div class="badge" style="margin-bottom:10px">Формат: ${cat.mode==='round-robin'?'Round-Robin (колова)':'Олімпійська сітка'}</div>`;
   if(cat.mode==='round-robin'){
