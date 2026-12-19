@@ -47,6 +47,9 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 .tv-arena.swapped .ao .ao-head{align-items:flex-end;text-align:right}
 .tv-arena.swapped .ao .ao-head .row{justify-content:flex-end!important}
 .score-big{font-size:clamp(5.5rem,18vw,13rem);font-weight:900;line-height:1;text-align:center;text-shadow:0 0 36px rgba(255,255,255,.28),0 10px 24px rgba(0,0,0,.5)}
+#tv-t{transition:color .2s,text-shadow .2s}
+#tv-t.tv-warn{color:#ef4444;text-shadow:0 0 28px rgba(239,68,68,.85);animation:tvWarnPulse .9s ease-in-out infinite alternate}
+@keyframes tvWarnPulse{0%{opacity:1;transform:scale(1)}100%{opacity:.78;transform:scale(1.03)}}
 .senshu{padding:4px 10px;border-radius:10px;background:linear-gradient(90deg,#fde047,#f59e0b);color:#000;font-weight:900;font-size:14px}
 .sen-overlay{position:fixed;inset:0;z-index:69;pointer-events:none;display:flex;align-items:center;justify-content:center;padding:32px;text-align:center;animation:awardFullPop .16s ease}
 .sen-overlay.aka{background:radial-gradient(circle at 50% 42%,#dc2626 0%,#7f1d1d 62%,#2a0606 100%);color:#fff}
@@ -981,6 +984,7 @@ function render(){
     aoSenBtn.textContent=S.ao.sn?'✓ SENSHU':'★ SENSHU';
   }
   $('tv-t').textContent=fmt(rem);
+  $('tv-t').classList.toggle('tv-warn',rem>0&&remInt<=15);
   const w=$('tv-win');if(S.win){w.textContent='WINNER: '+S.win;w.classList.remove('hidden');}else w.classList.add('hidden');
   const wo=$('tv-win-ov');
   const showWin=!!S.win&&!(S.han&&S.han.on)&&!normPenAlert(S.penAlert)&&!normSenAlert(S.senAlert);
