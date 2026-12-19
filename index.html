@@ -38,6 +38,10 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 .aka-head{display:flex;flex-direction:column;align-items:flex-end;text-align:right}
 .score-big{font-size:clamp(5.5rem,18vw,13rem);font-weight:900;line-height:1;text-align:center;text-shadow:0 0 36px rgba(255,255,255,.28),0 10px 24px rgba(0,0,0,.5)}
 .senshu{padding:4px 10px;border-radius:10px;background:linear-gradient(90deg,#fde047,#f59e0b);color:#000;font-weight:900;font-size:14px}
+.sen-overlay{position:fixed;inset:0;z-index:69;pointer-events:none;display:flex;align-items:center;justify-content:center;padding:32px;text-align:center;animation:awardFullPop .2s ease}
+.sen-overlay.aka{background:radial-gradient(circle at 50% 42%,#dc2626 0%,#7f1d1d 62%,#2a0606 100%);color:#fff}
+.sen-overlay.ao{background:radial-gradient(circle at 50% 42%,#2563eb 0%,#1e3a8a 62%,#0f1d45 100%);color:#fff}
+.sen-text{font-size:clamp(3.6rem,12vw,10rem);font-weight:900;line-height:1.02;letter-spacing:3px;color:#fde047;text-shadow:0 14px 40px rgba(0,0,0,.65);text-transform:uppercase}
 .pen{padding:5px 10px;border-radius:9px;font-size:13px;font-weight:900;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.3);color:rgba(255,255,255,.4)}
 .pen.on{background:#facc15;color:#000;border-color:#fde047}
 .overlay{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;animation:pop .22s ease}
@@ -107,6 +111,9 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 
 <!-- TV -->
 <main id="v-tv" class="hidden" style="flex:1;display:flex;flex-direction:column;min-height:calc(100vh - 52px)">
+  <div id="tv-sen" class="sen-overlay hidden">
+    <div id="ts-text" class="sen-text">AKA SENSHU</div>
+  </div>
   <div id="tv-award" class="award-banner hidden"></div>
   <div id="tv-pen" class="pen-overlay hidden">
     <div id="tp-text" class="pen-text">AKA CHUI 1</div>
@@ -114,7 +121,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
   <div class="grid2" style="flex:1;padding:10px;background:#020617">
     <div class="aka">
       <div class="aka-head">
-        <div class="row" style="justify-content:flex-end"><span id="tv-aka-s" class="senshu hidden">AKA SENSHU</span><span style="font-size:clamp(1.6rem,4vw,3rem);font-weight:900">AKA</span></div>
+        <div class="row" style="justify-content:flex-end"><span id="tv-aka-s" class="senshu hidden">SENSHU</span><span style="font-size:clamp(1.6rem,4vw,3rem);font-weight:900">AKA</span></div>
         <div id="tv-aka-n" style="font-size:clamp(1rem,2.5vw,1.8rem);font-weight:800;color:#fee2e2">AKA</div>
       </div>
       <div id="tv-aka-sc" class="score-big mono">0</div>
@@ -122,7 +129,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
     </div>
     <div class="ao">
       <div>
-        <div class="row"><span style="font-size:clamp(1.6rem,4vw,3rem);font-weight:900">AO</span><span id="tv-ao-s" class="senshu hidden">AO SENSHU</span></div>
+        <div class="row"><span style="font-size:clamp(1.6rem,4vw,3rem);font-weight:900">AO</span><span id="tv-ao-s" class="senshu hidden">SENSHU</span></div>
         <div id="tv-ao-n" style="font-size:clamp(1rem,2.5vw,1.8rem);font-weight:800;color:#dbeafe">AO</div>
       </div>
       <div id="tv-ao-sc" class="score-big mono">0</div>
@@ -327,9 +334,9 @@ const PEN=['C1','C2','C3','HC','H'];
 const PEN_LABEL={C1:'CHUI 1',C2:'CHUI 2',C3:'CHUI 3',HC:'HANSOKU CHUI',H:'HANSOKU'};
 const SL={1:'YUKO · +1',2:'WAZA-ARI · +2',3:'IPPON · +3'};
 const SN={1:'YUKO',2:'WAZA-ARI',3:'IPPON'};
-let role='hub',tid='tatami1',burl=location.href.split('?')[0].split('#')[0],fb='',bc=null,ti=null,fbT=null,hbT=null,ac=null,lastBeep='',lastClearTs=0,pubSeq=0,penSeq=0;
+let role='hub',tid='tatami1',burl=location.href.split('?')[0].split('#')[0],fb='',bc=null,ti=null,fbT=null,hbT=null,ac=null,lastBeep='',lastClearTs=0,pubSeq=0,penSeq=0,senSeq=0;
 try{tid=localStorage.getItem('wkf_tid')||tid;burl=localStorage.getItem('wkf_url')||burl;fb=localStorage.getItem('wkf_fb')||'';}catch(e){}
-let S={aka:{n:'AKA',s:0,sn:false,p:0},ao:{n:'AO',s:0,sn:false,p:0},t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,award:null,penAlert:null,win:null,han:{on:false,fin:false,v:{}},online:{},upd:0,clearTs:0};
+let S={aka:{n:'AKA',s:0,sn:false,p:0},ao:{n:'AO',s:0,sn:false,p:0},t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,award:null,penAlert:null,senAlert:null,win:null,han:{on:false,fin:false,v:{}},online:{},upd:0,clearTs:0};
 const $=id=>document.getElementById(id);
 const fmt=s=>{const v=Math.max(0,Math.ceil(s));return String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0');};
 function curSec(st=S){
@@ -365,8 +372,15 @@ function normPenAlert(p){
   const side=p.side==='ao'?'ao':'aka';
   return{side,code,label:`${side.toUpperCase()} ${PEN_LABEL[code]||code}`,until,seq:Number(p.seq)||0};
 }
+function normSenAlert(s){
+  if(!s||typeof s!=='object')return null;
+  const until=Number(s.until)||0;
+  if(until<=Date.now())return null;
+  const side=s.side==='ao'?'ao':'aka';
+  return{side,label:`${side.toUpperCase()} SENSHU`,until,seq:Number(s.seq)||0};
+}
 function normState(d){
-  const m=Object.assign({aka:{n:'AKA',s:0,sn:false,p:0},ao:{n:'AO',s:0,sn:false,p:0},t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,award:null,penAlert:null,win:null,han:{on:false,fin:false,v:{}},online:{},upd:0,clearTs:0},d||{});
+  const m=Object.assign({aka:{n:'AKA',s:0,sn:false,p:0},ao:{n:'AO',s:0,sn:false,p:0},t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,award:null,penAlert:null,senAlert:null,win:null,han:{on:false,fin:false,v:{}},online:{},upd:0,clearTs:0},d||{});
   m.aka=Object.assign({n:'AKA',s:0,sn:false,p:0},m.aka||{});
   m.ao=Object.assign({n:'AO',s:0,sn:false,p:0},m.ao||{});
   m.t=Object.assign({sec:120,def:120,run:false,endAt:null},m.t||{});
@@ -376,6 +390,7 @@ function normState(d){
   m.pend=normPend(m.pend);
   m.award=normAward(m.award);
   m.penAlert=normPenAlert(m.penAlert);
+  m.senAlert=normSenAlert(m.senAlert);
   return m;
 }
 function checkGapWin(){
@@ -692,7 +707,19 @@ function addS(side,d){
   }
   pubState();
 }
-function togSen(side){const n=!S[side].sn;S.aka.sn=S.ao.sn=false;S[side].sn=n;pubState();}
+function togSen(side){
+  const n=!S[side].sn;
+  S.aka.sn=S.ao.sn=false;
+  S[side].sn=n;
+  if(n){
+    senSeq++;
+    S.senAlert={side,label:`${side.toUpperCase()} SENSHU`,until:Date.now()+2800,seq:senSeq};
+    beep(1040,.18);
+  }else{
+    S.senAlert=null;
+  }
+  pubState();
+}
 function setP(side,i){
   const nextP=S[side].p===i+1?i:i+1;
   const raised=nextP>S[side].p;
@@ -738,7 +765,7 @@ function togT(){
   }
   pubState();
 }
-function rst(){S.aka.s=S.aka.p=S.ao.s=S.ao.p=0;S.aka.sn=S.ao.sn=false;S.t.sec=S.t.def;S.t.run=false;S.t.endAt=null;S.win=null;S.award=null;S.penAlert=null;S.han={on:false,fin:false,v:{}};clearAllVotesRemote();lastBeep='';pubState();}
+function rst(){S.aka.s=S.aka.p=S.ao.s=S.ao.p=0;S.aka.sn=S.ao.sn=false;S.t.sec=S.t.def;S.t.run=false;S.t.endAt=null;S.win=null;S.award=null;S.penAlert=null;S.senAlert=null;S.han={on:false,fin:false,v:{}};clearAllVotesRemote();lastBeep='';pubState();}
 function startHan(){S.t.sec=curSec();S.t.run=false;S.t.endAt=null;S.pend=null;S.win=null;S.han={on:true,fin:false,v:{}};beep(740,.22);pubState();}
 function cancelHan(){S.han={on:false,fin:false,v:{}};pubState();}
 function trigFin(){S.han.on=true;S.han.fin=true;beep(520,.25);pubState();}
@@ -774,6 +801,19 @@ function hVote(side){
   }
   pubState();
 }
+function renderSenOverlay(){
+  const el=$('tv-sen');
+  if(!el)return;
+  const s=normSenAlert(S.senAlert);
+  if(!s||S.pend||(S.han&&S.han.on)||S.win){
+    S.senAlert=null;
+    el.className='sen-overlay hidden';
+    return;
+  }
+  const sd=s.side==='ao'?'ao':'aka';
+  el.className='sen-overlay '+sd;
+  $('ts-text').textContent=`${sd.toUpperCase()} SENSHU`;
+}
 function renderPenOverlay(){
   const el=$('tv-pen');
   if(!el)return;
@@ -791,7 +831,7 @@ function renderAwardBanner(){
   const el=$('tv-award');
   if(!el)return;
   const a=normAward(S.award);
-  if(!a||S.pend||(S.han&&S.han.on)||S.win||normPenAlert(S.penAlert)){
+  if(!a||S.pend||(S.han&&S.han.on)||S.win||normPenAlert(S.penAlert)||normSenAlert(S.senAlert)){
     S.award=null;
     el.className='award-banner hidden';
     el.innerHTML='';
@@ -811,14 +851,15 @@ function renderAwardBanner(){
 }
 function render(){
   renderJudgePresence();
+  renderSenOverlay();
   renderPenOverlay();
   renderAwardBanner();
   const rem=curSec();
   const remInt=Math.ceil(rem);
   $('tv-aka-n').textContent=S.aka.n;$('tv-ao-n').textContent=S.ao.n;
   $('tv-aka-sc').textContent=S.aka.s;$('tv-ao-sc').textContent=S.ao.s;
-  $('tv-aka-s').textContent='AKA SENSHU';
-  $('tv-ao-s').textContent='AO SENSHU';
+  $('tv-aka-s').textContent='SENSHU';
+  $('tv-ao-s').textContent='SENSHU';
   $('tv-aka-s').classList.toggle('hidden',!S.aka.sn);$('tv-ao-s').classList.toggle('hidden',!S.ao.sn);
   const akaSenBtn=$('s-aka-sen');
   const aoSenBtn=$('s-ao-sen');
@@ -833,7 +874,7 @@ function render(){
   $('tv-t').textContent=fmt(rem);
   const w=$('tv-win');if(S.win){w.textContent='WINNER: '+S.win;w.classList.remove('hidden');}else w.classList.add('hidden');
   const wo=$('tv-win-ov');
-  const showWin=!!S.win&&!(S.han&&S.han.on)&&!normPenAlert(S.penAlert);
+  const showWin=!!S.win&&!(S.han&&S.han.on)&&!normPenAlert(S.penAlert)&&!normSenAlert(S.senAlert);
   if(showWin){
     const isAka=String(S.win).startsWith('AKA');
     const reason=String(S.win).includes('(')?String(S.win).slice(String(S.win).indexOf('(')+1,String(S.win).lastIndexOf(')')):'';
@@ -933,6 +974,7 @@ function startT(){
   clearInterval(ti);
   ti=setInterval(()=>{
     renderJudgePresence();
+    renderSenOverlay();
     renderPenOverlay();
     renderAwardBanner();
     if(!S.t.run)return;
