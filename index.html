@@ -87,6 +87,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
   </div>
   <div class="row">
     <span id="sync-badge" class="badge">● Локально</span>
+    <button class="btn btn-a" onclick="buzzMatch()">🔊 Тест сигналу</button>
     <button class="btn" onclick="fs()">⛶ Повний екран</button>
   </div>
 </header>
@@ -379,34 +380,37 @@ function buzzMatch(){
     ensureAudio();
     if(!ac)return;
     const now=ac.currentTime;
-    const pulse=(start,dur,fStart,fEnd)=>{
-      const osc=ac.createOscillator();
-      const osc2=ac.createOscillator();
-      const filter=ac.createBiquadFilter();
-      const gain=ac.createGain();
-      osc.type='sawtooth';
-      osc2.type='square';
-      osc.frequency.setValueAtTime(fStart,start);
-      osc.frequency.exponentialRampToValueAtTime(fEnd,start+dur);
-      osc2.frequency.setValueAtTime(fStart*1.03,start);
-      osc2.frequency.exponentialRampToValueAtTime(fEnd*0.97,start+dur);
-      filter.type='bandpass';
-      filter.frequency.setValueAtTime(920,start);
-      filter.Q.setValueAtTime(2.6,start);
-      gain.gain.setValueAtTime(0.0001,start);
-      gain.gain.linearRampToValueAtTime(0.28,start+0.015);
-      gain.gain.exponentialRampToValueAtTime(0.001,start+dur);
-      osc.connect(filter);
-      osc2.connect(filter);
-      filter.connect(gain);
-      gain.connect(ac.destination);
-      osc.start(start);
-      osc2.start(start);
-      osc.stop(start+dur+0.01);
-      osc2.stop(start+dur+0.01);
-    };
-    pulse(now,0.13,340,210);
-    pulse(now+0.17,0.16,370,190);
+    const dur=1.1;
+
+    const comp=ac.createDynamicsCompressor();
+    comp.threshold.setValueAtTime(-18,now);
+    comp.knee.setValueAtTime(10,now);
+    comp.ratio.setValueAtTime(12,now);
+    comp.attack.setValueAtTime(0.003,now);
+    comp.release.setValueAtTime(0.15,now);
+
+    const master=ac.createGain();
+    master.gain.setValueAtTime(0.001,now);
+    master.gain.linearRampToValueAtTime(1.0,now+0.015);
+    master.gain.setValueAtTime(1.0,now+dur-0.12);
+    master.gain.exponentialRampToValueAtTime(0.001,now+dur);
+
+    comp.connect(master);
+    master.connect(ac.destination);
+
+    // 3 чисті, гучні та дзвінкі частоти (440 + 880 + 1320 Гц) без фільтра, що глушить звук
+    const freqs=[[440,'sawtooth',0.45],[880,'square',0.38],[1320,'triangle',0.30]];
+    freqs.forEach(([f,type,vol])=>{
+      const o=ac.createOscillator();
+      const g=ac.createGain();
+      o.type=type;
+      o.frequency.setValueAtTime(f,now);
+      g.gain.setValueAtTime(vol,now);
+      o.connect(g);
+      g.connect(comp);
+      o.start(now);
+      o.stop(now+dur+0.02);
+    });
   }catch(e){}
 }
 function normPend(p){
