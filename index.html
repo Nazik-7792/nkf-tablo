@@ -18,6 +18,8 @@ header{position:sticky;top:0;z-index:40;display:flex;flex-wrap:wrap;align-items:
 .btn-g{background:#059669;border-color:#10b981;color:#fff}
 .btn-a{background:#f59e0b;border-color:#fbbf24;color:#000}
 .btn-v{background:#7c3aed;border-color:#8b5cf6}
+.btn-k{background:#7f1d1d;border-color:#f87171;color:#fef2f2}
+.btn-sh{background:#111827;border-color:#facc15;color:#fde047}
 .jstat{border-radius:12px;padding:9px 12px;font-weight:900;font-size:12px;letter-spacing:.3px;display:inline-flex;align-items:center;gap:7px;border:1px solid transparent;transition:background .15s,border-color .15s,color .15s}
 .jstat.off{background:rgba(127,29,29,.42);border-color:#ef4444;color:#fecaca}
 .jstat.on{background:rgba(6,78,59,.55);border-color:#10b981;color:#a7f3d0}
@@ -272,6 +274,10 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
         <button id="s-aka-sen" class="btn btn-a" onclick="togSen('aka')">★ SENSHU</button>
       </div>
       <div id="s-aka-p" class="grid5"></div>
+      <div class="grid2">
+        <button class="btn btn-k" onclick="setDQ('aka','KIKEN')">KIKEN</button>
+        <button class="btn btn-sh" onclick="setDQ('aka','SHIKAKU')">SHIKAKU</button>
+      </div>
     </div>
 
     <div class="glass" style="padding:14px;border-color:rgba(59,130,246,.45);display:flex;flex-direction:column;gap:10px">
@@ -289,6 +295,10 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
         <button id="s-ao-sen" class="btn btn-a" onclick="togSen('ao')">★ SENSHU</button>
       </div>
       <div id="s-ao-p" class="grid5"></div>
+      <div class="grid2">
+        <button class="btn btn-k" onclick="setDQ('ao','KIKEN')">KIKEN</button>
+        <button class="btn btn-sh" onclick="setDQ('ao','SHIKAKU')">SHIKAKU</button>
+      </div>
     </div>
   </div>
 </main>
@@ -331,7 +341,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 <script>
 const ROLES=[['tv','Головне табло (TV)','Екран арени'],['secretary','Пульт секретаря','Таймер і рішення'],['j1','Суддя 1 (J1)','Пульт телефону'],['j2','Суддя 2 (J2)','Пульт телефону'],['j3','Суддя 3 (J3)','Пульт телефону'],['j4','Суддя 4 (J4)','Пульт телефону']];
 const PEN=['C1','C2','C3','HC','H'];
-const PEN_LABEL={C1:'CHUI 1',C2:'CHUI 2',C3:'CHUI 3',HC:'HANSOKU CHUI',H:'HANSOKU'};
+const PEN_LABEL={C1:'CHUI 1',C2:'CHUI 2',C3:'CHUI 3',HC:'HANSOKU CHUI',H:'HANSOKU',KIKEN:'KIKEN',SHIKAKU:'SHIKAKU'};
 const SL={1:'YUKO · +1',2:'WAZA-ARI · +2',3:'IPPON · +3'};
 const SN={1:'YUKO',2:'WAZA-ARI',3:'IPPON'};
 let role='hub',tid='tatami1',burl=location.href.split('?')[0].split('#')[0],fb='',bc=null,ti=null,fbT=null,hbT=null,ac=null,lastBeep='',lastClearTs=0,pubSeq=0,penSeq=0,senSeq=0;
@@ -368,7 +378,7 @@ function normPenAlert(p){
   const until=Number(p.until)||0;
   if(until<=Date.now())return null;
   const code=String(p.code||'').toUpperCase();
-  if(!PEN.includes(code))return null;
+  if(!PEN.includes(code)&&code!=='KIKEN'&&code!=='SHIKAKU')return null;
   const side=p.side==='ao'?'ao':'aka';
   return{side,code,label:`${side.toUpperCase()} ${PEN_LABEL[code]||code}`,until,seq:Number(p.seq)||0};
 }
@@ -736,6 +746,22 @@ function setP(side,i){
   else if(String(S.win||'').includes('HANSOKU'))S.win=null;
   checkGapWin();
   pubState();
+}
+function setDQ(side,type){
+  const opp=side==='aka'?'ao':'aka';
+  S.t.sec=curSec();
+  S.t.run=false;
+  S.t.endAt=null;
+  S.award=null;
+  S.senAlert=null;
+  S.han={on:false,fin:false,v:{}};
+  clearAllVotesRemote();
+  penSeq++;
+  S.penAlert={side,code:type,label:`${side.toUpperCase()} ${type}`,until:Date.now()+2500,seq:penSeq};
+  S.win=`${opp.toUpperCase()} (${type} ${side.toUpperCase()})`;
+  beep(420,.32);
+  pubState();
+  toast(`${side.toUpperCase()} ${type} — перемога ${opp.toUpperCase()}`);
 }
 function updN(){S.aka.n=$('s-aka-n').value||'AKA';S.ao.n=$('s-ao-n').value||'AO';pubState();}
 function setDur(sec){S.t.run=false;S.t.endAt=null;S.t.def=sec;S.t.sec=sec;S.win=null;lastBeep='';pubState();}
