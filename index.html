@@ -1119,6 +1119,16 @@ function startT(){
     render();
   },150);
 }
+window.addEventListener('keydown',e=>{
+  if(role!=='secretary')return;
+  if(e.code!=='Space'&&e.key!==' ')return;
+  if(e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;
+  const tag=(e.target?.tagName||'').toLowerCase();
+  if(tag==='input'||tag==='textarea'||tag==='select'||e.target?.isContentEditable)return;
+  e.preventDefault();
+  if(document.activeElement instanceof HTMLElement)document.activeElement.blur();
+  togT();
+});
 window.addEventListener('DOMContentLoaded',()=>{
   document.addEventListener('pointerdown',ensureAudio,{passive:true});
   $('c-tatami').value=tid;$('c-url').value=burl;$('c-fb').value=fb;
