@@ -380,25 +380,24 @@ function buzzMatch(){
     ensureAudio();
     if(!ac)return;
     const now=ac.currentTime;
-    const dur=1.1;
+    const dur=0.35;
 
     const comp=ac.createDynamicsCompressor();
     comp.threshold.setValueAtTime(-18,now);
     comp.knee.setValueAtTime(10,now);
     comp.ratio.setValueAtTime(12,now);
     comp.attack.setValueAtTime(0.003,now);
-    comp.release.setValueAtTime(0.15,now);
+    comp.release.setValueAtTime(0.08,now);
 
     const master=ac.createGain();
     master.gain.setValueAtTime(0.001,now);
-    master.gain.linearRampToValueAtTime(1.0,now+0.015);
-    master.gain.setValueAtTime(1.0,now+dur-0.12);
+    master.gain.linearRampToValueAtTime(1.0,now+0.012);
+    master.gain.setValueAtTime(1.0,now+dur-0.07);
     master.gain.exponentialRampToValueAtTime(0.001,now+dur);
 
     comp.connect(master);
     master.connect(ac.destination);
 
-    // 3 чисті, гучні та дзвінкі частоти (440 + 880 + 1320 Гц) без фільтра, що глушить звук
     const freqs=[[440,'sawtooth',0.45],[880,'square',0.38],[1320,'triangle',0.30]];
     freqs.forEach(([f,type,vol])=>{
       const o=ac.createOscillator();
