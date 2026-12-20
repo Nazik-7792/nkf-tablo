@@ -288,6 +288,13 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
     </div>
     <div id="th-sub" style="font-size:18px;font-weight:700;color:#cbd5e1">Очікування голосів суддів (J1–J4)</div>
   </div>
+
+  <!-- Winner Fullscreen Overlay -->
+  <div id="tv-win-ov" class="overlay hidden" style="z-index:70">
+    <div id="wo-side" style="font-size:clamp(5.5rem,20vw,15rem);font-weight:900;line-height:.95;color:#fff;text-shadow:0 12px 36px rgba(0,0,0,.45)">AO</div>
+    <div style="font-size:clamp(2.2rem,7vw,5.5rem);font-weight:900;letter-spacing:4px;color:#fde047;margin:8px 0 18px">WINNER</div>
+    <div id="wo-sub" style="font-size:clamp(1.2rem,3.2vw,2.1rem);font-weight:800;background:rgba(0,0,0,.35);padding:10px 26px;border-radius:16px;border:1px solid rgba(255,255,255,.25)"></div>
+  </div>
 </main>
 
 <!-- SECRETARY -->
@@ -1478,6 +1485,16 @@ function render(){
     w.textContent='WINNER: '+S.win;
     w.classList.remove('hidden');
   }else w.classList.add('hidden');
+  const wo=$('tv-win-ov');
+  const showWin=!!S.win&&!(S.han&&S.han.on)&&!normPenAlert(S.penAlert)&&!normSenAlert(S.senAlert);
+  if(showWin){
+    const isAka=String(S.win).startsWith('AKA');
+    const reason=String(S.win).includes('(')?String(S.win).slice(String(S.win).indexOf('(')+1,String(S.win).lastIndexOf(')')):'';
+    wo.className='overlay';
+    wo.style.background=isAka?'radial-gradient(circle at 50% 35%,rgba(239,68,68,.97),rgba(127,29,29,.98))':'radial-gradient(circle at 50% 35%,rgba(59,130,246,.97),rgba(23,37,84,.98))';
+    $('wo-side').textContent=isAka?'AKA':'AO';
+    $('wo-sub').textContent=reason||'WINNER';
+  }else wo.className='overlay hidden';
   ['aka','ao'].forEach(sd=>{
     $(`tv-${sd}-p`).innerHTML=PEN.map((l,i)=>`<span class="pen ${i<S[sd].p?'on':''}">${l}</span>`).join('');
     $(`s-${sd}-p`).innerHTML=PEN.map((l,i)=>`<button class="btn ${i<S[sd].p?'btn-a':''}" style="padding:7px 2px;font-size:11px" onclick="setP('${sd}',${i})">${l}</button>`).join('');
