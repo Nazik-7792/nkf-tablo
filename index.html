@@ -670,7 +670,7 @@ const TOURNAMENT_CATEGORIES={
       {id:'JUNIOR_KUMITE_F_48',label:'JUNIOR KUMITE FEMALE -48 KG',ageMin:16,ageMax:17,maxKg:48},
       {id:'JUNIOR_KUMITE_F_53',label:'JUNIOR KUMITE FEMALE -53 KG',ageMin:16,ageMax:17,maxKg:53},
       {id:'JUNIOR_KUMITE_F_59',label:'JUNIOR KUMITE FEMALE -59 KG',ageMin:16,ageMax:17,maxKg:59},
-      {id:'JUNIOR_KUMITE_F_66',label:'JUNIOR KUMITE FEMALE -66 KG',ageMin:16,ageMax:17,maxKg:66},
+      {id:'JUNIOR_KITE_F_66',label:'JUNIOR KUMITE FEMALE -66 KG',ageMin:16,ageMax:17,maxKg:66},
       {id:'JUNIOR_KUMITE_F_66P',label:'JUNIOR KUMITE FEMALE 66+ KG',ageMin:16,ageMax:17,minPlusKg:66},
       {id:'U21_KUMITE_F_50',label:'U21 KUMITE FEMALE -50 KG',ageMin:18,ageMax:20,maxKg:50},
       {id:'U21_KUMITE_F_55',label:'U21 KUMITE FEMALE -55 KG',ageMin:18,ageMax:20,maxKg:55},
@@ -998,7 +998,6 @@ function evaluateHantaiVotes(){
     if(ak===ao){
       h.on=true;
       h.fin=true;
-      beep(520,.25);
     }else if(ak>ao){
       S.win=`AKA (HANTAI ${ak}-${ao})`;
       h.on=false;
@@ -1585,7 +1584,7 @@ function startHan(){
   beep(740,.22);pubState();
 }
 function cancelHan(){S.han={on:false,fin:false,v:{},round:(S.han?.round||0)+1};pubState();}
-function trigFin(){S.han.on=true;S.han.fin=true;beep(520,.25);pubState();}
+function trigFin(){S.han.on=true;S.han.fin=true;pubState();}
 function finWin(side){S.win=side.toUpperCase()+' (FINAL DECISION)';S.pendingWin=null;S.han={on:false,fin:false,v:{},round:(S.han?.round||0)+1};beep(1100,.22);pubState();}
 
 function hVote(side){
