@@ -139,6 +139,10 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
       <h2 style="font-size:20px;font-weight:900">Учасники, категорії, сітки та round-robin</h2>
     </div>
     <div class="row">
+      <select id="t-18-20" onchange="T.preferU21=(this.value==='u21');saveT();renderBrackets()" style="width:auto">
+        <option value="seniors">18–20 років: Дорослі (Seniors)</option>
+        <option value="u21">18–20 років: Молодь (U21)</option>
+      </select>
       <button class="btn btn-g" onclick="buildAllCategories('elimination')">⚡ Сітка (Elimination)</button>
       <button class="btn btn-a" onclick="buildAllCategories('round-robin')">🔁 Round-Robin (Колова)</button>
       <button class="btn btn-p" onclick="go('secretary')">🎛 До пульта секретаря</button>
@@ -165,17 +169,20 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
         <div><label>Ім'я та прізвище</label><input id="a-name" placeholder="Іван Петренко"></div>
         <div><label>Клуб</label><input id="a-club" placeholder="Чемпіон"></div>
       </div>
-      <div class="grid3" style="grid-template-columns:repeat(3,1fr);gap:8px">
+      <div class="grid2">
         <div><label>Стать</label><select id="a-sex"><option value="M">M (хлопець)</option><option value="F">F (дівчина)</option></select></div>
-        <div><label>Вік (років)</label><input id="a-age" type="number" min="4" max="99" value="12"></div>
-        <div><label>Вага (кг)</label><input id="a-kg" type="number" step="0.5" value="42"></div>
+        <div><label>Дисципліна</label><select id="a-disc"><option value="kumite">KUMITE</option><option value="kata">KATA</option><option value="phantom">KUMITE PHANTOM</option></select></div>
+      </div>
+      <div class="grid2">
+        <div><label>Вік (років)</label><input id="a-age" type="number" min="4" max="99" value="14"></div>
+        <div><label>Вага (кг)</label><input id="a-kg" type="number" step="0.5" value="52"></div>
       </div>
       <button class="btn btn-p" onclick="addAthlete()">+ Додати учасника</button>
     </div>
 
     <div class="glass" style="padding:14px;display:flex;flex-direction:column;gap:10px">
       <div style="font-weight:900;font-size:15px">Масовий імпорт (по 1 на рядок)</div>
-      <textarea id="a-bulk" rows="4" placeholder="Іван Петренко; M; 12; 42; Чемпіон&#10;Олена Коваль; F; 13; 45; Самурай"></textarea>
+      <textarea id="a-bulk" rows="5" placeholder="Іван Петренко; M; 14; 52; Чемпіон; kumite&#10;Олена Коваль; F; 12; 45; Самурай; kata&#10;Марк Ткач; M; 6; 20; ДІА; phantom"></textarea>
       <button class="btn" onclick="importAthletes()">📥 Імпортувати список</button>
     </div>
   </div>
@@ -186,7 +193,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
     </div>
     <div style="overflow-x:auto">
       <table class="tbl">
-        <thead><tr><th>Учасник</th><th>Стать</th><th>Вік</th><th>Вага</th><th>Клуб</th><th>Категорія</th><th></th></tr></thead>
+        <thead><tr><th>Учасник</th><th>Стать</th><th>Дисципліна</th><th>Вік</th><th>Вага</th><th>Клуб</th><th>Категорія</th><th></th></tr></thead>
         <tbody id="a-tbody"></tbody>
       </table>
     </div>
@@ -195,7 +202,15 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
   <div class="glass" style="padding:14px">
     <div class="row" style="justify-content:space-between;margin-bottom:10px">
       <div style="font-weight:900;font-size:16px">Категорії, сітки та round-robin</div>
-      <div class="row" id="cat-tabs"></div>
+      <div class="row" style="gap:6px">
+        <select id="cat-filter-disc" onchange="renderBrackets()" style="width:auto;padding:6px 10px;font-size:11px">
+          <option value="all">Усі дисципліни</option>
+          <option value="kumite">KUMITE</option>
+          <option value="kata">KATA</option>
+          <option value="phantom">PHANTOM</option>
+        </select>
+        <div class="row" id="cat-tabs"></div>
+      </div>
     </div>
     <div id="cat-view"></div>
   </div>
@@ -438,11 +453,124 @@ const PEN=['C1','C2','C3','HC','H'];
 const PEN_LABEL={C1:'CHUI 1',C2:'CHUI 2',C3:'CHUI 3',HC:'HANSOKU CHUI',H:'HANSOKU',KIKEN:'KIKEN',SHIKAKU:'SHIKAKU'};
 const SL={1:'YUKO · +1',2:'WAZA-ARI · +2',3:'IPPON · +3'};
 const SN={1:'YUKO',2:'WAZA-ARI',3:'IPPON'};
+
+const TOURNAMENT_CATEGORIES={
+  M:{
+    kata:[
+      {id:'KATA_MALE_6',label:'KATA MALE 6 YEARS',ageMin:6,ageMax:6},
+      {id:'KATA_MALE_7',label:'KATA MALE 7 YEARS',ageMin:7,ageMax:7},
+      {id:'KATA_MALE_8',label:'KATA MALE 8 YEARS',ageMin:8,ageMax:8},
+      {id:'KATA_MALE_9',label:'KATA MALE 9 YEARS',ageMin:9,ageMax:9},
+      {id:'KATA_MALE_10',label:'KATA MALE 10 YEARS',ageMin:10,ageMax:10},
+      {id:'KATA_MALE_11',label:'KATA MALE 11 YEARS',ageMin:11,ageMax:11},
+      {id:'KATA_MALE_12_13',label:'KATA MALE 12-13 YEARS',ageMin:12,ageMax:13},
+      {id:'CADET_KATA_M',label:'CADET KATA MALE',ageMin:14,ageMax:15},
+      {id:'JUNIOR_KATA_M',label:'JUNIOR KATA MALE',ageMin:16,ageMax:17},
+      {id:'U21_KATA_M',label:'U21 KATA MALE',ageMin:18,ageMax:20},
+      {id:'MALE_KATA',label:'MALE KATA',ageMin:16,ageMax:99}
+    ],
+    phantom:[
+      {id:'PHANTOM_M_6',label:'KUMITE PHANTOM MALE 6 YEARS',ageMin:6,ageMax:6},
+      {id:'PHANTOM_M_7',label:'KUMITE PHANTOM MALE 7 YEARS',ageMin:7,ageMax:7}
+    ],
+    kumite:[
+      {id:'KUMITE_M_7_23',label:'KUMITE MALE 7 YEARS -23 KG',ageMin:7,ageMax:7,maxKg:23},
+      {id:'KUMITE_M_7_26',label:'KUMITE MALE 7 YEARS -26 KG',ageMin:7,ageMax:7,maxKg:26},
+      {id:'KUMITE_M_7_26P',label:'KUMITE MALE 7 YEARS 26+ KG',ageMin:7,ageMax:7,minPlusKg:26},
+      {id:'KUMITE_M_8_27',label:'KUMITE MALE 8 YEARS -27 KG',ageMin:8,ageMax:8,maxKg:27},
+      {id:'KUMITE_M_8_30',label:'KUMITE MALE 8 YEARS -30 KG',ageMin:8,ageMax:8,maxKg:30},
+      {id:'KUMITE_M_8_30P',label:'KUMITE MALE 8 YEARS 30+ KG',ageMin:8,ageMax:8,minPlusKg:30},
+      {id:'KUMITE_M_9_29',label:'KUMITE MALE 9 YEARS -29 KG',ageMin:9,ageMax:9,maxKg:29},
+      {id:'KUMITE_M_9_33',label:'KUMITE MALE 9 YEARS -33 KG',ageMin:9,ageMax:9,maxKg:33},
+      {id:'KUMITE_M_9_33P',label:'KUMITE MALE 9 YEARS 33+ KG',ageMin:9,ageMax:9,minPlusKg:33},
+      {id:'KUMITE_M_10_11_30',label:'KUMITE MALE 10-11 YEARS -30 KG',ageMin:10,ageMax:11,maxKg:30},
+      {id:'KUMITE_M_10_11_34',label:'KUMITE MALE 10-11 YEARS -34 KG',ageMin:10,ageMax:11,maxKg:34},
+      {id:'KUMITE_M_10_11_39',label:'KUMITE MALE 10-11 YEARS -39 KG',ageMin:10,ageMax:11,maxKg:39},
+      {id:'KUMITE_M_10_11_44',label:'KUMITE MALE 10-11 YEARS -44 KG',ageMin:10,ageMax:11,maxKg:44},
+      {id:'KUMITE_M_10_11_44P',label:'KUMITE MALE 10-11 YEARS 44+ KG',ageMin:10,ageMax:11,minPlusKg:44},
+      {id:'KUMITE_M_12_13_40',label:'KUMITE MALE 12-13 YEARS -40 KG',ageMin:12,ageMax:13,maxKg:40},
+      {id:'KUMITE_M_12_13_45',label:'KUMITE MALE 12-13 YEARS -45 KG',ageMin:12,ageMax:13,maxKg:45},
+      {id:'KUMITE_M_12_13_50',label:'KUMITE MALE 12-13 YEARS -50 KG',ageMin:12,ageMax:13,maxKg:50},
+      {id:'KUMITE_M_12_13_55',label:'KUMITE MALE 12-13 YEARS -55 KG',ageMin:12,ageMax:13,maxKg:55},
+      {id:'KUMITE_M_12_13_55P',label:'KUMITE MALE 12-13 YEARS 55+ KG',ageMin:12,ageMax:13,minPlusKg:55},
+      {id:'CADET_KUMITE_M_52',label:'CADET KUMITE MALE -52 KG',ageMin:14,ageMax:15,maxKg:52},
+      {id:'CADET_KUMITE_M_57',label:'CADET KUMITE MALE -57 KG',ageMin:14,ageMax:15,maxKg:57},
+      {id:'CADET_KUMITE_M_63',label:'CADET KUMITE MALE -63 KG',ageMin:14,ageMax:15,maxKg:63},
+      {id:'CADET_KUMITE_M_70',label:'CADET KUMITE MALE -70 KG',ageMin:14,ageMax:15,maxKg:70},
+      {id:'CADET_KUMITE_M_70P',label:'CADET KUMITE MALE 70+ KG',ageMin:14,ageMax:15,minPlusKg:70},
+      {id:'JUNIOR_KUMITE_M_55',label:'JUNIOR KUMITE MALE -55 KG',ageMin:16,ageMax:17,maxKg:55},
+      {id:'JUNIOR_KUMITE_M_61',label:'JUNIOR KUMITE MALE -61 KG',ageMin:16,ageMax:17,maxKg:61},
+      {id:'JUNIOR_KUMITE_M_68',label:'JUNIOR KUMITE MALE -68 KG',ageMin:16,ageMax:17,maxKg:68},
+      {id:'JUNIOR_KUMITE_M_76',label:'JUNIOR KUMITE MALE -76 KG',ageMin:16,ageMax:17,maxKg:76},
+      {id:'JUNIOR_KUMITE_M_76P',label:'JUNIOR KUMITE MALE 76+ KG',ageMin:16,ageMax:17,minPlusKg:76},
+      {id:'U21_KUMITE_M_60',label:'U21 KUMITE MALE -60 KG',ageMin:18,ageMax:20,maxKg:60},
+      {id:'U21_KUMITE_M_67',label:'U21 KUMITE MALE -67 KG',ageMin:18,ageMax:20,maxKg:67},
+      {id:'U21_KUMITE_M_75',label:'U21 KUMITE MALE -75 KG',ageMin:18,ageMax:20,maxKg:75},
+      {id:'U21_KUMITE_M_84',label:'U21 KUMITE MALE -84 KG',ageMin:18,ageMax:20,maxKg:84},
+      {id:'U21_KUMITE_M_84P',label:'U21 KUMITE MALE 84+ KG',ageMin:18,ageMax:20,minPlusKg:84},
+      {id:'MALE_KUMITE_60',label:'MALE KUMITE -60 KG',ageMin:18,ageMax:99,maxKg:60},
+      {id:'MALE_KUMITE_67',label:'MALE KUMITE -67 KG',ageMin:18,ageMax:99,maxKg:67},
+      {id:'MALE_KUMITE_75',label:'MALE KUMITE -75 KG',ageMin:18,ageMax:99,maxKg:75},
+      {id:'MALE_KUMITE_84',label:'MALE KUMITE -84 KG',ageMin:18,ageMax:99,maxKg:84},
+      {id:'MALE_KUMITE_84P',label:'MALE KUMITE 84+ KG',ageMin:18,ageMax:99,minPlusKg:84}
+    ]
+  },
+  F:{
+    kata:[
+      {id:'KATA_FEMALE_6_7',label:'KATA FEMALE 6-7 YEARS',ageMin:6,ageMax:7},
+      {id:'KATA_FEMALE_8_9',label:'KATA FEMALE 8-9 YEARS',ageMin:8,ageMax:9},
+      {id:'KATA_FEMALE_10_11',label:'KATA FEMALE 10-11 YEARS',ageMin:10,ageMax:11},
+      {id:'KATA_FEMALE_12_13',label:'KATA FEMALE 12-13 YEARS',ageMin:12,ageMax:13},
+      {id:'CADET_KATA_F',label:'CADET KATA FEMALE',ageMin:14,ageMax:15},
+      {id:'JUNIOR_KATA_F',label:'JUNIOR KATA FEMALE',ageMin:16,ageMax:17},
+      {id:'U21_KATA_F',label:'U21 KATA FEMALE',ageMin:18,ageMax:20},
+      {id:'FEMALE_KATA',label:'FEMALE KATA',ageMin:16,ageMax:99}
+    ],
+    phantom:[
+      {id:'PHANTOM_F_6',label:'KUMITE PHANTOM FEMALE 6 YEARS',ageMin:6,ageMax:6},
+      {id:'PHANTOM_F_7',label:'KUMITE PHANTOM FEMALE 7 YEARS',ageMin:7,ageMax:7}
+    ],
+    kumite:[
+      {id:'KUMITE_F_7_22',label:'KUMITE FEMALE 7 YEARS -22 KG',ageMin:7,ageMax:7,maxKg:22},
+      {id:'KUMITE_F_7_22P',label:'KUMITE FEMALE 7 YEARS 22+ KG',ageMin:7,ageMax:7,minPlusKg:22},
+      {id:'KUMITE_F_8_9_25',label:'KUMITE FEMALE 8-9 YEARS -25 KG',ageMin:8,ageMax:9,maxKg:25},
+      {id:'KUMITE_F_8_9_29',label:'KUMITE FEMALE 8-9 YEARS -29 KG',ageMin:8,ageMax:9,maxKg:29},
+      {id:'KUMITE_F_8_9_29P',label:'KUMITE FEMALE 8-9 YEARS 29+ KG',ageMin:8,ageMax:9,minPlusKg:29},
+      {id:'KUMITE_F_10_11_33',label:'KUMITE FEMALE 10-11 YEARS -33 KG',ageMin:10,ageMax:11,maxKg:33},
+      {id:'KUMITE_F_10_11_39',label:'KUMITE FEMALE 10-11 YEARS -39 KG',ageMin:10,ageMax:11,maxKg:39},
+      {id:'KUMITE_F_10_11_39P',label:'KUMITE FEMALE 10-11 YEARS 39+ KG',ageMin:10,ageMax:11,minPlusKg:39},
+      {id:'KUMITE_F_12_13_42',label:'KUMITE FEMALE 12-13 YEARS -42 KG',ageMin:12,ageMax:13,maxKg:42},
+      {id:'KUMITE_F_12_13_47',label:'KUMITE FEMALE 12-13 YEARS -47 KG',ageMin:12,ageMax:13,maxKg:47},
+      {id:'KUMITE_F_12_13_52',label:'KUMITE FEMALE 12-13 YEARS -52 KG',ageMin:12,ageMax:13,maxKg:52},
+      {id:'KUMITE_F_12_13_52P',label:'KUMITE FEMALE 12-13 YEARS 52+ KG',ageMin:12,ageMax:13,minPlusKg:52},
+      {id:'CADET_KUMITE_F_47',label:'CADET KUMITE FEMALE -47 KG',ageMin:14,ageMax:15,maxKg:47},
+      {id:'CADET_KUMITE_F_54',label:'CADET KUMITE FEMALE -54 KG',ageMin:14,ageMax:15,maxKg:54},
+      {id:'CADET_KUMITE_F_61',label:'CADET KUMITE FEMALE -61 KG',ageMin:14,ageMax:15,maxKg:61},
+      {id:'CADET_KUMITE_F_61P',label:'CADET KUMITE FEMALE 61+ KG',ageMin:14,ageMax:15,minPlusKg:61},
+      {id:'JUNIOR_KUMITE_F_48',label:'JUNIOR KUMITE FEMALE -48 KG',ageMin:16,ageMax:17,maxKg:48},
+      {id:'JUNIOR_KUMITE_F_53',label:'JUNIOR KUMITE FEMALE -53 KG',ageMin:16,ageMax:17,maxKg:53},
+      {id:'JUNIOR_KUMITE_F_59',label:'JUNIOR KUMITE FEMALE -59 KG',ageMin:16,ageMax:17,maxKg:59},
+      {id:'JUNIOR_KUMITE_F_66',label:'JUNIOR KUMITE FEMALE -66 KG',ageMin:16,ageMax:17,maxKg:66},
+      {id:'JUNIOR_KUMITE_F_66P',label:'JUNIOR KUMITE FEMALE 66+ KG',ageMin:16,ageMax:17,minPlusKg:66},
+      {id:'U21_KUMITE_F_50',label:'U21 KUMITE FEMALE -50 KG',ageMin:18,ageMax:20,maxKg:50},
+      {id:'U21_KUMITE_F_55',label:'U21 KUMITE FEMALE -55 KG',ageMin:18,ageMax:20,maxKg:55},
+      {id:'U21_KUMITE_F_61',label:'U21 KUMITE FEMALE -61 KG',ageMin:18,ageMax:20,maxKg:61},
+      {id:'U21_KUMITE_F_68',label:'U21 KUMITE FEMALE -68 KG',ageMin:18,ageMax:20,maxKg:68},
+      {id:'U21_KUMITE_F_68P',label:'U21 KUMITE FEMALE 68+ KG',ageMin:18,ageMax:20,minPlusKg:68},
+      {id:'FEMALE_KUMITE_50',label:'FEMALE KUMITE -50 KG',ageMin:18,ageMax:99,maxKg:50},
+      {id:'FEMALE_KUMITE_55',label:'FEMALE KUMITE -55 KG',ageMin:18,ageMax:99,maxKg:55},
+      {id:'FEMALE_KUMITE_61',label:'FEMALE KUMITE -61 KG',ageMin:18,ageMax:99,maxKg:61},
+      {id:'FEMALE_KUMITE_68',label:'FEMALE KUMITE -68 KG',ageMin:18,ageMax:99,maxKg:68},
+      {id:'FEMALE_KUMITE_68P',label:'FEMALE KUMITE 68+ KG',ageMin:18,ageMax:99,minPlusKg:68}
+    ]
+  }
+};
+
 let role='hub',tid='tatami1',burl=location.href.split('?')[0].split('#')[0],fb='',bc=null,ti=null,fbT=null,hbT=null,ac=null,lastBeep='',lastFlashSoundKey='',lastClearTs=0,pubSeq=0,penSeq=0,senSeq=0;
 try{tid=localStorage.getItem('wkf_tid')||tid;burl=localStorage.getItem('wkf_url')||burl;fb=localStorage.getItem('wkf_fb')||'';}catch(e){}
 let S={aka:{n:'AKA',s:0,sn:false,p:0},ao:{n:'AO',s:0,sn:false,p:0},swap:false,t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,award:null,penAlert:null,senAlert:null,win:null,han:{on:false,fin:false,v:{}},online:{},upd:0,clearTs:0,boutRef:null};
-let T={athletes:[],categories:{},activeCat:''};
-try{const tx=localStorage.getItem('wkf_t_'+tid);if(tx)T=Object.assign({athletes:[],categories:{},activeCat:''},JSON.parse(tx));}catch(e){}
+let T={athletes:[],categories:{},activeCat:'',preferU21:false};
+try{const tx=localStorage.getItem('wkf_t_'+tid);if(tx)T=Object.assign({athletes:[],categories:{},activeCat:'',preferU21:false},JSON.parse(tx));}catch(e){}
 const $=id=>document.getElementById(id);
 const fmt=s=>{const v=Math.max(0,Math.ceil(s));return String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0');};
 function curSec(st=S){
@@ -769,7 +897,7 @@ function acceptRemoteVotes(votesObj){
 function sync(){
   try{if(bc)bc.close();if(window.BroadcastChannel){bc=new BroadcastChannel('wkf_'+tid);bc.onmessage=e=>{if(!e.data)return;if(e.data.kind==='votes')acceptRemoteVotes(e.data.votes);else if(e.data.kind==='presence')acceptRemotePresence({[e.data.judge]:e.data.ts});else acceptRemoteState(e.data);};}}catch(e){bc=null;}
   try{const x=localStorage.getItem('wkf_s_'+tid);if(x)acceptRemoteState(JSON.parse(x));}catch(e){}
-  try{const tx=localStorage.getItem('wkf_t_'+tid);if(tx)T=Object.assign({athletes:[],categories:{},activeCat:''},JSON.parse(tx));}catch(e){}
+  try{const tx=localStorage.getItem('wkf_t_'+tid);if(tx)T=Object.assign({athletes:[],categories:{},activeCat:'',preferU21:false},JSON.parse(tx));}catch(e){}
   $('sync-badge').textContent=fb?'● Хмара':'● Локально';
   clearInterval(fbT);
   if(fb){
@@ -831,7 +959,7 @@ function saveCfg(){
   burl=$('c-url').value.trim()||burl;
   fb=$('c-fb').value.trim();
   try{localStorage.setItem('wkf_tid',tid);localStorage.setItem('wkf_url',burl);localStorage.setItem('wkf_fb',fb);}catch(e){}
-  try{const tx=localStorage.getItem('wkf_t_'+tid);T=tx?Object.assign({athletes:[],categories:{},activeCat:''},JSON.parse(tx)):{athletes:[],categories:{},activeCat:''};}catch(e){}
+  try{const tx=localStorage.getItem('wkf_t_'+tid);T=tx?Object.assign({athletes:[],categories:{},activeCat:'',preferU21:false},JSON.parse(tx)):{athletes:[],categories:{},activeCat:'',preferU21:false};}catch(e){}
   sync();hub();render();toast('Збережено');
 }
 function go(r){
@@ -860,29 +988,42 @@ function fs(){document.fullscreenElement?document.exitFullscreen?.():document.do
 
 /* TOURNAMENT / BRACKETS */
 function saveT(){try{localStorage.setItem('wkf_t_'+tid,JSON.stringify(T));}catch(e){}}
-function ageGroup(age){
-  const n=Number(age)||0;
-  if(n<=9)return 'U10';
-  if(n<=11)return 'U12';
-  if(n<=13)return 'U14';
-  if(n<=15)return 'U16';
-  if(n<=17)return 'U18';
-  return 'Senior';
+function normDisc(raw){
+  const s=String(raw||'kumite').toLowerCase().trim();
+  if(s.includes('kata'))return 'kata';
+  if(s.includes('phantom')||s.includes('фантом'))return 'phantom';
+  return 'kumite';
 }
-function weightClass(kg){
-  const w=Number(kg)||0;
-  if(w<=35)return '-35kg';
-  if(w<=40)return '-40kg';
-  if(w<=45)return '-45kg';
-  if(w<=50)return '-50kg';
-  if(w<=55)return '-55kg';
-  if(w<=60)return '-60kg';
-  if(w<=67)return '-67kg';
-  if(w<=75)return '-75kg';
-  if(w<=84)return '-84kg';
-  return '+84kg';
+function catMetaOf(a){
+  const sex=a.sex==='F'?'F':'M';
+  const discipline=normDisc(a.discipline);
+  const age=Number(a.age)||0;
+  const kg=Number(a.kg)||0;
+  const preferU21=Boolean(T.preferU21);
+
+  const pool=TOURNAMENT_CATEGORIES[sex]?.[discipline]||TOURNAMENT_CATEGORIES[sex].kumite;
+  const ageMatches=pool.filter(c=>age>=c.ageMin&&age<=c.ageMax);
+
+  let chosenAgePool=ageMatches;
+  if(age>=18&&age<=20&&ageMatches.length>1){
+    chosenAgePool=ageMatches.filter(c=>preferU21?c.id.startsWith('U21_'):!c.id.startsWith('U21_'));
+    if(!chosenAgePool.length)chosenAgePool=ageMatches;
+  }
+
+  if(discipline==='kata'||discipline==='phantom'){
+    const hit=chosenAgePool[0]||pool[pool.length-1];
+    return{discipline,label:hit?hit.label:`${sex} ${discipline.toUpperCase()}`};
+  }
+
+  if(!chosenAgePool.length)return{discipline,label:`${sex} · AGE ${age} · ${kg}KG`};
+
+  const weightHit=chosenAgePool.find(c=>
+    (typeof c.maxKg==='number'&&kg<=c.maxKg)||
+    (typeof c.minPlusKg==='number'&&kg>c.minPlusKg)
+  );
+  return{discipline,label:(weightHit||chosenAgePool[chosenAgePool.length-1]).label};
 }
-function catKeyOf(a){return `${a.sex==='F'?'F':'M'} · ${ageGroup(a.age)} · ${weightClass(a.kg)}`;}
+function catKeyOf(a){return catMetaOf(a).label;}
 function addAthlete(){
   const name=$('a-name').value.trim();
   if(!name)return toast('Введіть ім’я учасника');
@@ -891,8 +1032,9 @@ function addAthlete(){
     name,
     club:$('a-club').value.trim()||'—',
     sex:$('a-sex').value==='F'?'F':'M',
-    age:Number($('a-age').value)||12,
-    kg:Number($('a-kg').value)||45
+    discipline:normDisc($('a-disc').value),
+    age:Number($('a-age').value)||14,
+    kg:Number($('a-kg').value)||52
   });
   $('a-name').value='';
   saveT();renderBrackets();toast('Учасника додано');
@@ -908,9 +1050,10 @@ function importAthletes(){
       id:'a_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),
       name:p[0],
       sex:/^f|ж|дів/i.test(p[1]||'')?'F':'M',
-      age:Number(p[2])||12,
-      kg:Number(p[3])||45,
-      club:p[4]||'—'
+      age:Number(p[2])||14,
+      kg:Number(p[3])||52,
+      club:p[4]||'—',
+      discipline:normDisc(p[5]||'kumite')
     });
     added++;
   });
@@ -922,7 +1065,7 @@ function delAthlete(id){
   saveT();renderBrackets();
 }
 function clearTournament(){
-  T={athletes:[],categories:{},activeCat:''};
+  T={athletes:[],categories:{},activeCat:'',preferU21:Boolean(T.preferU21)};
   S.boutRef=null;
   saveT();pubState();renderBrackets();toast('Турнір очищено');
 }
@@ -973,14 +1116,15 @@ function buildAllCategories(forcedMode){
   const mode=forcedMode==='round-robin'?'round-robin':'elimination';
   const groups={};
   T.athletes.forEach(a=>{
-    const k=catKeyOf(a);
-    if(!groups[k])groups[k]=[];
-    groups[k].push(a);
+    const meta=catMetaOf(a);
+    const k=meta.label;
+    if(!groups[k])groups[k]={discipline:meta.discipline,list:[]};
+    groups[k].list.push(a);
   });
   const cats={};
-  Object.entries(groups).forEach(([k,list])=>{
-    const rounds=mode==='round-robin'?makeRoundRobinRounds(list):makeEliminationRounds(list);
-    cats[k]={key:k,mode,athletes:list,rounds};
+  Object.entries(groups).forEach(([k,grp])=>{
+    const rounds=mode==='round-robin'?makeRoundRobinRounds(grp.list):makeEliminationRounds(grp.list);
+    cats[k]={key:k,discipline:grp.discipline,mode,athletes:grp.list,rounds};
   });
   T.categories=cats;
   const keys=Object.keys(cats);
@@ -1028,8 +1172,12 @@ function recordBoutFromScore(){
   recordBoutWinner(String(S.win).startsWith('AO')?'ao':'aka');
 }
 function renderBrackets(){
+  if($('t-18-20'))$('t-18-20').value=T.preferU21?'u21':'seniors';
   $('a-count').textContent=T.athletes.length;
-  $('a-tbody').innerHTML=T.athletes.map(a=>`<tr><td><b>${a.name}</b></td><td>${a.sex}</td><td>${a.age}</td><td>${a.kg}</td><td>${a.club}</td><td><span class="badge">${catKeyOf(a)}</span></td><td><button class="btn" style="padding:4px 8px;font-size:11px" onclick="delAthlete('${a.id}')">✕</button></td></tr>`).join('')||'<tr><td colspan="7" style="color:#94a3b8">Учасників ще немає</td></tr>';
+  $('a-tbody').innerHTML=T.athletes.map(a=>{
+    const meta=catMetaOf(a);
+    return `<tr><td><b>${a.name}</b></td><td>${a.sex}</td><td>${meta.discipline.toUpperCase()}</td><td>${a.age}</td><td>${a.kg}</td><td>${a.club}</td><td><span class="badge">${meta.label}</span></td><td><button class="btn" style="padding:4px 8px;font-size:11px" onclick="delAthlete('${a.id}')">✕</button></td></tr>`;
+  }).join('')||'<tr><td colspan="8" style="color:#94a3b8">Учасників ще немає</td></tr>';
 
   const ref=S.boutRef;
   const bar=$('b-active-bar');
@@ -1038,13 +1186,19 @@ function renderBrackets(){
     $('b-active-txt').textContent=`${ref.catKey} · ${S.aka.n} VS ${S.ao.n}`;
   }else bar.classList.add('hidden');
 
-  const keys=Object.keys(T.categories||{});
+  const filterDisc=$('cat-filter-disc')?.value||'all';
+  const keys=Object.keys(T.categories||{}).filter(k=>{
+    if(filterDisc==='all')return true;
+    return (T.categories[k]?.discipline||'kumite')===filterDisc;
+  });
+  if(keys.length&&!keys.includes(T.activeCat))T.activeCat=keys[0];
+
   $('cat-tabs').innerHTML=keys.map(k=>`<button class="btn ${T.activeCat===k?'btn-p':''}" style="padding:6px 10px;font-size:11px" onclick="T.activeCat='${k.replace(/'/g,"\\'")}';saveT();renderBrackets()">${k}</button>`).join('');
 
-  const cat=T.categories?.[T.activeCat];
+  const cat=keys.length?T.categories[T.activeCat]:null;
   if(!cat){$('cat-view').innerHTML='<div style="color:#94a3b8;font-size:13px">Додайте учасників і натисніть «Сітка (Elimination)» або «Round-Robin (Колова)».</div>';return;}
 
-  let html=`<div class="badge" style="margin-bottom:10px">Формат: ${cat.mode==='round-robin'?'Round-Robin (колова)':'Олімпійська сітка'}</div>`;
+  let html=`<div class="row" style="margin-bottom:10px"><span class="badge">Дисципліна: ${(cat.discipline||'kumite').toUpperCase()}</span><span class="badge">Формат: ${cat.mode==='round-robin'?'Round-Robin (колова)':'Олімпійська сітка'}</span></div>`;
   if(cat.mode==='round-robin'){
     const stats={};
     cat.athletes.forEach(a=>stats[a.name]={name:a.name,w:0,m:0});
