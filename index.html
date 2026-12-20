@@ -567,7 +567,7 @@ const TOURNAMENT_CATEGORIES={
 
 let role='hub',tid='tatami1',burl=location.href.split('?')[0].split('#')[0],fb='',bc=null,ti=null,fbT=null,hbT=null,ac=null,lastBeep='',lastFlashSoundKey='',lastClearTs=0,pubSeq=0,penSeq=0,senSeq=0;
 try{tid=localStorage.getItem('wkf_tid')||tid;burl=localStorage.getItem('wkf_url')||burl;fb=localStorage.getItem('wkf_fb')||'';}catch(e){}
-let S={aka:{n:'AKA',s:0,sn:false,p:0},ao:{n:'AO',s:0,sn:false,p:0},swap:false,t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,award:null,penAlert:null,senAlert:null,win:null,han:{on:false,fin:false,v:{}},online:{},upd:0,clearTs:0,boutRef:null};
+let S={aka:{n:'AKA',s:0,sn:false,p:0},ao:{n:'AO',s:0,sn:false,p:0},swap:false,t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,award:null,penAlert:null,senAlert:null,pendingWin:null,win:null,han:{on:false,fin:false,v:{}},online:{},upd:0,clearTs:0,boutRef:null};
 let T={athletes:[],categories:{},activeCat:'',preferU21:false};
 try{const tx=localStorage.getItem('wkf_t_'+tid);if(tx)T=Object.assign({athletes:[],categories:{},activeCat:'',preferU21:false},JSON.parse(tx));}catch(e){}
 const $=id=>document.getElementById(id);
@@ -696,6 +696,13 @@ function normAward(a){
   }
   return{mode:'single',side:a.side==='ao'?'ao':'aka',pts:Number(a.pts)||1,until};
 }
+function normPendingWin(pw){
+  if(!pw||typeof pw!=='object')return null;
+  const win=String(pw.win||'').trim();
+  const at=Number(pw.at)||0;
+  if(!win||at<=0)return null;
+  return{win,at};
+}
 function normPenAlert(p){
   if(!p||typeof p!=='object')return null;
   const until=Number(p.until)||0;
@@ -713,7 +720,7 @@ function normSenAlert(s){
   return{side,label:`${side.toUpperCase()} SENSHU`,until,seq:Number(s.seq)||0};
 }
 function normState(d){
-  const m=Object.assign({aka:{n:'AKA',s:0,sn:false,p:0},ao:{n:'AO',s:0,sn:false,p:0},swap:false,t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,award:null,penAlert:null,senAlert:null,win:null,han:{on:false,fin:false,v:{}},online:{},upd:0,clearTs:0,boutRef:null},d||{});
+  const m=Object.assign({aka:{n:'AKA',s:0,sn:false,p:0},ao:{n:'AO',s:0,sn:false,p:0},swap:false,t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,award:null,penAlert:null,senAlert:null,pendingWin:null,win:null,han:{on:false,fin:false,v:{}},online:{},upd:0,clearTs:0,boutRef:null},d||{});
   m.aka=Object.assign({n:'AKA',s:0,sn:false,p:0},m.aka||{});
   m.ao=Object.assign({n:'AO',s:0,sn:false,p:0},m.ao||{});
   m.swap=Boolean(m.swap);
@@ -725,24 +732,43 @@ function normState(d){
   m.award=normAward(m.award);
   m.penAlert=normPenAlert(m.penAlert);
   m.senAlert=normSenAlert(m.senAlert);
+  m.pendingWin=normPendingWin(m.pendingWin);
   return m;
 }
-function checkGapWin(){
+function checkGapWin(awardUntil=0){
   const diff=(Number(S.aka?.s)||0)-(Number(S.ao?.s)||0);
   if(Math.abs(diff)>=8){
-    if(!S.win){
-      S.t.sec=curSec();
-      S.t.run=false;
-      S.t.endAt=null;
-      S.pend=null;
-      S.award=null;
-      S.han={on:false,fin:false,v:{}};
-      S.win=(diff>0?'AKA':'AO')+' (8+ GAP)';
+    const winLabel=(diff>0?'AKA':'AO')+' (8+ GAP)';
+    S.t.sec=curSec();
+    S.t.run=false;
+    S.t.endAt=null;
+    S.pend=null;
+    S.han={on:false,fin:false,v:{}};
+    const waitUntil=Math.max(awardUntil||0,Number(S.award?.until)||0);
+    if(waitUntil>Date.now()){
+      S.win=null;
+      S.pendingWin={win:winLabel,at:waitUntil};
+    }else if(!S.win){
+      S.win=winLabel;
+      S.pendingWin=null;
       beep(1250,.28);
     }
-  }else if(String(S.win||'').includes('8+ GAP')){
-    S.win=null;
+  }else{
+    S.pendingWin=null;
+    if(String(S.win||'').includes('8+ GAP'))S.win=null;
   }
+}
+function flushPendingWinIfReady(){
+  const pw=normPendingWin(S.pendingWin);
+  if(!pw)return false;
+  const awardActive=Boolean(normAward(S.award));
+  if(awardActive||Date.now()<pw.at)return false;
+  S.pendingWin=null;
+  S.win=pw.win;
+  S.t.run=false;
+  S.t.endAt=null;
+  beep(1250,.28);
+  return true;
 }
 function fbBase(){return fb.replace(/\/$/,'');}
 function isJudgeOnline(j){
@@ -1139,7 +1165,7 @@ function loadBoutToSecretary(catKey,rIdx,mIdx){
   S.ao.n=m.ao||'AO';
   S.aka.s=S.ao.s=S.aka.p=S.ao.p=0;
   S.aka.sn=S.ao.sn=false;
-  S.win=null;S.award=null;S.penAlert=null;S.senAlert=null;
+  S.win=null;S.pendingWin=null;S.award=null;S.penAlert=null;S.senAlert=null;
   S.t.sec=S.t.def;S.t.run=false;S.t.endAt=null;
   S.boutRef={catKey,rIdx,mIdx};
   $('s-aka-n').value=S.aka.n;
@@ -1239,6 +1265,7 @@ function cancelVote(){
 function okPend(onlySide){
   if(!S.pend)return;
   const now=Date.now();
+  const awardUntil=now+2600;
   let award=null;
   if(S.pend.mode==='split'){
     const akaPts=resolveSidePts(sideEntries('aka',now),S.pend.aka?.pts);
@@ -1247,16 +1274,16 @@ function okPend(onlySide){
     const addAo=!onlySide||onlySide==='ao';
     if(addAka)S.aka.s=Math.max(0,S.aka.s+akaPts);
     if(addAo)S.ao.s=Math.max(0,S.ao.s+aoPts);
-    if(addAka&&addAo)award={mode:'split',aka:{pts:akaPts},ao:{pts:aoPts},until:now+2600};
-    else if(addAka)award={mode:'single',side:'aka',pts:akaPts,until:now+2600};
-    else if(addAo)award={mode:'single',side:'ao',pts:aoPts,until:now+2600};
+    if(addAka&&addAo)award={mode:'split',aka:{pts:akaPts},ao:{pts:aoPts},until:awardUntil};
+    else if(addAka)award={mode:'single',side:'aka',pts:akaPts,until:awardUntil};
+    else if(addAo)award={mode:'single',side:'ao',pts:aoPts,until:awardUntil};
   }else{
     const pts=resolveSidePts(sideEntries(S.pend.side,now),S.pend.pts);
     S[S.pend.side].s=Math.max(0,S[S.pend.side].s+pts);
-    award={mode:'single',side:S.pend.side,pts,until:now+2600};
+    award={mode:'single',side:S.pend.side,pts,until:awardUntil};
   }
-  checkGapWin();
-  S.award=S.win?null:award;
+  S.award=award;
+  checkGapWin(awardUntil);
   clearAllVotesRemote();
   beep(1200,.15);
   pubState();
@@ -1267,12 +1294,14 @@ function noPend(){
 }
 function addS(side,d){
   S[side].s=Math.max(0,S[side].s+d);
-  checkGapWin();
+  let awardUntil=0;
   if(d>0&&!S.win){
-    S.award={mode:'single',side,pts:Math.min(3,Math.max(1,d)),until:Date.now()+2600};
+    awardUntil=Date.now()+2600;
+    S.award={mode:'single',side,pts:Math.min(3,Math.max(1,d)),until:awardUntil};
   }else if(d<0){
     S.award=null;
   }
+  checkGapWin(awardUntil);
   pubState();
 }
 function togSen(side){
@@ -1300,7 +1329,7 @@ function setP(side,i){
   }else if(!raised){
     S.penAlert=null;
   }
-  if(S[side].p>=5){S.win=side==='aka'?'AO (HANSOKU)':'AKA (HANSOKU)';S.t.run=false;S.t.endAt=null;}
+  if(S[side].p>=5){S.win=side==='aka'?'AO (HANSOKU)':'AKA (HANSOKU)';S.pendingWin=null;S.t.run=false;S.t.endAt=null;}
   else if(String(S.win||'').includes('HANSOKU'))S.win=null;
   checkGapWin();
   pubState();
@@ -1313,6 +1342,7 @@ function setWin(side){
   S.award=null;
   S.penAlert=null;
   S.senAlert=null;
+  S.pendingWin=null;
   S.han={on:false,fin:false,v:{}};
   clearAllVotesRemote();
   S.win=`${sd.toUpperCase()} (WINNER)`;
@@ -1327,6 +1357,7 @@ function setDQ(side,type){
   S.t.endAt=null;
   S.award=null;
   S.senAlert=null;
+  S.pendingWin=null;
   S.han={on:false,fin:false,v:{}};
   clearAllVotesRemote();
   penSeq++;
@@ -1337,17 +1368,17 @@ function setDQ(side,type){
   toast(`${side.toUpperCase()} ${type} — перемога ${opp.toUpperCase()}`);
 }
 function updN(){S.aka.n=$('s-aka-n').value||'AKA';S.ao.n=$('s-ao-n').value||'AO';pubState();}
-function setDur(sec){S.t.run=false;S.t.endAt=null;S.t.def=sec;S.t.sec=sec;S.win=null;lastBeep='';pubState();}
+function setDur(sec){S.t.run=false;S.t.endAt=null;S.t.def=sec;S.t.sec=sec;S.win=null;S.pendingWin=null;lastBeep='';pubState();}
 function adjT(d){
   const rem=Math.max(0,curSec()+d);
   S.t.sec=rem;
   S.t.endAt=S.t.run&&rem>0?Date.now()+rem*1000:null;
-  if(rem>0){S.win=null;lastBeep='';}
+  if(rem>0){S.win=null;S.pendingWin=null;lastBeep='';}
   pubState();
 }
 function setCustomT(){
   const m=Math.max(0,parseInt($('e-m').value,10)||0),s=Math.max(0,Math.min(59,parseInt($('e-s').value,10)||0)),tot=m*60+s;
-  S.t.run=false;S.t.endAt=null;S.t.sec=tot;if(tot>0){S.t.def=tot;S.win=null;lastBeep='';}$('e-m').value='';$('e-s').value='';pubState();toast('Час: '+fmt(tot));
+  S.t.run=false;S.t.endAt=null;S.t.sec=tot;if(tot>0){S.t.def=tot;S.win=null;S.pendingWin=null;lastBeep='';}$('e-m').value='';$('e-s').value='';pubState();toast('Час: '+fmt(tot));
 }
 function togT(){
   if(S.t.run){
@@ -1364,11 +1395,11 @@ function togT(){
   }
   pubState();
 }
-function rst(){S.aka.s=S.aka.p=S.ao.s=S.ao.p=0;S.aka.sn=S.ao.sn=false;S.t.sec=S.t.def;S.t.run=false;S.t.endAt=null;S.win=null;S.award=null;S.penAlert=null;S.senAlert=null;S.han={on:false,fin:false,v:{}};clearAllVotesRemote();lastBeep='';pubState();}
-function startHan(){S.t.sec=curSec();S.t.run=false;S.t.endAt=null;S.pend=null;S.win=null;S.han={on:true,fin:false,v:{}};beep(740,.22);pubState();}
+function rst(){S.aka.s=S.aka.p=S.ao.s=S.ao.p=0;S.aka.sn=S.ao.sn=false;S.t.sec=S.t.def;S.t.run=false;S.t.endAt=null;S.win=null;S.pendingWin=null;S.award=null;S.penAlert=null;S.senAlert=null;S.han={on:false,fin:false,v:{}};clearAllVotesRemote();lastBeep='';pubState();}
+function startHan(){S.t.sec=curSec();S.t.run=false;S.t.endAt=null;S.pend=null;S.win=null;S.pendingWin=null;S.han={on:true,fin:false,v:{}};beep(740,.22);pubState();}
 function cancelHan(){S.han={on:false,fin:false,v:{}};pubState();}
 function trigFin(){S.han.on=true;S.han.fin=true;beep(520,.25);pubState();}
-function finWin(side){S.win=side.toUpperCase()+' (FINAL DECISION)';S.han={on:false,fin:false,v:{}};beep(1100,.22);pubState();}
+function finWin(side){S.win=side.toUpperCase()+' (FINAL DECISION)';S.pendingWin=null;S.han={on:false,fin:false,v:{}};beep(1100,.22);pubState();}
 function hVote(side){
   const j=role.toUpperCase();
   if(!S.han)S.han={on:true,fin:false,v:{}};
@@ -1602,6 +1633,11 @@ function startT(){
     renderSenOverlay();
     renderPenOverlay();
     renderAwardBanner();
+    if(flushPendingWinIfReady()){
+      if(role==='secretary'||role==='tv')pubState();
+      else render();
+      return;
+    }
     if(!S.t.run)return;
     const rem=curSec();
     const remInt=Math.ceil(rem);
