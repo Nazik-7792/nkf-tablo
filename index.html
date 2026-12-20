@@ -90,6 +90,9 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 .qr{background:#fff;padding:8px;border-radius:14px;width:148px;height:148px;display:flex;align-items:center;justify-content:center}
 .bout-card{padding:10px 12px;border-radius:12px;background:rgba(2,6,23,.7);border:1px solid #334155;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
 .bout-card.done{border-color:#10b981;background:rgba(6,78,59,.25)}
+.tour-card{padding:14px;border-radius:16px;background:rgba(2,6,23,.72);border:1px solid #334155;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;transition:border-color .15s,background .15s}
+.tour-card:hover{border-color:#6366f1}
+.tour-card.active{border-color:#10b981;background:rgba(6,78,59,.22)}
 .tbl{width:100%;border-collapse:collapse;font-size:12px}
 .tbl th,.tbl td{padding:7px 8px;border-bottom:1px solid rgba(148,163,184,.18);text-align:left}
 .tbl th{color:#94a3b8;text-transform:uppercase;font-size:10px}
@@ -102,6 +105,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
   <div class="row">
     <button class="btn" onclick="go('hub')">← Хаб / QR</button>
     <span id="role-badge" class="badge">HUB</span>
+    <span id="active-tour-pill" class="badge" style="background:rgba(16,185,129,.16);color:#6ee7b7;border-color:rgba(16,185,129,.35)">Турнір: —</span>
   </div>
   <div class="row">
     <span id="sync-badge" class="badge">● Локально</span>
@@ -119,7 +123,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
     <h1 style="font-size:clamp(1.8rem,5vw,3rem);font-weight:900">
       <span style="color:#ef4444">AKA</span> <span style="color:#64748b">VS</span> <span style="color:#3b82f6">AO</span>
     </h1>
-    <p style="color:#94a3b8;font-size:13px;margin-top:4px">Скануйте QR-код з 4 телефонів суддів, пульта секретаря, сіток та ТВ</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:4px">Скануйте QR-код з 4 телефонів суддів, пульта секретаря, сіток, турнірів та ТВ</p>
   </div>
 
   <div class="glass grid3" style="padding:14px;margin-bottom:16px">
@@ -131,6 +135,81 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
   <div id="hub-cards" class="grid3"></div>
 </main>
 
+<!-- TOURNAMENT EVENT (ДАНИЙ ТУРНІР) -->
+<main id="v-event" class="hidden wrap" style="display:flex;flex-direction:column;gap:14px">
+  <div class="glass" style="padding:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
+    <div>
+      <div style="font-size:11px;font-weight:900;color:#a5b4fc;text-transform:uppercase">Реєстрація та налаштування</div>
+      <h2 style="font-size:20px;font-weight:900">Даний турнір</h2>
+    </div>
+    <div class="row">
+      <button class="btn btn-g" onclick="saveCurrentTournamentEvent(true)">+ Зареєструвати новий турнір</button>
+      <button class="btn btn-p" onclick="saveCurrentTournamentEvent(false)">💾 Зберегти зміни</button>
+      <button class="btn btn-a" onclick="go('brackets')">🥋 До учасників і сіток</button>
+      <button class="btn" onclick="go('tournaments')">📚 Історія турнірів</button>
+    </div>
+  </div>
+
+  <div class="glass" style="padding:14px;display:flex;flex-direction:column;gap:12px">
+    <div class="grid2 grid2-m">
+      <div><label>Назва турніру</label><input id="ev-name" placeholder="Кубок Києва WKF 2026"></div>
+      <div><label>Дата проведення</label><input id="ev-date" type="date"></div>
+    </div>
+    <div class="grid3">
+      <div><label>Місто / Локація</label><input id="ev-city" placeholder="Київ"></div>
+      <div><label>Татамі / Арена</label><input id="ev-tatami" placeholder="tatami1"></div>
+      <div><label>Формат за замовчуванням</label>
+        <select id="ev-mode">
+          <option value="elimination">Олімпійська сітка (Elimination)</option>
+          <option value="round-robin">Round-Robin (Колова)</option>
+        </select>
+      </div>
+    </div>
+    <div><label>Розклад / Регламент / Примітки</label><textarea id="ev-notes" rows="4" placeholder="09:00 — зважування&#10;10:00 — ката та фантом&#10;12:00 — куміте"></textarea></div>
+  </div>
+</main>
+
+<!-- TOURNAMENTS HISTORY (ІСТОРІЯ ВСІХ ТУРНІРІВ) -->
+<main id="v-tournaments" class="hidden wrap" style="display:flex;flex-direction:column;gap:14px">
+  <div class="glass" style="padding:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
+    <div>
+      <div style="font-size:11px;font-weight:900;color:#a5b4fc;text-transform:uppercase">Архів та вибір</div>
+      <h2 style="font-size:20px;font-weight:900">Історія всіх турнірів</h2>
+    </div>
+    <div class="row">
+      <button class="btn btn-g" onclick="go('event')">+ Зареєструвати турнір</button>
+      <button class="btn btn-p" onclick="snapshotActiveToRegistry()">📸 Зберегти поточний стан в історію</button>
+    </div>
+  </div>
+
+  <div id="tours-list" style="display:flex;flex-direction:column;gap:10px"></div>
+
+  <div id="tour-detail" class="hidden glass" style="padding:14px;display:flex;flex-direction:column;gap:12px">
+    <div class="row" style="justify-content:space-between">
+      <div>
+        <div style="font-size:11px;font-weight:900;color:#34d399;text-transform:uppercase">Повний перегляд турніру</div>
+        <h3 id="td-title" style="font-size:19px;font-weight:900"></h3>
+        <div id="td-meta" style="font-size:12px;color:#94a3b8;margin-top:2px"></div>
+      </div>
+      <div class="row">
+        <button class="btn btn-g" onclick="activateSelectedTournament(true)">▶ Зробити активним і відкрити сітки</button>
+        <button class="btn" onclick="closeTourDetail()">✕ Закрити</button>
+      </div>
+    </div>
+    <div id="td-notes" class="glass" style="padding:10px 12px;font-size:12px;white-space:pre-line;color:#cbd5e1"></div>
+    <div id="td-cats"></div>
+    <div>
+      <div style="font-weight:900;font-size:14px;margin-bottom:6px">Учасники турніру (<span id="td-acount">0</span>)</div>
+      <div style="overflow-x:auto">
+        <table class="tbl">
+          <thead><tr><th>Учасник</th><th>Стать</th><th>Дисципліна</th><th>Вік</th><th>Вага</th><th>Клуб</th><th>Категорія</th></tr></thead>
+          <tbody id="td-atbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
 <!-- BRACKETS / TOURNAMENT -->
 <main id="v-brackets" class="hidden wrap" style="display:flex;flex-direction:column;gap:14px">
   <div class="glass" style="padding:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
@@ -139,6 +218,8 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
       <h2 style="font-size:20px;font-weight:900">Учасники, категорії, сітки та round-robin</h2>
     </div>
     <div class="row">
+      <select id="b-tour-select" onchange="switchTournamentFromBrackets(this.value)" style="width:auto;min-width:210px"></select>
+      <button class="btn" onclick="go('event')">📝 Даний турнір</button>
       <select id="t-18-20" onchange="T.preferU21=(this.value==='u21');saveT();renderBrackets()" style="width:auto">
         <option value="seniors">18–20 років: Дорослі (Seniors)</option>
         <option value="u21">18–20 років: Молодь (U21)</option>
@@ -447,7 +528,17 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 </main>
 
 <script>
-const ROLES=[['tv','Головне табло (TV)','Екран арени'],['secretary','Пульт секретаря','Таймер і рішення'],['brackets','Сітки та учасники','Категорії й round-robin'],['j1','Суддя 1 (J1)','Пульт телефону'],['j2','Суддя 2 (J2)','Пульт телефону'],['j3','Суддя 3 (J3)','Пульт телефону'],['j4','Суддя 4 (J4)','Пульт телефону']];
+const ROLES=[
+  ['tv','Головне табло (TV)','Екран арени'],
+  ['secretary','Пульт секретаря','Таймер і рішення'],
+  ['brackets','Сітки та учасники','Категорії й round-robin'],
+  ['tournaments','Історія всіх турнірів','Архів, сітки й розклади'],
+  ['event','Даний турнір','Реєстрація та налаштування'],
+  ['j1','Суддя 1 (J1)','Пульт телефону'],
+  ['j2','Суддя 2 (J2)','Пульт телефону'],
+  ['j3','Суддя 3 (J3)','Пульт телефону'],
+  ['j4','Суддя 4 (J4)','Пульт телефону']
+];
 const PEN=['C1','C2','C3','HC','H'];
 const PEN_LABEL={C1:'CHUI 1',C2:'CHUI 2',C3:'CHUI 3',HC:'HANSOKU CHUI',H:'HANSOKU',KIKEN:'KIKEN',SHIKAKU:'SHIKAKU'};
 const SL={1:'YUKO · +1',2:'WAZA-ARI · +2',3:'IPPON · +3'};
@@ -565,11 +656,13 @@ const TOURNAMENT_CATEGORIES={
   }
 };
 
-let role='hub',tid='tatami1',burl=location.href.split('?')[0].split('#')[0],fb='',bc=null,ti=null,fbT=null,hbT=null,ac=null,lastBeep='',lastFlashSoundKey='',lastClearTs=0,pubSeq=0,penSeq=0,senSeq=0;
+let role='hub',tid='tatami1',burl=location.href.split('?')[0].split('#')[0],fb='',bc=null,ti=null,fbT=null,hbT=null,ac=null,lastBeep='',lastFlashSoundKey='',lastClearTs=0,pubSeq=0,penSeq=0,senSeq=0,selectedTourId='';
 try{tid=localStorage.getItem('wkf_tid')||tid;burl=localStorage.getItem('wkf_url')||burl;fb=localStorage.getItem('wkf_fb')||'';}catch(e){}
 let S={aka:{n:'AKA',s:0,sn:false,p:0},ao:{n:'AO',s:0,sn:false,p:0},swap:false,t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,award:null,penAlert:null,senAlert:null,pendingWin:null,win:null,han:{on:false,fin:false,v:{}},online:{},upd:0,clearTs:0,boutRef:null};
 let T={athletes:[],categories:{},activeCat:'',preferU21:false};
+let REG={activeId:'',list:[]};
 try{const tx=localStorage.getItem('wkf_t_'+tid);if(tx)T=Object.assign({athletes:[],categories:{},activeCat:'',preferU21:false},JSON.parse(tx));}catch(e){}
+try{const rx=localStorage.getItem('wkf_tours_reg');if(rx)REG=Object.assign({activeId:'',list:[]},JSON.parse(rx));}catch(e){}
 const $=id=>document.getElementById(id);
 const fmt=s=>{const v=Math.max(0,Math.ceil(s));return String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0');};
 function curSec(st=S){
@@ -988,10 +1081,12 @@ function saveCfg(){
   sync();hub();render();toast('Збережено');
 }
 function go(r){
-  role=r;['v-hub','v-tv','v-sec','v-j','v-brackets'].forEach(i=>$(i).classList.add('hidden'));
+  role=r;['v-hub','v-tv','v-sec','v-j','v-brackets','v-tournaments','v-event'].forEach(i=>$(i).classList.add('hidden'));
   if(r.startsWith('j')){$('v-j').classList.remove('hidden');$('j-title').textContent='Суддя '+r.toUpperCase();sendPresence();}
   else if(r==='secretary')$('v-sec').classList.remove('hidden');
   else if(r==='brackets'){$('v-brackets').classList.remove('hidden');renderBrackets();}
+  else if(r==='tournaments'){$('v-tournaments').classList.remove('hidden');renderTournaments();}
+  else if(r==='event'){$('v-event').classList.remove('hidden');fillEventForm();}
   else $('v-'+r).classList.remove('hidden');
   $('role-badge').textContent=r.toUpperCase();
   if(r==='hub')hub();
@@ -1011,8 +1106,189 @@ function hub(){
 function cp(t){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('✓ Скопійовано');}catch(e){}document.body.removeChild(a);}
 function fs(){document.fullscreenElement?document.exitFullscreen?.():document.documentElement.requestFullscreen?.().catch(()=>{});}
 
+/* TOURNAMENTS REGISTRY & EVENT */
+function saveReg(){try{localStorage.setItem('wkf_tours_reg',JSON.stringify(REG));}catch(e){}}
+function getActiveTournament(){
+  return REG.list.find(x=>x.id===REG.activeId)||REG.list[0]||null;
+}
+function ensureInitialTournament(){
+  if(!REG.list.length){
+    const id='tour_'+Date.now();
+    REG.list.push({
+      id,
+      name:'Основний турнір WKF',
+      date:new Date().toISOString().slice(0,10),
+      city:'Київ',
+      tatami:tid,
+      mode:'elimination',
+      notes:'',
+      data:JSON.parse(JSON.stringify(T))
+    });
+    REG.activeId=id;
+    saveReg();
+  }else if(!REG.activeId){
+    REG.activeId=REG.list[0].id;
+    saveReg();
+  }
+}
+function syncActiveTournamentData(){
+  ensureInitialTournament();
+  const cur=getActiveTournament();
+  if(!cur)return;
+  cur.tatami=tid;
+  cur.data=JSON.parse(JSON.stringify(T));
+  saveReg();
+  updateActiveTourPill();
+}
+function updateActiveTourPill(){
+  const cur=getActiveTournament();
+  if($('active-tour-pill')){
+    $('active-tour-pill').textContent='Турнір: '+(cur?cur.name:'—');
+  }
+}
+function fillEventForm(){
+  ensureInitialTournament();
+  const cur=getActiveTournament();
+  if(!cur)return;
+  $('ev-name').value=cur.name||'';
+  $('ev-date').value=cur.date||'';
+  $('ev-city').value=cur.city||'';
+  $('ev-tatami').value=cur.tatami||tid;
+  $('ev-mode').value=cur.mode||'elimination';
+  $('ev-notes').value=cur.notes||'';
+}
+function saveCurrentTournamentEvent(asNew){
+  ensureInitialTournament();
+  const name=($('ev-name').value||'').trim()||'Без назви';
+  const date=$('ev-date').value||new Date().toISOString().slice(0,10);
+  const city=($('ev-city').value||'').trim();
+  const tTatami=($('ev-tatami').value||'').trim()||tid;
+  const mode=$('ev-mode').value==='round-robin'?'round-robin':'elimination';
+  const notes=$('ev-notes').value||'';
+
+  if(asNew){
+    const id='tour_'+Date.now()+'_'+Math.random().toString(36).slice(2,5);
+    const freshT={athletes:[],categories:{},activeCat:'',preferU21:false};
+    REG.list.unshift({id,name,date,city,tatami:tTatami,mode,notes,data:freshT});
+    REG.activeId=id;
+    T=freshT;
+    tid=tTatami;
+    $('c-tatami').value=tid;
+    try{localStorage.setItem('wkf_tid',tid);localStorage.setItem('wkf_t_'+tid,JSON.stringify(T));}catch(e){}
+    saveReg();sync();hub();updateActiveTourPill();renderBrackets();
+    toast('Новий турнір зареєстровано: '+name);
+    return;
+  }
+
+  const cur=getActiveTournament();
+  if(!cur)return;
+  cur.name=name;cur.date=date;cur.city=city;cur.tatami=tTatami;cur.mode=mode;cur.notes=notes;
+  cur.data=JSON.parse(JSON.stringify(T));
+  tid=tTatami;
+  $('c-tatami').value=tid;
+  try{localStorage.setItem('wkf_tid',tid);}catch(e){}
+  saveReg();sync();hub();updateActiveTourPill();
+  toast('Збережено турнір: '+name);
+}
+function snapshotActiveToRegistry(){
+  ensureInitialTournament();
+  const cur=getActiveTournament();
+  if(!cur)return;
+  cur.data=JSON.parse(JSON.stringify(T));
+  cur.tatami=tid;
+  saveReg();
+  renderTournaments();
+  toast('Поточний стан збережено в історію');
+}
+function openTourDetail(id){
+  selectedTourId=id;
+  const item=REG.list.find(x=>x.id===id);
+  const box=$('tour-detail');
+  if(!item||!box){box?.classList.add('hidden');return;}
+  box.classList.remove('hidden');
+  $('td-title').textContent=item.name;
+  $('td-meta').textContent=`Дата: ${item.date||'—'} · Місто: ${item.city||'—'} · Татамі: ${item.tatami||'—'} · Формат: ${item.mode==='round-robin'?'Round-Robin':'Elimination'}`;
+  $('td-notes').textContent=item.notes||'Розклад та примітки не вказані.';
+  const d=item.data||{athletes:[],categories:{}};
+  const list=d.athletes||[];
+  $('td-acount').textContent=list.length;
+  $('td-atbody').innerHTML=list.map(a=>{
+    const meta=catMetaOf(a);
+    return `<tr><td><b>${a.name}</b></td><td>${a.sex}</td><td>${meta.discipline.toUpperCase()}</td><td>${a.age}</td><td>${a.kg}</td><td>${a.club}</td><td><span class="badge">${meta.label}</span></td></tr>`;
+  }).join('')||'<tr><td colspan="7" style="color:#94a3b8">Учасників немає</td></tr>';
+
+  const catKeys=Object.keys(d.categories||{});
+  $('td-cats').innerHTML=catKeys.length?catKeys.map(k=>{
+    const cat=d.categories[k];
+    const roundsHtml=(cat.rounds||[]).map(r=>`<div style="margin-top:6px"><div style="font-size:12px;font-weight:800;color:#cbd5e1">${r.title}</div>${(r.matches||[]).map(m=>`<div class="bout-card ${m.done?'done':''}" style="margin-top:4px"><div><span style="color:#f87171;font-weight:800">${m.aka}</span> vs <span style="color:#60a5fa;font-weight:800">${m.ao}</span>${m.winner?` · <span style="color:#34d399;font-weight:900">${m.winner}</span>`:''}</div></div>`).join('')}</div>`).join('');
+    return `<div class="glass" style="padding:12px;margin-bottom:8px"><div style="font-weight:900">${k} <span class="badge">${(cat.mode||'elimination').toUpperCase()}</span></div>${roundsHtml}</div>`;
+  }).join(''):'<div style="color:#94a3b8;font-size:13px">Сітки для цього турніру ще не згенеровані.</div>';
+}
+function closeTourDetail(){selectedTourId='';$('tour-detail').classList.add('hidden');}
+function activateSelectedTournament(goBrackets){
+  if(!selectedTourId)return;
+  selectTournamentById(selectedTourId,goBrackets);
+}
+function selectTournamentById(id,goBrackets){
+  const item=REG.list.find(x=>x.id===id);
+  if(!item)return;
+  REG.activeId=item.id;
+  T=Object.assign({athletes:[],categories:{},activeCat:'',preferU21:false},JSON.parse(JSON.stringify(item.data||{})));
+  if(item.tatami){
+    tid=item.tatami;
+    $('c-tatami').value=tid;
+    try{localStorage.setItem('wkf_tid',tid);}catch(e){}
+  }
+  saveT();saveReg();sync();hub();updateActiveTourPill();
+  if(goBrackets)go('brackets');
+  else renderTournaments();
+  toast('Обрано турнір: '+item.name);
+}
+function deleteTournamentFromRegistry(id,ev){
+  if(ev)ev.stopPropagation();
+  if(REG.list.length<=1)return toast('Має залишатися хоча б один турнір');
+  REG.list=REG.list.filter(x=>x.id!==id);
+  if(REG.activeId===id){
+    REG.activeId=REG.list[0].id;
+    T=Object.assign({athletes:[],categories:{},activeCat:'',preferU21:false},JSON.parse(JSON.stringify(REG.list[0].data||{})));
+    saveT();
+  }
+  if(selectedTourId===id)closeTourDetail();
+  saveReg();updateActiveTourPill();renderTournaments();
+  toast('Турнір видалено з історії');
+}
+function renderTournaments(){
+  ensureInitialTournament();
+  updateActiveTourPill();
+  const el=$('tours-list');
+  if(!el)return;
+  el.innerHTML=REG.list.map(item=>{
+    const isAct=item.id===REG.activeId;
+    const aCnt=(item.data?.athletes||[]).length;
+    const cCnt=Object.keys(item.data?.categories||{}).length;
+    return `<div class="tour-card ${isAct?'active':''}" onclick="openTourDetail('${item.id}')">
+      <div>
+        <div class="row"><span style="font-size:16px;font-weight:900">${item.name}</span>${isAct?'<span class="badge" style="background:rgba(16,185,129,.25);color:#6ee7b7">АКТИВНИЙ</span>':''}</div>
+        <div style="font-size:12px;color:#94a3b8;margin-top:3px">Дата: ${item.date||'—'} · Місто: ${item.city||'—'} · Татамі: ${item.tatami||'—'} · Учасників: ${aCnt} · Категорій: ${cCnt}</div>
+      </div>
+      <div class="row" onclick="event.stopPropagation()">
+        <button class="btn btn-p" style="padding:7px 11px;font-size:12px" onclick="openTourDetail('${item.id}')">Відкрити</button>
+        <button class="btn btn-g" style="padding:7px 11px;font-size:12px" onclick="selectTournamentById('${item.id}',true)">У сітки</button>
+        <button class="btn" style="padding:7px 11px;font-size:12px" onclick="deleteTournamentFromRegistry('${item.id}',event)">🗑</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function switchTournamentFromBrackets(id){
+  selectTournamentById(id,false);
+  renderBrackets();
+}
+
 /* TOURNAMENT / BRACKETS */
-function saveT(){try{localStorage.setItem('wkf_t_'+tid,JSON.stringify(T));}catch(e){}}
+function saveT(){
+  try{localStorage.setItem('wkf_t_'+tid,JSON.stringify(T));}catch(e){}
+  syncActiveTournamentData();
+}
 function normDisc(raw){
   const s=String(raw||'kumite').toLowerCase().trim();
   if(s.includes('kata'))return 'kata';
@@ -1197,6 +1473,10 @@ function recordBoutFromScore(){
   recordBoutWinner(String(S.win).startsWith('AO')?'ao':'aka');
 }
 function renderBrackets(){
+  ensureInitialTournament();
+  if($('b-tour-select')){
+    $('b-tour-select').innerHTML=REG.list.map(x=>`<option value="${x.id}" ${x.id===REG.activeId?'selected':''}>${x.name} (${x.date||''})</option>`).join('');
+  }
   if($('t-18-20'))$('t-18-20').value=T.preferU21?'u21':'seniors';
   $('a-count').textContent=T.athletes.length;
   $('a-tbody').innerHTML=T.athletes.map(a=>{
@@ -1669,6 +1949,8 @@ window.addEventListener('keydown',e=>{
 });
 window.addEventListener('DOMContentLoaded',()=>{
   document.addEventListener('pointerdown',ensureAudio,{passive:true});
+  ensureInitialTournament();
+  updateActiveTourPill();
   $('c-tatami').value=tid;$('c-url').value=burl;$('c-fb').value=fb;
   const qp=new URLSearchParams(location.search);
   const qt=qp.get('tatami');if(qt){tid=qt;$('c-tatami').value=tid;}
@@ -1676,8 +1958,8 @@ window.addEventListener('DOMContentLoaded',()=>{
   clearInterval(hbT);
   hbT=setInterval(()=>{if(role.startsWith('j'))sendPresence();},2000);
   const r=qp.get('role');
-  if(r&&['tv','secretary','brackets','j1','j2','j3','j4'].includes(r))go(r);
+  if(r&&['tv','secretary','brackets','tournaments','event','j1','j2','j3','j4'].includes(r))go(r);
 });
 </script>
 </body>
-</html>
+</html>nn
