@@ -309,9 +309,9 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
     </div>
   </div>
 
-  <div class="glass" style="padding:14px">
+  <div id="cat-section" class="glass" style="padding:14px">
     <div class="row" style="justify-content:space-between;margin-bottom:10px">
-      <div style="font-weight:900;font-size:16px">Категорії, сітки та round-robin</div>
+      <div style="font-weight:900;font-size:16px">Категорії, сітки та round-robin <span id="cat-summary" class="badge">0 кат.</span></div>
       <div class="row" style="gap:6px">
         <select id="cat-filter-disc" onchange="renderBrackets()" style="width:auto;padding:6px 10px;font-size:11px">
           <option value="all">Усі дисципліни</option>
@@ -319,9 +319,10 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
           <option value="kata">KATA</option>
           <option value="phantom">PHANTOM</option>
         </select>
-        <div class="row" id="cat-tabs"></div>
+        <select id="cat-select" onchange="T.activeCat=this.value;saveT();renderBrackets()" style="width:auto;max-width:300px;padding:6px 10px;font-size:11px"></select>
       </div>
     </div>
+    <div class="row" id="cat-tabs" style="margin-bottom:10px;max-height:110px;overflow-y:auto"></div>
     <div id="cat-view"></div>
   </div>
 </main>
@@ -670,7 +671,7 @@ const TOURNAMENT_CATEGORIES={
       {id:'JUNIOR_KUMITE_F_48',label:'JUNIOR KUMITE FEMALE -48 KG',ageMin:16,ageMax:17,maxKg:48},
       {id:'JUNIOR_KUMITE_F_53',label:'JUNIOR KUMITE FEMALE -53 KG',ageMin:16,ageMax:17,maxKg:53},
       {id:'JUNIOR_KUMITE_F_59',label:'JUNIOR KUMITE FEMALE -59 KG',ageMin:16,ageMax:17,maxKg:59},
-      {id:'JUNIOR_KITE_F_66',label:'JUNIOR KUMITE FEMALE -66 KG',ageMin:16,ageMax:17,maxKg:66},
+      {id:'JUNIOR_KUMITE_F_66',label:'JUNIOR KUMITE FEMALE -66 KG',ageMin:16,ageMax:17,maxKg:66},
       {id:'JUNIOR_KUMITE_F_66P',label:'JUNIOR KUMITE FEMALE 66+ KG',ageMin:16,ageMax:17,minPlusKg:66},
       {id:'U21_KUMITE_F_50',label:'U21 KUMITE FEMALE -50 KG',ageMin:18,ageMax:20,maxKg:50},
       {id:'U21_KUMITE_F_55',label:'U21 KUMITE FEMALE -55 KG',ageMin:18,ageMax:20,maxKg:55},
@@ -686,7 +687,7 @@ const TOURNAMENT_CATEGORIES={
   }
 };
 
-let role='hub',tid='tatami1',burl=location.href.split('?')[0].split('#')[0],fb='',bc=null,ti=null,fbT=null,hbT=null,ac=null,lastBeep='',lastFlashSoundKey='',lastClearTs=0,pubSeq=0,penSeq=0,senSeq=0,selectedTourId='',hanVoteTs=0;
+let role='hub',tid='tatami1',burl=location.href.split('?')[0].split('#')[0],fb='',bc=null,ti=null,fbT=null,hbT=null,ac=null,lastBeep='',lastFlashSoundKey='',lastClearTs=0,pubSeq=0,penSeq=0,senSeq=0,selectedTourId='',hanVoteTs=0,storageWarned=false;
 try{tid=localStorage.getItem('wkf_tid')||tid;burl=localStorage.getItem('wkf_url')||burl;fb=localStorage.getItem('wkf_fb')||'';}catch(e){}
 let S={aka:{n:'AKA',s:0,sn:false,p:0},ao:{n:'AO',s:0,sn:false,p:0},swap:false,t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,award:null,penAlert:null,senAlert:null,pendingWin:null,win:null,han:{on:false,fin:false,v:{},round:0},online:{},upd:0,clearTs:0,boutRef:null};
 let T={athletes:[],categories:{},activeCat:'',preferU21:false,schedule:null};
@@ -694,12 +695,13 @@ let REG={activeId:'',list:[]};
 try{const tx=localStorage.getItem('wkf_t_'+tid);if(tx)T=Object.assign({athletes:[],categories:{},activeCat:'',preferU21:false,schedule:null},JSON.parse(tx));}catch(e){}
 try{const rx=localStorage.getItem('wkf_tours_reg');if(rx)REG=Object.assign({activeId:'',list:[]},JSON.parse(rx));}catch(e){}
 const $=id=>document.getElementById(id);
+const escAttr=s=>String(s??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 const fmt=s=>{const v=Math.max(0,Math.ceil(s));return String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0');};
 function curSec(st=S){
   if(st.t&&st.t.run&&typeof st.t.endAt==='number')return Math.max(0,(st.t.endAt-Date.now())/1000);
   return Math.max(0,Number(st.t?.sec??120));
 }
-function toast(m){const e=$('toast');e.textContent=m;e.classList.remove('hidden');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.add('hidden'),2200);}
+function toast(m){const e=$('toast');e.textContent=m;e.classList.remove('hidden');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.add('hidden'),2600);}
 function ensureAudio(){
   try{
     if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();
@@ -744,58 +746,25 @@ function playTone(freq,startOffset,dur,vol=0.36){
   o1.stop(t0+dur+0.015);
   o2.stop(t0+dur+0.015);
 }
-function beep15(){
-  try{
-    ensureAudio();
-    if(!ac)return;
-    playTone(880,0,0.17,0.45);
-    playTone(880,0.28,0.17,0.45);
-  }catch(e){}
-}
-function beepEnd(){
-  try{
-    ensureAudio();
-    if(!ac)return;
-    playTone(880,0,0.85,0.48);
-  }catch(e){}
-}
+function beep15(){try{ensureAudio();if(!ac)return;playTone(880,0,0.17,0.45);playTone(880,0.28,0.17,0.45);}catch(e){}}
+function beepEnd(){try{ensureAudio();if(!ac)return;playTone(880,0,0.85,0.48);}catch(e){}}
 function buzzMatch(){
   try{
-    ensureAudio();
-    if(!ac)return;
-    const now=ac.currentTime;
-    const dur=0.35;
+    ensureAudio();if(!ac)return;
+    const now=ac.currentTime,dur=0.35;
     const comp=ac.createDynamicsCompressor();
-    comp.threshold.setValueAtTime(-18,now);
-    comp.knee.setValueAtTime(10,now);
-    comp.ratio.setValueAtTime(12,now);
-    comp.attack.setValueAtTime(0.003,now);
-    comp.release.setValueAtTime(0.08,now);
+    comp.threshold.setValueAtTime(-18,now);comp.knee.setValueAtTime(10,now);comp.ratio.setValueAtTime(12,now);
     const master=ac.createGain();
-    master.gain.setValueAtTime(0.001,now);
-    master.gain.linearRampToValueAtTime(1.0,now+0.012);
-    master.gain.setValueAtTime(1.0,now+dur-0.07);
-    master.gain.exponentialRampToValueAtTime(0.001,now+dur);
-    comp.connect(master);
-    master.connect(ac.destination);
+    master.gain.setValueAtTime(0.001,now);master.gain.linearRampToValueAtTime(1.0,now+0.012);master.gain.setValueAtTime(1.0,now+dur-0.07);master.gain.exponentialRampToValueAtTime(0.001,now+dur);
+    comp.connect(master);master.connect(ac.destination);
     [[440,'sawtooth',0.45],[880,'square',0.38],[1320,'triangle',0.30]].forEach(([f,type,vol])=>{
-      const o=ac.createOscillator();
-      const g=ac.createGain();
-      o.type=type;
-      o.frequency.setValueAtTime(f,now);
-      g.gain.setValueAtTime(vol,now);
-      o.connect(g);
-      g.connect(comp);
-      o.start(now);
-      o.stop(now+dur+0.02);
+      const o=ac.createOscillator(),g=ac.createGain();
+      o.type=type;o.frequency.setValueAtTime(f,now);g.gain.setValueAtTime(vol,now);
+      o.connect(g);g.connect(comp);o.start(now);o.stop(now+dur+0.02);
     });
   }catch(e){}
 }
-function swapSides(){
-  S.swap=!S.swap;
-  pubState();
-  toast(S.swap?'Сторони на ТВ: AO зліва · AKA справа':'Сторони на ТВ: AKA зліва · AO справа');
-}
+function swapSides(){S.swap=!S.swap;pubState();toast(S.swap?'Сторони на ТВ: AO зліва · AKA справа':'Сторони на ТВ: AKA зліва · AO справа');}
 function normPend(p){
   if(!p||typeof p!=='object')return null;
   if(p.mode==='split'){
@@ -807,296 +776,140 @@ function normPend(p){
 }
 function normAward(a){
   if(!a||typeof a!=='object')return null;
-  const until=Number(a.until)||0;
-  if(until<=Date.now())return null;
-  if(a.mode==='split'){
-    return{mode:'split',aka:a.aka?{pts:Number(a.aka.pts)||1}:null,ao:a.ao?{pts:Number(a.ao.pts)||1}:null,until};
-  }
+  const until=Number(a.until)||0;if(until<=Date.now())return null;
+  if(a.mode==='split')return{mode:'split',aka:a.aka?{pts:Number(a.aka.pts)||1}:null,ao:a.ao?{pts:Number(a.ao.pts)||1}:null,until};
   return{mode:'single',side:a.side==='ao'?'ao':'aka',pts:Number(a.pts)||1,until};
 }
-function normPendingWin(pw){
-  if(!pw||typeof pw!=='object')return null;
-  const win=String(pw.win||'').trim();
-  const at=Number(pw.at)||0;
-  if(!win||at<=0)return null;
-  return{win,at};
-}
+function normPendingWin(pw){if(!pw||typeof pw!=='object')return null;const win=String(pw.win||'').trim(),at=Number(pw.at)||0;return win&&at>0?{win,at}:null;}
 function normPenAlert(p){
-  if(!p||typeof p!=='object')return null;
-  const until=Number(p.until)||0;
-  if(until<=Date.now())return null;
-  const code=String(p.code||'').toUpperCase();
-  if(!PEN.includes(code)&&code!=='KIKEN'&&code!=='SHIKAKU')return null;
-  const side=p.side==='ao'?'ao':'aka';
-  return{side,code,label:`${side.toUpperCase()} ${PEN_LABEL[code]||code}`,until,seq:Number(p.seq)||0};
+  if(!p||typeof p!=='object')return null;const until=Number(p.until)||0;if(until<=Date.now())return null;
+  const code=String(p.code||'').toUpperCase();if(!PEN.includes(code)&&code!=='KIKEN'&&code!=='SHIKAKU')return null;
+  const side=p.side==='ao'?'ao':'aka';return{side,code,label:`${side.toUpperCase()} ${PEN_LABEL[code]||code}`,until,seq:Number(p.seq)||0};
 }
 function normSenAlert(s){
-  if(!s||typeof s!=='object')return null;
-  const until=Number(s.until)||0;
-  if(until<=Date.now())return null;
-  const side=s.side==='ao'?'ao':'aka';
-  return{side,label:`${side.toUpperCase()} SENSHU`,until,seq:Number(s.seq)||0};
+  if(!s||typeof s!=='object')return null;const until=Number(s.until)||0;if(until<=Date.now())return null;
+  const side=s.side==='ao'?'ao':'aka';return{side,label:`${side.toUpperCase()} SENSHU`,until,seq:Number(s.seq)||0};
 }
 function cleanHanVotes(raw){
-  const out={};
-  if(!raw||typeof raw!=='object')return out;
-  JUDGES.forEach(j=>{
-    const v=raw[j];
-    if(v==='aka'||v==='ao')out[j]=v;
-    else if(v&&typeof v==='object'&&(v.side==='aka'||v.side==='ao'))out[j]=v.side;
-  });
+  const out={};if(!raw||typeof raw!=='object')return out;
+  JUDGES.forEach(j=>{const v=raw[j];if(v==='aka'||v==='ao')out[j]=v;else if(v&&typeof v==='object'&&(v.side==='aka'||v.side==='ao'))out[j]=v.side;});
   return out;
 }
 function normState(d){
   const m=Object.assign({aka:{n:'AKA',s:0,sn:false,p:0},ao:{n:'AO',s:0,sn:false,p:0},swap:false,t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,award:null,penAlert:null,senAlert:null,pendingWin:null,win:null,han:{on:false,fin:false,v:{},round:0},online:{},upd:0,clearTs:0,boutRef:null},d||{});
-  m.aka=Object.assign({n:'AKA',s:0,sn:false,p:0},m.aka||{});
-  m.ao=Object.assign({n:'AO',s:0,sn:false,p:0},m.ao||{});
-  m.swap=Boolean(m.swap);
-  m.t=Object.assign({sec:120,def:120,run:false,endAt:null},m.t||{});
-  m.han=Object.assign({on:false,fin:false,v:{},round:0},m.han||{});
-  m.han.v=cleanHanVotes(m.han.v);
-  m.v=(m.v&&typeof m.v==='object')?m.v:{};
-  m.online=(m.online&&typeof m.online==='object')?m.online:{};
-  m.pend=normPend(m.pend);
-  m.award=normAward(m.award);
-  m.penAlert=normPenAlert(m.penAlert);
-  m.senAlert=normSenAlert(m.senAlert);
-  m.pendingWin=normPendingWin(m.pendingWin);
+  m.aka=Object.assign({n:'AKA',s:0,sn:false,p:0},m.aka||{});m.ao=Object.assign({n:'AO',s:0,sn:false,p:0},m.ao||{});
+  m.swap=Boolean(m.swap);m.t=Object.assign({sec:120,def:120,run:false,endAt:null},m.t||{});
+  m.han=Object.assign({on:false,fin:false,v:{},round:0},m.han||{});m.han.v=cleanHanVotes(m.han.v);
+  m.v=(m.v&&typeof m.v==='object')?m.v:{};m.online=(m.online&&typeof m.online==='object')?m.online:{};
+  m.pend=normPend(m.pend);m.award=normAward(m.award);m.penAlert=normPenAlert(m.penAlert);m.senAlert=normSenAlert(m.senAlert);m.pendingWin=normPendingWin(m.pendingWin);
   return m;
 }
 function checkGapWin(awardUntil=0){
   const diff=(Number(S.aka?.s)||0)-(Number(S.ao?.s)||0);
   if(Math.abs(diff)>=8){
     const winLabel=(diff>0?'AKA':'AO')+' (8+ GAP)';
-    S.t.sec=curSec();
-    S.t.run=false;
-    S.t.endAt=null;
-    S.pend=null;
-    S.han={on:false,fin:false,v:{},round:S.han?.round||0};
+    S.t.sec=curSec();S.t.run=false;S.t.endAt=null;S.pend=null;S.han={on:false,fin:false,v:{},round:S.han?.round||0};
     const waitUntil=Math.max(awardUntil||0,Number(S.award?.until)||0);
-    if(waitUntil>Date.now()){
-      S.win=null;
-      S.pendingWin={win:winLabel,at:waitUntil};
-    }else if(!S.win){
-      S.win=winLabel;
-      S.pendingWin=null;
-      beep(1250,.28);
-    }
-  }else{
-    S.pendingWin=null;
-    if(String(S.win||'').includes('8+ GAP'))S.win=null;
-  }
+    if(waitUntil>Date.now()){S.win=null;S.pendingWin={win:winLabel,at:waitUntil};}
+    else if(!S.win){S.win=winLabel;S.pendingWin=null;beep(1250,.28);}
+  }else{S.pendingWin=null;if(String(S.win||'').includes('8+ GAP'))S.win=null;}
 }
 function flushPendingWinIfReady(){
-  const pw=normPendingWin(S.pendingWin);
-  if(!pw)return false;
-  const awardActive=Boolean(normAward(S.award));
-  if(awardActive||Date.now()<pw.at)return false;
-  S.pendingWin=null;
-  S.win=pw.win;
-  S.t.run=false;
-  S.t.endAt=null;
-  beep(1250,.28);
-  return true;
+  const pw=normPendingWin(S.pendingWin);if(!pw)return false;
+  if(Boolean(normAward(S.award))||Date.now()<pw.at)return false;
+  S.pendingWin=null;S.win=pw.win;S.t.run=false;S.t.endAt=null;beep(1250,.28);return true;
 }
 function fbBase(){return fb.replace(/\/$/,'');}
-function isJudgeOnline(j){
-  const ts=Number(S.online?.[j]||0);
-  return ts>0&&(Date.now()-ts<=6500);
-}
+function isJudgeOnline(j){const ts=Number(S.online?.[j]||0);return ts>0&&(Date.now()-ts<=6500);}
 function renderJudgePresence(){
   JUDGES.forEach((j,i)=>{
-    const k=j.toLowerCase();
-    const el=$('jstat-'+k);
-    if(!el)return;
-    const on=isJudgeOnline(k);
-    el.className='jstat '+(on?'on':'off');
+    const k=j.toLowerCase(),el=$('jstat-'+k);if(!el)return;
+    const on=isJudgeOnline(k);el.className='jstat '+(on?'on':'off');
     el.innerHTML=`<span class="jdot"></span>Суддя ${i+1}${on?' · онлайн':''}`;
     el.onclick=()=>toast(`Суддя ${i+1}: ${on?'онлайн':'офлайн'}`);
   });
 }
 function sendPresence(){
-  if(!role.startsWith('j'))return;
-  const ts=Date.now();
-  S.online=S.online||{};
-  S.online[role]=ts;
+  if(!role.startsWith('j'))return;const ts=Date.now();S.online=S.online||{};S.online[role]=ts;
   try{localStorage.setItem('wkf_s_'+tid,JSON.stringify(S));}catch(e){}
   try{if(bc)bc.postMessage({kind:'presence',judge:role,ts});}catch(e){}
-  if(fb){
-    const c=fbBase();
-    fetch(`${c}/wkf/${tid}/presence/${role}.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(ts)}).catch(()=>{});
-  }
+  if(fb)fetch(`${fbBase()}/wkf/${tid}/presence/${role}.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(ts)}).catch(()=>{});
   renderJudgePresence();
 }
-function acceptRemotePresence(obj){
-  if(!obj||typeof obj!=='object')return;
-  S.online=Object.assign({},S.online||{},obj);
-  renderJudgePresence();
-}
+function acceptRemotePresence(obj){if(!obj||typeof obj!=='object')return;S.online=Object.assign({},S.online||{},obj);renderJudgePresence();}
 function sideEntries(side,now){
-  const clearTs=S.clearTs||0;
-  const locked=!!S.pend;
-  const list=Object.entries(S.v||{}).filter(([_,e])=>{
-    if(!e||e.side!==side)return false;
-    if(clearTs&&(e.ts||0)<=clearTs)return false;
-    if(locked)return true;
-    return now-(e.ts||0)<=1500;
-  }).sort((a,b)=>(a[1].ts||0)-(b[1].ts||0));
+  const clearTs=S.clearTs||0,locked=!!S.pend;
+  const list=Object.entries(S.v||{}).filter(([_,e])=>{if(!e||e.side!==side)return false;if(clearTs&&(e.ts||0)<=clearTs)return false;if(locked)return true;return now-(e.ts||0)<=1500;}).sort((a,b)=>(a[1].ts||0)-(b[1].ts||0));
   if(locked&&S.pend){
     const prevJ=S.pend.mode==='split'?(S.pend[side]?.j||[]):(S.pend.side===side?(S.pend.j||[]):[]);
-    if(prevJ.length>list.length){
-      const have=new Set(list.map(([k])=>k));
-      prevJ.forEach(k=>{if(!have.has(k))list.push([k,{side,pts:S.pend.mode==='split'?S.pend[side]?.pts:S.pend.pts,ts:S.pend.ts||0}]);});
-    }
+    if(prevJ.length>list.length){const have=new Set(list.map(([k])=>k));prevJ.forEach(k=>{if(!have.has(k))list.push([k,{side,pts:S.pend.mode==='split'?S.pend[side]?.pts:S.pend.pts,ts:S.pend.ts||0}]);});}
   }
   return list;
 }
 function resolveSidePts(entries,fallbackPts){
-  const counts={};
-  (entries||[]).forEach(([_,e])=>{
-    const p=Number(e?.pts);
-    if(p>=1&&p<=3)counts[p]=(counts[p]||0)+1;
-  });
-  let bestPts=0,bestCnt=0;
-  [1,2,3].forEach(p=>{
-    const c=counts[p]||0;
-    if(c>bestCnt||(c>0&&c===bestCnt&&p>bestPts)){bestCnt=c;bestPts=p;}
-  });
-  if(bestPts>0)return bestPts;
-  return Number(fallbackPts)||1;
+  const counts={};(entries||[]).forEach(([_,e])=>{const p=Number(e?.pts);if(p>=1&&p<=3)counts[p]=(counts[p]||0)+1;});
+  let bestPts=0,bestCnt=0;[1,2,3].forEach(p=>{const c=counts[p]||0;if(c>bestCnt||(c>0&&c===bestCnt&&p>bestPts)){bestCnt=c;bestPts=p;}});
+  return bestPts>0?bestPts:(Number(fallbackPts)||1);
 }
 function sideMatch(side,now){
-  const entries=sideEntries(side,now);
-  if(entries.length<2)return null;
+  const entries=sideEntries(side,now);if(entries.length<2)return null;
   const last=entries[entries.length-1][1];
   const prevPts=S.pend?(S.pend.mode==='split'?S.pend[side]?.pts:(S.pend.side===side?S.pend.pts:null)):null;
-  const pts=resolveSidePts(entries,prevPts);
-  return{side,pts,j:entries.map(([k])=>k),ts:last.ts};
+  return{side,pts:resolveSidePts(entries,prevPts),j:entries.map(([k])=>k),ts:last.ts};
 }
 function detectPendingFromVotes(){
-  const now=Date.now();
-  const akaM=sideMatch('aka',now);
-  const aoM=sideMatch('ao',now);
+  const now=Date.now(),akaM=sideMatch('aka',now),aoM=sideMatch('ao',now);
   if(akaM&&aoM)return normPend({mode:'split',aka:akaM,ao:aoM,ts:S.pend?.ts||now});
   if(akaM)return normPend({mode:'single',side:'aka',pts:akaM.pts,j:akaM.j,ts:S.pend?.ts||now});
   if(aoM)return normPend({mode:'single',side:'ao',pts:aoM.pts,j:aoM.j,ts:S.pend?.ts||now});
   return S.pend?normPend(S.pend):null;
 }
-function pendEqual(a,b){
-  if(!a&&!b)return true;
-  if(!a||!b)return false;
-  return JSON.stringify(a)===JSON.stringify(b);
-}
+function pendEqual(a,b){if(!a&&!b)return true;if(!a||!b)return false;return JSON.stringify(a)===JSON.stringify(b);}
 function evaluateHantaiVotes(){
-  const h=S.han||{on:false,fin:false,v:{},round:0};
-  if(!h.on||h.fin)return;
-  const hv=cleanHanVotes(h.v);
-  const votes=JUDGES.map(k=>hv[k]).filter(x=>x==='aka'||x==='ao');
-  const ak=votes.filter(x=>x==='aka').length;
-  const ao=votes.filter(x=>x==='ao').length;
+  const h=S.han||{on:false,fin:false,v:{},round:0};if(!h.on||h.fin)return;
+  const hv=cleanHanVotes(h.v),votes=JUDGES.map(k=>hv[k]).filter(x=>x==='aka'||x==='ao');
+  const ak=votes.filter(x=>x==='aka').length,ao=votes.filter(x=>x==='ao').length;
   if(votes.length>=4){
-    if(ak===ao){
-      h.on=true;
-      h.fin=true;
-    }else if(ak>ao){
-      S.win=`AKA (HANTAI ${ak}-${ao})`;
-      h.on=false;
-      h.fin=false;
-      beep(1100,.28);
-    }else{
-      S.win=`AO (HANTAI ${ao}-${ak})`;
-      h.on=false;
-      h.fin=false;
-      beep(1100,.28);
-    }
+    if(ak===ao){h.on=true;h.fin=true;}
+    else if(ak>ao){S.win=`AKA (HANTAI ${ak}-${ao})`;h.on=false;h.fin=false;beep(1100,.28);}
+    else{S.win=`AO (HANTAI ${ao}-${ak})`;h.on=false;h.fin=false;beep(1100,.28);}
   }
 }
 function acceptRemoteHanVotes(hanObj){
   if(!hanObj||typeof hanObj!=='object')return;
-  const incomingRound=Number(hanObj.round)||0;
-  const curRound=Number(S.han?.round)||0;
+  const incomingRound=Number(hanObj.round)||0,curRound=Number(S.han?.round)||0;
   if(incomingRound<curRound&&S.han?.on)return;
   const clean=cleanHanVotes(hanObj.v);
-  if(S.han?.on&&!S.han?.fin&&incomingRound===curRound){
-    S.han.v=Object.assign({},clean,S.han.v||{});
-  }else{
-    S.han.round=Math.max(curRound,incomingRound);
-    S.han.v=clean;
-  }
-  if(role==='secretary'||role==='tv'){
-    const prevWin=S.win;
-    evaluateHantaiVotes();
-    if(S.win&&S.win!==prevWin)pubState();
-  }
+  if(S.han?.on&&!S.han?.fin&&incomingRound===curRound)S.han.v=Object.assign({},clean,S.han.v||{});
+  else{S.han.round=Math.max(curRound,incomingRound);S.han.v=clean;}
+  if(role==='secretary'||role==='tv'){const prevWin=S.win;evaluateHantaiVotes();if(S.win&&S.win!==prevWin)pubState();}
   render();
 }
 function acceptRemoteState(d){
-  if(!d||!d.aka)return;
-  const r=normState(d);
-  const prevClear=S.clearTs||0;
+  if(!d||!d.aka)return;const r=normState(d),prevClear=S.clearTs||0;
   const keepPend=S.pend&&!r.pend&&(!r.clearTs||r.clearTs<=prevClear)?normPend(S.pend):r.pend;
-  const mergedV=Object.assign({},r.v||{});
-  const mergedOnline=Object.assign({},S.online||{},r.online||{});
-
-  const prevHanRound=Number(S.han?.round)||0;
-  const remHanRound=Number(r.han?.round)||0;
+  const mergedV=Object.assign({},r.v||{}),mergedOnline=Object.assign({},S.online||{},r.online||{});
+  const prevHanRound=Number(S.han?.round)||0,remHanRound=Number(r.han?.round)||0;
   let mergedHan=r.han;
-  if(r.han?.on&&!r.han?.fin&&remHanRound===prevHanRound){
-    mergedHan=Object.assign({},r.han,{v:Object.assign({},r.han.v||{},S.han?.v||{})});
-  }else if(S.han?.on&&!S.han?.fin&&prevHanRound>remHanRound){
-    mergedHan=S.han;
-  }
-
-  S=r;
-  S.han=mergedHan;
-  S.pend=keepPend;
-  S.v=mergedV;
-  S.online=mergedOnline;
-  checkGapWin();
+  if(r.han?.on&&!r.han?.fin&&remHanRound===prevHanRound)mergedHan=Object.assign({},r.han,{v:Object.assign({},r.han.v||{},S.han?.v||{})});
+  else if(S.han?.on&&!S.han?.fin&&prevHanRound>remHanRound)mergedHan=S.han;
+  S=r;S.han=mergedHan;S.pend=keepPend;S.v=mergedV;S.online=mergedOnline;checkGapWin();
   if(S.pend){
     const now=Date.now();
-    if(S.pend.mode==='split'){
-      if(S.pend.aka)S.pend.aka.pts=resolveSidePts(sideEntries('aka',now),S.pend.aka.pts);
-      if(S.pend.ao)S.pend.ao.pts=resolveSidePts(sideEntries('ao',now),S.pend.ao.pts);
-    }else{
-      S.pend.pts=resolveSidePts(sideEntries(S.pend.side,now),S.pend.pts);
-    }
+    if(S.pend.mode==='split'){if(S.pend.aka)S.pend.aka.pts=resolveSidePts(sideEntries('aka',now),S.pend.aka.pts);if(S.pend.ao)S.pend.ao.pts=resolveSidePts(sideEntries('ao',now),S.pend.ao.pts);}
+    else S.pend.pts=resolveSidePts(sideEntries(S.pend.side,now),S.pend.pts);
   }
-  if((S.clearTs||0)!==prevClear||(S.clearTs&&S.clearTs!==lastClearTs)){
-    lastClearTs=S.clearTs||0;
-    S.v={};
-    S.pend=null;
-    if($('j-last'))$('j-last').textContent='Очікування натискання...';
-  }
+  if((S.clearTs||0)!==prevClear||(S.clearTs&&S.clearTs!==lastClearTs)){lastClearTs=S.clearTs||0;S.v={};S.pend=null;if($('j-last'))$('j-last').textContent='Очікування натискання...';}
   if(role==='secretary'||role==='tv')evaluateHantaiVotes();
   render();
 }
 function acceptRemoteVotes(votesObj){
-  const cleanV={};
-  const now=Date.now();
-  const clearTs=S.clearTs||0;
-  const locked=!!S.pend;
-  if(votesObj&&typeof votesObj==='object'){
-    Object.entries(votesObj).forEach(([k,v])=>{
-      if(!v||typeof v!=='object')return;
-      if(v.side){
-        if(clearTs&&(v.ts||0)<=clearTs)return;
-        if(locked||(now-(v.ts||0)<=1500))cleanV[k]={side:v.side,pts:v.pts,ts:v.ts};
-      }
-    });
-  }
+  const cleanV={},now=Date.now(),clearTs=S.clearTs||0,locked=!!S.pend;
+  if(votesObj&&typeof votesObj==='object')Object.entries(votesObj).forEach(([k,v])=>{if(v&&typeof v==='object'&&v.side&&(!clearTs||(v.ts||0)>clearTs)&&(locked||(now-(v.ts||0)<=1500)))cleanV[k]={side:v.side,pts:v.pts,ts:v.ts};});
   S.v=Object.assign({},S.v||{},cleanV);
-  if(!locked){
-    Object.keys(S.v).forEach(k=>{
-      const e=S.v[k];
-      if(!e||(clearTs&&(e.ts||0)<=clearTs)||(now-(e.ts||0)>1500))delete S.v[k];
-    });
-  }
+  if(!locked)Object.keys(S.v).forEach(k=>{const e=S.v[k];if(!e||(clearTs&&(e.ts||0)<=clearTs)||(now-(e.ts||0)>1500))delete S.v[k];});
   const detected=detectPendingFromVotes();
-  if(detected&&!pendEqual(detected,S.pend)){
-    S.pend=detected;
-    if(role==='secretary'||role.startsWith('j'))pubState();
-  }
+  if(detected&&!pendEqual(detected,S.pend)){S.pend=detected;if(role==='secretary'||role.startsWith('j'))pubState();}
   render();
 }
 function sync(){
@@ -1113,21 +926,17 @@ function sync(){
       fetch(`${c}/wkf/${tid}/han.json?t=${Date.now()}`,{cache:'no-store'}).then(r=>r.json()).then(d=>acceptRemoteHanVotes(d)).catch(()=>{});
       fetch(`${c}/wkf/${tid}/presence.json?t=${Date.now()}`,{cache:'no-store'}).then(r=>r.json()).then(d=>acceptRemotePresence(d)).catch(()=>{});
     };
-    pullOnce();
-    fbT=setInterval(pullOnce,250);
+    pullOnce();fbT=setInterval(pullOnce,250);
   }
 }
 function pubState(){
-  const seq=++pubSeq;
-  S.upd=Date.now()+seq*0.001;
+  const seq=++pubSeq;S.upd=Date.now()+seq*0.001;
   try{localStorage.setItem('wkf_s_'+tid,JSON.stringify(S));}catch(e){}
   try{if(bc)bc.postMessage(S);}catch(e){}
   if(fb){
     const c=fbBase();
     fetch(`${c}/wkf/${tid}/state.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(S)}).catch(()=>{});
-    if(S.han){
-      fetch(`${c}/wkf/${tid}/han.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({round:Number(S.han.round)||0,v:cleanHanVotes(S.han.v)})}).catch(()=>{});
-    }
+    if(S.han)fetch(`${c}/wkf/${tid}/han.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({round:Number(S.han.round)||0,v:cleanHanVotes(S.han.v)})}).catch(()=>{});
   }
   render();
 }
@@ -1142,43 +951,22 @@ function pubHantaiVote(j,side){
   }
 }
 function pubJudgeVote(j,entry){
-  S.v=S.v||{};
-  if(entry)S.v[j]=entry;else delete S.v[j];
+  S.v=S.v||{};if(entry)S.v[j]=entry;else delete S.v[j];
   try{localStorage.setItem('wkf_s_'+tid,JSON.stringify(S));}catch(e){}
   try{if(bc)bc.postMessage({kind:'votes',votes:S.v});}catch(e){}
-  if(fb){
-    const c=fbBase();
-    fetch(`${c}/wkf/${tid}/votes/${j}.json`,{
-      method:entry?'PUT':'DELETE',
-      headers:{'Content-Type':'application/json'},
-      body:entry?JSON.stringify(entry):undefined
-    }).catch(()=>{});
-  }
+  if(fb)fetch(`${fbBase()}/wkf/${tid}/votes/${j}.json`,{method:entry?'PUT':'DELETE',headers:{'Content-Type':'application/json'},body:entry?JSON.stringify(entry):undefined}).catch(()=>{});
   const detected=detectPendingFromVotes();
-  if(detected&&!pendEqual(detected,S.pend)){
-    S.pend=detected;
-    pubState();
-    return;
-  }
+  if(detected&&!pendEqual(detected,S.pend)){S.pend=detected;pubState();return;}
   render();
 }
 function clearAllVotesRemote(){
-  S.v={};
-  S.pend=null;
-  S.clearTs=Date.now();
-  lastClearTs=S.clearTs;
-  lastFlashSoundKey='';
+  S.v={};S.pend=null;S.clearTs=Date.now();lastClearTs=S.clearTs;lastFlashSoundKey='';
   try{if(bc)bc.postMessage({kind:'votes',votes:{}});}catch(e){}
-  if(fb){
-    const c=fbBase();
-    fetch(`${c}/wkf/${tid}/votes.json`,{method:'DELETE'}).catch(()=>{});
-  }
+  if(fb)fetch(`${fbBase()}/wkf/${tid}/votes.json`,{method:'DELETE'}).catch(()=>{});
   if($('j-last'))$('j-last').textContent='Очікування натискання...';
 }
 function saveCfg(){
-  tid=$('c-tatami').value.trim()||'tatami1';
-  burl=$('c-url').value.trim()||burl;
-  fb=$('c-fb').value.trim();
+  tid=$('c-tatami').value.trim()||'tatami1';burl=$('c-url').value.trim()||burl;fb=$('c-fb').value.trim();
   try{localStorage.setItem('wkf_tid',tid);localStorage.setItem('wkf_url',burl);localStorage.setItem('wkf_fb',fb);}catch(e){}
   try{const tx=localStorage.getItem('wkf_t_'+tid);T=tx?Object.assign({athletes:[],categories:{},activeCat:'',preferU21:false,schedule:null},JSON.parse(tx)):{athletes:[],categories:{},activeCat:'',preferU21:false,schedule:null};}catch(e){}
   sync();hub();render();toast('Збережено');
@@ -1210,12 +998,20 @@ function cp(t){const a=document.createElement('textarea');a.value=t;document.bod
 function fs(){document.fullscreenElement?document.exitFullscreen?.():document.documentElement.requestFullscreen?.().catch(()=>{});}
 
 /* TOURNAMENTS REGISTRY & EVENT */
-function saveReg(){try{localStorage.setItem('wkf_tours_reg',JSON.stringify(REG));}catch(e){}}
+function saveReg(){
+  try{
+    localStorage.setItem('wkf_tours_reg',JSON.stringify(REG));
+  }catch(e){
+    const slim={activeId:REG.activeId,list:REG.list.map(x=>Object.assign({},x,{data:null}))};
+    try{localStorage.setItem('wkf_tours_reg',JSON.stringify(slim));}catch(_e){}
+    if(!storageWarned){storageWarned=true;toast('Увага: ліміт пам’яті браузера для архіву досягнуто, активна сітка збережена.');}
+  }
+}
 function getActiveTournament(){return REG.list.find(x=>x.id===REG.activeId)||REG.list[0]||null;}
 function ensureInitialTournament(){
   if(!REG.list.length){
     const id='tour_'+Date.now();
-    REG.list.push({id,name:'Основний турнір WKF',date:new Date().toISOString().slice(0,10),city:'Київ',tatami:tid,tatamiCount:2,mode:'elimination',notes:'',data:JSON.parse(JSON.stringify(T))});
+    REG.list.push({id,name:'Основний турнір WKF',date:new Date().toISOString().slice(0,10),city:'Київ',tatami:tid,tatamiCount:2,mode:'elimination',notes:'',data:null});
     REG.activeId=id;saveReg();
   }else if(!REG.activeId){REG.activeId=REG.list[0].id;saveReg();}
 }
@@ -1223,163 +1019,117 @@ function syncActiveTournamentData(){
   ensureInitialTournament();
   const cur=getActiveTournament();
   if(!cur)return;
-  cur.tatami=tid;cur.data=JSON.parse(JSON.stringify(T));
+  cur.tatami=tid;
+  if((T.athletes||[]).length<=120)cur.data=JSON.parse(JSON.stringify(T));
   saveReg();updateActiveTourPill();
 }
-function updateActiveTourPill(){
-  const cur=getActiveTournament();
-  if($('active-tour-pill'))$('active-tour-pill').textContent='Турнір: '+(cur?cur.name:'—');
-}
+function updateActiveTourPill(){const cur=getActiveTournament();if($('active-tour-pill'))$('active-tour-pill').textContent='Турнір: '+(cur?cur.name:'—');}
 function fillEventForm(){
-  ensureInitialTournament();
-  const cur=getActiveTournament();
-  if(!cur)return;
+  ensureInitialTournament();const cur=getActiveTournament();if(!cur)return;
   $('ev-name').value=cur.name||'';$('ev-date').value=cur.date||'';$('ev-city').value=cur.city||'';
-  $('ev-tatami').value=cur.tatami||tid;
-  $('ev-tatami-count').value=Math.max(1,Math.min(8,Number(cur.tatamiCount||T.schedule?.tatamiCount||2)));
+  $('ev-tatami').value=cur.tatami||tid;$('ev-tatami-count').value=Math.max(1,Math.min(8,Number(cur.tatamiCount||T.schedule?.tatamiCount||2)));
   $('ev-mode').value=cur.mode||'elimination';$('ev-notes').value=cur.notes||'';
 }
 function saveCurrentTournamentEvent(asNew){
   ensureInitialTournament();
-  const name=($('ev-name').value||'').trim()||'Без назви';
-  const date=$('ev-date').value||new Date().toISOString().slice(0,10);
-  const city=($('ev-city').value||'').trim();
-  const tTatami=($('ev-tatami').value||'').trim()||tid;
+  const name=($('ev-name').value||'').trim()||'Без назви',date=$('ev-date').value||new Date().toISOString().slice(0,10);
+  const city=($('ev-city').value||'').trim(),tTatami=($('ev-tatami').value||'').trim()||tid;
   const tatamiCount=Math.max(1,Math.min(8,parseInt($('ev-tatami-count').value,10)||2));
-  const mode=$('ev-mode').value==='round-robin'?'round-robin':'elimination';
-  const notes=$('ev-notes').value||'';
+  const mode=$('ev-mode').value==='round-robin'?'round-robin':'elimination',notes=$('ev-notes').value||'';
   if(asNew){
     const id='tour_'+Date.now()+'_'+Math.random().toString(36).slice(2,5);
     const freshT={athletes:[],categories:{},activeCat:'',preferU21:false,schedule:null};
     REG.list.unshift({id,name,date,city,tatami:tTatami,tatamiCount,mode,notes,data:freshT});
     REG.activeId=id;T=freshT;tid=tTatami;$('c-tatami').value=tid;
     try{localStorage.setItem('wkf_tid',tid);localStorage.setItem('wkf_t_'+tid,JSON.stringify(T));}catch(e){}
-    saveReg();sync();hub();updateActiveTourPill();renderBrackets();
-    toast('Новий турнір зареєстровано: '+name);return;
+    saveReg();sync();hub();updateActiveTourPill();renderBrackets();toast('Новий турнір зареєстровано: '+name);return;
   }
-  const cur=getActiveTournament();
-  if(!cur)return;
+  const cur=getActiveTournament();if(!cur)return;
   cur.name=name;cur.date=date;cur.city=city;cur.tatami=tTatami;cur.tatamiCount=tatamiCount;cur.mode=mode;cur.notes=notes;
-  cur.data=JSON.parse(JSON.stringify(T));
-  tid=tTatami;$('c-tatami').value=tid;
-  try{localStorage.setItem('wkf_tid',tid);}catch(e){}
-  saveReg();sync();hub();updateActiveTourPill();
-  toast('Збережено турнір: '+name);
+  tid=tTatami;$('c-tatami').value=tid;try{localStorage.setItem('wkf_tid',tid);}catch(e){}
+  saveT();sync();hub();updateActiveTourPill();toast('Збережено турнір: '+name);
 }
 function snapshotActiveToRegistry(){
-  ensureInitialTournament();
-  const cur=getActiveTournament();
-  if(!cur)return;
-  cur.data=JSON.parse(JSON.stringify(T));cur.tatami=tid;
-  saveReg();renderTournaments();toast('Поточний стан збережено в історію');
+  ensureInitialTournament();const cur=getActiveTournament();if(!cur)return;
+  cur.data=JSON.parse(JSON.stringify(T));cur.tatami=tid;saveReg();renderTournaments();toast('Поточний стан збережено в історію');
 }
 function renderScheduleBlocks(sched,allowLoad){
-  if(!sched||!Array.isArray(sched.tatamis)||!sched.tatamis.length){
-    return '<div style="color:#94a3b8;font-size:13px">Розклад по татамі ще не сформовано.</div>';
-  }
+  if(!sched||!Array.isArray(sched.tatamis)||!sched.tatamis.length)return '<div style="color:#94a3b8;font-size:13px">Розклад по татамі ще не сформовано.</div>';
   return `<div class="grid2 grid2-m">${sched.tatamis.map(t=>`
     <div class="glass" style="padding:12px;display:flex;flex-direction:column;gap:8px">
-      <div class="row" style="justify-content:space-between">
-        <div style="font-weight:900;font-size:15px;color:#34d399">Татамі ${t.tatamiNo}</div>
-        <span class="badge">${t.items.length} боїв</span>
-      </div>
+      <div class="row" style="justify-content:space-between"><div style="font-weight:900;font-size:15px;color:#34d399">Татамі ${t.tatamiNo}</div><span class="badge">${t.items.length} боїв</span></div>
       ${t.items.map((it,idx)=>`
         <div class="bout-card ${it.done?'done':''}">
-          <div>
-            <span class="badge" style="margin-right:6px">#${idx+1}</span>
-            <span style="font-weight:800">${it.category}</span>
-            <div style="font-size:12px;margin-top:3px"><span style="color:#f87171;font-weight:800">${it.aka}</span> vs <span style="color:#60a5fa;font-weight:800">${it.ao}</span>${it.winner?` · <span style="color:#34d399;font-weight:900">${it.winner}</span>`:''}</div>
-          </div>
-          ${allowLoad?`<button class="btn btn-p" style="padding:6px 10px;font-size:11px" onclick="loadBoutToSecretary('${it.category.replace(/'/g,"\\'")}',${it.rIdx},${it.mIdx})">▶ На татамі</button>`:''}
+          <div><span class="badge" style="margin-right:6px">#${idx+1}</span><span style="font-weight:800">${escAttr(it.category)}</span><div style="font-size:12px;margin-top:3px"><span style="color:#f87171;font-weight:800">${escAttr(it.aka)}</span> vs <span style="color:#60a5fa;font-weight:800">${escAttr(it.ao)}</span>${it.winner?` · <span style="color:#34d399;font-weight:900">${escAttr(it.winner)}</span>`:''}</div></div>
+          ${allowLoad?`<button class="btn btn-p" style="padding:6px 10px;font-size:11px" data-cat="${escAttr(it.category)}" data-r="${it.rIdx}" data-m="${it.mIdx}" onclick="loadBoutFromEl(this)">▶ На татамі</button>`:''}
         </div>
       `).join('')}
     </div>
   `).join('')}</div>`;
 }
+function loadBoutFromEl(el){loadBoutToSecretary(el.dataset.cat,Number(el.dataset.r),Number(el.dataset.m));}
 function generateTatamiSchedule(){
   const count=Math.max(1,Math.min(8,parseInt($('sched-tatami-count')?.value,10)||2));
-  const catKeys=Object.keys(T.categories||{});
-  if(!catKeys.length)return toast('Спочатку згенеруйте сітки або round-robin');
+  const catKeys=Object.keys(T.categories||{});if(!catKeys.length)return toast('Спочатку згенеруйте сітки або round-robin');
   const buckets=Array.from({length:count},(_,i)=>({tatamiNo:i+1,items:[]}));
   const catLoad=catKeys.map(k=>{
-    const cat=T.categories[k];
-    const matches=[];
-    (cat.rounds||[]).forEach((r,rIdx)=>{
-      (r.matches||[]).forEach((m,mIdx)=>{
-        if(m.aka==='BYE'||m.ao==='BYE')return;
-        matches.push({category:k,round:r.title,rIdx,mIdx,aka:m.aka,ao:m.ao,winner:m.winner||null,done:Boolean(m.done)});
-      });
-    });
+    const cat=T.categories[k],matches=[];
+    (cat.rounds||[]).forEach((r,rIdx)=>(r.matches||[]).forEach((m,mIdx)=>{if(m.aka!=='BYE'&&m.ao!=='BYE')matches.push({category:k,round:r.title,rIdx,mIdx,aka:m.aka,ao:m.ao,winner:m.winner||null,done:Boolean(m.done)});}));
     return{key:k,matches};
   }).sort((a,b)=>b.matches.length-a.matches.length);
-  catLoad.forEach(grp=>{
-    let target=buckets[0];
-    for(let i=1;i<buckets.length;i++){
-      if(buckets[i].items.length<target.items.length)target=buckets[i];
-    }
-    grp.matches.forEach(m=>target.items.push(Object.assign({tatamiNo:target.tatamiNo},m)));
-  });
+  catLoad.forEach(grp=>{let target=buckets[0];for(let i=1;i<buckets.length;i++)if(buckets[i].items.length<target.items.length)target=buckets[i];grp.matches.forEach(m=>target.items.push(Object.assign({tatamiNo:target.tatamiNo},m)));});
   T.schedule={tatamiCount:count,generatedAt:Date.now(),tatamis:buckets};
-  const cur=getActiveTournament();
-  if(cur)cur.tatamiCount=count;
+  const cur=getActiveTournament();if(cur)cur.tatamiCount=count;
   saveT();renderBrackets();toast(`Розклад сформовано на ${count} татамі`);
 }
 function clearTatamiSchedule(){T.schedule=null;saveT();renderBrackets();toast('Розклад очищено');}
 function openTourDetail(id){
-  selectedTourId=id;
-  const item=REG.list.find(x=>x.id===id);
-  const box=$('tour-detail');
+  selectedTourId=id;const item=REG.list.find(x=>x.id===id),box=$('tour-detail');
   if(!item||!box){box?.classList.add('hidden');return;}
   box.classList.remove('hidden');
   $('td-title').textContent=item.name;
   $('td-meta').textContent=`Дата: ${item.date||'—'} · Місто: ${item.city||'—'} · Татамі: ${item.tatami||'—'} · К-сть татамі: ${item.tatamiCount||item.data?.schedule?.tatamiCount||2} · Формат: ${item.mode==='round-robin'?'Round-Robin':'Elimination'}`;
   $('td-notes').textContent=item.notes||'Розклад та примітки не вказані.';
-  const d=item.data||{athletes:[],categories:{},schedule:null};
+  const d=item.data||(item.id===REG.activeId?T:{athletes:[],categories:{},schedule:null});
   $('td-schedule').innerHTML=`<div style="font-weight:900;font-size:14px;margin-bottom:6px">Розклад по татамі</div>`+renderScheduleBlocks(d.schedule,false);
-  const list=d.athletes||[];
-  $('td-acount').textContent=list.length;
-  $('td-atbody').innerHTML=list.map(a=>{
-    const meta=catMetaOf(a);
-    return `<tr><td><b>${a.name}</b></td><td>${a.sex}</td><td>${meta.discipline.toUpperCase()}</td><td>${a.age}</td><td>${a.kg}</td><td>${a.club}</td><td><span class="badge">${meta.label}</span></td></tr>`;
+  const list=d.athletes||[];$('td-acount').textContent=list.length;
+  $('td-atbody').innerHTML=list.map(a=>{const meta=catMetaOf(a);return `<tr><td><b>${escAttr(a.name)}</b></td><td>${a.sex}</td><td>${meta.discipline.toUpperCase()}</td><td>${a.age}</td><td>${a.kg}</td><td>${escAttr(a.club)}</td><td><span class="badge">${escAttr(meta.label)}</span></td></tr>`;
   }).join('')||'<tr><td colspan="7" style="color:#94a3b8">Учасників немає</td></tr>';
   const catKeys=Object.keys(d.categories||{});
   $('td-cats').innerHTML=catKeys.length?catKeys.map(k=>{
     const cat=d.categories[k];
-    const roundsHtml=(cat.rounds||[]).map(r=>`<div style="margin-top:6px"><div style="font-size:12px;font-weight:800;color:#cbd5e1">${r.title}</div>${(r.matches||[]).map(m=>`<div class="bout-card ${m.done?'done':''}" style="margin-top:4px"><div><span style="color:#f87171;font-weight:800">${m.aka}</span> vs <span style="color:#60a5fa;font-weight:800">${m.ao}</span>${m.winner?` · <span style="color:#34d399;font-weight:900">${m.winner}</span>`:''}</div></div>`).join('')}</div>`).join('');
-    return `<div class="glass" style="padding:12px;margin-bottom:8px"><div style="font-weight:900">${k} <span class="badge">${(cat.mode||'elimination').toUpperCase()}</span></div>${roundsHtml}</div>`;
+    const roundsHtml=(cat.rounds||[]).map(r=>`<div style="margin-top:6px"><div style="font-size:12px;font-weight:800;color:#cbd5e1">${escAttr(r.title)}</div>${(r.matches||[]).map(m=>`<div class="bout-card ${m.done?'done':''}" style="margin-top:4px"><div><span style="color:#f87171;font-weight:800">${escAttr(m.aka)}</span> vs <span style="color:#60a5fa;font-weight:800">${escAttr(m.ao)}</span>${m.winner?` · <span style="color:#34d399;font-weight:900">${escAttr(m.winner)}</span>`:''}</div></div>`).join('')}</div>`).join('');
+    return `<div class="glass" style="padding:12px;margin-bottom:8px"><div style="font-weight:900">${escAttr(k)} <span class="badge">${(cat.mode||'elimination').toUpperCase()}</span></div>${roundsHtml}</div>`;
   }).join(''):'<div style="color:#94a3b8;font-size:13px">Сітки для цього турніру ще не згенеровані.</div>';
 }
 function closeTourDetail(){selectedTourId='';$('tour-detail').classList.add('hidden');}
 function activateSelectedTournament(goBrackets){if(!selectedTourId)return;selectTournamentById(selectedTourId,goBrackets);}
 function selectTournamentById(id,goBrackets){
-  const item=REG.list.find(x=>x.id===id);
-  if(!item)return;
+  const item=REG.list.find(x=>x.id===id);if(!item)return;
   REG.activeId=item.id;
-  T=Object.assign({athletes:[],categories:{},activeCat:'',preferU21:false,schedule:null},JSON.parse(JSON.stringify(item.data||{})));
+  if(item.data)T=Object.assign({athletes:[],categories:{},activeCat:'',preferU21:false,schedule:null},JSON.parse(JSON.stringify(item.data)));
+  else{try{const tx=localStorage.getItem('wkf_t_'+(item.tatami||tid));T=tx?Object.assign({athletes:[],categories:{},activeCat:'',preferU21:false,schedule:null},JSON.parse(tx)):{athletes:[],categories:{},activeCat:'',preferU21:false,schedule:null};}catch(e){}}
   if(item.tatami){tid=item.tatami;$('c-tatami').value=tid;try{localStorage.setItem('wkf_tid',tid);}catch(e){}}
   saveT();saveReg();sync();hub();updateActiveTourPill();
   if(goBrackets)go('brackets');else renderTournaments();
   toast('Обрано турнір: '+item.name);
 }
 function deleteTournamentFromRegistry(id,ev){
-  if(ev)ev.stopPropagation();
-  if(REG.list.length<=1)return toast('Має залишатися хоча б один турнір');
+  if(ev)ev.stopPropagation();if(REG.list.length<=1)return toast('Має залишатися хоча б один турнір');
   REG.list=REG.list.filter(x=>x.id!==id);
-  if(REG.activeId===id){REG.activeId=REG.list[0].id;T=Object.assign({athletes:[],categories:{},activeCat:'',preferU21:false,schedule:null},JSON.parse(JSON.stringify(REG.list[0].data||{})));saveT();}
+  if(REG.activeId===id){REG.activeId=REG.list[0].id;saveT();}
   if(selectedTourId===id)closeTourDetail();
   saveReg();updateActiveTourPill();renderTournaments();toast('Турнір видалено з історії');
 }
 function renderTournaments(){
-  ensureInitialTournament();updateActiveTourPill();
-  const el=$('tours-list');if(!el)return;
+  ensureInitialTournament();updateActiveTourPill();const el=$('tours-list');if(!el)return;
   el.innerHTML=REG.list.map(item=>{
-    const isAct=item.id===REG.activeId;
-    const aCnt=(item.data?.athletes||[]).length;
-    const cCnt=Object.keys(item.data?.categories||{}).length;
+    const isAct=item.id===REG.activeId,srcData=item.data||(isAct?T:null);
+    const aCnt=(srcData?.athletes||[]).length,cCnt=Object.keys(srcData?.categories||{}).length;
     return `<div class="tour-card ${isAct?'active':''}" onclick="openTourDetail('${item.id}')">
       <div>
-        <div class="row"><span style="font-size:16px;font-weight:900">${item.name}</span>${isAct?'<span class="badge" style="background:rgba(16,185,129,.25);color:#6ee7b7">АКТИВНИЙ</span>':''}</div>
-        <div style="font-size:12px;color:#94a3b8;margin-top:3px">Дата: ${item.date||'—'} · Місто: ${item.city||'—'} · Татамі: ${item.tatami||'—'} · Учасників: ${aCnt} · Категорій: ${cCnt}</div>
+        <div class="row"><span style="font-size:16px;font-weight:900">${escAttr(item.name)}</span>${isAct?'<span class="badge" style="background:rgba(16,185,129,.25);color:#6ee7b7">АКТИВНИЙ</span>':''}</div>
+        <div style="font-size:12px;color:#94a3b8;margin-top:3px">Дата: ${item.date||'—'} · Місто: ${escAttr(item.city||'—')} · Татамі: ${escAttr(item.tatami||'—')} · Учасників: ${aCnt} · Категорій: ${cCnt}</div>
       </div>
       <div class="row" onclick="event.stopPropagation()">
         <button class="btn btn-p" style="padding:7px 11px;font-size:12px" onclick="openTourDetail('${item.id}')">Відкрити</button>
@@ -1392,10 +1142,14 @@ function renderTournaments(){
 function switchTournamentFromBrackets(id){selectTournamentById(id,false);renderBrackets();}
 
 /* TOURNAMENT / BRACKETS */
-function saveT(){try{localStorage.setItem('wkf_t_'+tid,JSON.stringify(T));}catch(e){}syncActiveTournamentData();}
+function saveT(){
+  try{localStorage.setItem('wkf_t_'+tid,JSON.stringify(T));}
+  catch(e){if(!storageWarned){storageWarned=true;toast('Увага: пам’ять браузера заповнена, сітка працює в оперативній пам’яті.');}}
+  syncActiveTournamentData();
+}
 function normDisc(raw){const s=String(raw||'kumite').toLowerCase().trim();if(s.includes('kata'))return 'kata';if(s.includes('phantom')||s.includes('фантом'))return 'phantom';return 'kumite';}
 function catMetaOf(a){
-  const sex=a.sex==='F'?'F':'M';const discipline=normDisc(a.discipline);const age=Number(a.age)||0;const kg=Number(a.kg)||0;const preferU21=Boolean(T.preferU21);
+  const sex=a.sex==='F'?'F':'M',discipline=normDisc(a.discipline),age=Number(a.age)||0,kg=Number(a.kg)||0,preferU21=Boolean(T.preferU21);
   const pool=TOURNAMENT_CATEGORIES[sex]?.[discipline]||TOURNAMENT_CATEGORIES[sex].kumite;
   const ageMatches=pool.filter(c=>age>=c.ageMin&&age<=c.ageMax);
   let chosenAgePool=ageMatches;
@@ -1428,7 +1182,7 @@ function makeRoundRobinRounds(list){
     const matches=[];
     for(let i=0;i<half;i++){
       const a=arr[i],b=arr[n-1-i];if(a.bye&&b.bye)continue;
-      const done=a.bye||b.bye;const winner=a.bye?b.name:(b.bye?a.name:null);
+      const done=a.bye||b.bye,winner=a.bye?b.name:(b.bye?a.name:null);
       matches.push({id:`rr_${r}_${i}`,aka:a.name,ao:b.name,winner,done});
     }
     rounds.push({title:`Тур ${r+1}`,matches});const last=arr.pop();arr.splice(1,0,last);
@@ -1444,21 +1198,32 @@ function makeEliminationRounds(list){
   let curSize=size/2,rIdx=1;
   while(curSize>=2){
     const ms=[];
-    for(let i=0;i<curSize/2;i++){const prevA=rounds[rIdx-1].matches[i*2]?.winner||null;const prevB=rounds[rIdx-1].matches[i*2+1]?.winner||null;ms.push({id:`r${rIdx}_m${i}`,aka:prevA||'TBD',ao:prevB||'TBD',winner:null,done:false});}
+    for(let i=0;i<curSize/2;i++){const prevA=rounds[rIdx-1].matches[i*2]?.winner||null,prevB=rounds[rIdx-1].matches[i*2+1]?.winner||null;ms.push({id:`r${rIdx}_m${i}`,aka:prevA||'TBD',ao:prevB||'TBD',winner:null,done:false});}
     rounds.push({title:curSize===2?'Фінал':`1/${curSize/2}`,matches:ms});curSize/=2;rIdx++;
   }
   return rounds;
 }
 function buildAllCategories(forcedMode){
-  const mode=forcedMode==='round-robin'?'round-robin':'elimination';const groups={};
-  T.athletes.forEach(a=>{const meta=catMetaOf(a);const k=meta.label;if(!groups[k])groups[k]={discipline:meta.discipline,list:[]};groups[k].list.push(a);});
+  if(!T.athletes.length)return toast('Спочатку додайте учасників');
+  const mode=forcedMode==='round-robin'?'round-robin':'elimination',groups={};
+  T.athletes.forEach(a=>{const meta=catMetaOf(a),k=meta.label;if(!groups[k])groups[k]={discipline:meta.discipline,list:[]};groups[k].list.push(a);});
   const cats={};
-  Object.entries(groups).forEach(([k,grp])=>{const rounds=mode==='round-robin'?makeRoundRobinRounds(grp.list):makeEliminationRounds(grp.list);cats[k]={key:k,discipline:grp.discipline,mode,athletes:grp.list,rounds};});
-  T.categories=cats;T.schedule=null;const keys=Object.keys(cats);if(!keys.includes(T.activeCat))T.activeCat=keys[0]||'';
-  saveT();renderBrackets();toast(`${mode==='round-robin'?'Round-Robin':'Сітку'} згенеровано (${keys.length} кат.)`);
+  let totalMatches=0;
+  Object.entries(groups).forEach(([k,grp])=>{
+    const rounds=mode==='round-robin'?makeRoundRobinRounds(grp.list):makeEliminationRounds(grp.list);
+    rounds.forEach(r=>r.matches.forEach(m=>{if(m.aka!=='BYE'&&m.ao!=='BYE')totalMatches++;}));
+    cats[k]={key:k,discipline:grp.discipline,mode,athletes:grp.list,rounds};
+  });
+  T.categories=cats;T.schedule=null;
+  if($('cat-filter-disc'))$('cat-filter-disc').value='all';
+  const keys=Object.keys(cats);
+  T.activeCat=keys[0]||'';
+  saveT();renderBrackets();
+  toast(`${mode==='round-robin'?'Round-Robin':'Сітку'} згенеровано: ${keys.length} кат., ${totalMatches} боїв`);
+  $('cat-section')?.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function loadBoutToSecretary(catKey,rIdx,mIdx){
-  const cat=T.categories?.[catKey];const m=cat?.rounds?.[rIdx]?.matches?.[mIdx];if(!m)return;
+  const cat=T.categories?.[catKey],m=cat?.rounds?.[rIdx]?.matches?.[mIdx];if(!m)return;
   S.aka.n=m.aka||'AKA';S.ao.n=m.ao||'AO';S.aka.s=S.ao.s=S.aka.p=S.ao.p=0;S.aka.sn=S.ao.sn=false;
   S.win=null;S.pendingWin=null;S.award=null;S.penAlert=null;S.senAlert=null;S.t.sec=S.t.def;S.t.run=false;S.t.endAt=null;
   S.boutRef={catKey,rIdx,mIdx};$('s-aka-n').value=S.aka.n;$('s-ao-n').value=S.ao.n;
@@ -1466,7 +1231,7 @@ function loadBoutToSecretary(catKey,rIdx,mIdx){
 }
 function recordBoutWinner(side){
   const ref=S.boutRef;if(!ref)return toast('Немає активного бою з сітки');
-  const cat=T.categories?.[ref.catKey];const m=cat?.rounds?.[ref.rIdx]?.matches?.[ref.mIdx];if(!m)return;
+  const cat=T.categories?.[ref.catKey],m=cat?.rounds?.[ref.rIdx]?.matches?.[ref.mIdx];if(!m)return;
   const winnerName=side==='ao'?S.ao.n:S.aka.n;m.winner=winnerName;m.done=true;
   if(cat.mode==='elimination'&&ref.rIdx+1<cat.rounds.length){const nextMatch=cat.rounds[ref.rIdx+1].matches[Math.floor(ref.mIdx/2)];if(nextMatch){if(ref.mIdx%2===0)nextMatch.aka=winnerName;else nextMatch.ao=winnerName;}}
   saveT();renderBrackets();toast(`Записано переможця: ${winnerName}`);
@@ -1474,206 +1239,123 @@ function recordBoutWinner(side){
 function recordBoutFromScore(){if(!S.win)return toast('Спочатку зафіксуйте перемогу на пульті');recordBoutWinner(String(S.win).startsWith('AO')?'ao':'aka');}
 function renderBrackets(){
   ensureInitialTournament();const curTour=getActiveTournament();
-  if($('b-tour-select'))$('b-tour-select').innerHTML=REG.list.map(x=>`<option value="${x.id}" ${x.id===REG.activeId?'selected':''}>${x.name} (${x.date||''})</option>`).join('');
+  if($('b-tour-select'))$('b-tour-select').innerHTML=REG.list.map(x=>`<option value="${x.id}" ${x.id===REG.activeId?'selected':''}>${escAttr(x.name)} (${x.date||''})</option>`).join('');
   if($('sched-tatami-count'))$('sched-tatami-count').value=String(Math.max(1,Math.min(8,Number(T.schedule?.tatamiCount||curTour?.tatamiCount||2))));
   if($('sched-view'))$('sched-view').innerHTML=renderScheduleBlocks(T.schedule,true);
   if($('t-18-20'))$('t-18-20').value=T.preferU21?'u21':'seniors';
   $('a-count').textContent=T.athletes.length;
-  $('a-tbody').innerHTML=T.athletes.map(a=>{const meta=catMetaOf(a);return `<tr><td><b>${a.name}</b></td><td>${a.sex}</td><td>${meta.discipline.toUpperCase()}</td><td>${a.age}</td><td>${a.kg}</td><td>${a.club}</td><td><span class="badge">${meta.label}</span></td><td><button class="btn" style="padding:4px 8px;font-size:11px" onclick="delAthlete('${a.id}')">✕</button></td></tr>`;
+  $('a-tbody').innerHTML=T.athletes.map(a=>{const meta=catMetaOf(a);return `<tr><td><b>${escAttr(a.name)}</b></td><td>${a.sex}</td><td>${meta.discipline.toUpperCase()}</td><td>${a.age}</td><td>${a.kg}</td><td>${escAttr(a.club)}</td><td><span class="badge">${escAttr(meta.label)}</span></td><td><button class="btn" style="padding:4px 8px;font-size:11px" onclick="delAthlete('${a.id}')">✕</button></td></tr>`;
   }).join('')||'<tr><td colspan="8" style="color:#94a3b8">Учасників ще немає</td></tr>';
-  const ref=S.boutRef;const bar=$('b-active-bar');
+  const ref=S.boutRef,bar=$('b-active-bar');
   if(ref&&T.categories?.[ref.catKey]){bar.classList.remove('hidden');$('b-active-txt').textContent=`${ref.catKey} · ${S.aka.n} VS ${S.ao.n}`;}else bar.classList.add('hidden');
   const filterDisc=$('cat-filter-disc')?.value||'all';
-  const keys=Object.keys(T.categories||{}).filter(k=>filterDisc==='all'||(T.categories[k]?.discipline||'kumite')===filterDisc);
+  const allKeys=Object.keys(T.categories||{});
+  const keys=allKeys.filter(k=>filterDisc==='all'||(T.categories[k]?.discipline||'kumite')===filterDisc);
+  if($('cat-summary'))$('cat-summary').textContent=`${keys.length} / ${allKeys.length} кат.`;
   if(keys.length&&!keys.includes(T.activeCat))T.activeCat=keys[0];
-  $('cat-tabs').innerHTML=keys.map(k=>`<button class="btn ${T.activeCat===k?'btn-p':''}" style="padding:6px 10px;font-size:11px" onclick="T.activeCat='${k.replace(/'/g,"\\'")}';saveT();renderBrackets()">${k}</button>`).join('');
+  if($('cat-select'))$('cat-select').innerHTML=keys.length?keys.map(k=>`<option value="${escAttr(k)}" ${T.activeCat===k?'selected':''}>${escAttr(k)} (${(T.categories[k]?.athletes||[]).length})</option>`).join(''):'<option value="">Немає категорій</option>';
+  $('cat-tabs').innerHTML=keys.map(k=>{const el=document.createElement('button');el.className='btn '+(T.activeCat===k?'btn-p':'');el.style.cssText='padding:6px 10px;font-size:11px';el.textContent=`${k} (${(T.categories[k]?.athletes||[]).length})`;el.onclick=()=>{T.activeCat=k;saveT();renderBrackets();};return el.outerHTML;}).join('');
   const cat=keys.length?T.categories[T.activeCat]:null;
   if(!cat){$('cat-view').innerHTML='<div style="color:#94a3b8;font-size:13px">Додайте учасників і натисніть «Сітка (Elimination)» або «Round-Robin (Колова)».</div>';return;}
-  let html=`<div class="row" style="margin-bottom:10px"><span class="badge">Дисципліна: ${(cat.discipline||'kumite').toUpperCase()}</span><span class="badge">Формат: ${cat.mode==='round-robin'?'Round-Robin (колова)':'Олімпійська сітка'}</span></div>`;
+  let html=`<div class="row" style="margin-bottom:10px"><span class="badge">${escAttr(cat.key)}</span><span class="badge">Учасників: ${(cat.athletes||[]).length}</span><span class="badge">Дисципліна: ${(cat.discipline||'kumite').toUpperCase()}</span><span class="badge">Формат: ${cat.mode==='round-robin'?'Round-Robin (колова)':'Олімпійська сітка'}</span></div>`;
   if(cat.mode==='round-robin'){
     const stats={};cat.athletes.forEach(a=>stats[a.name]={name:a.name,w:0,m:0});
     cat.rounds.forEach(r=>r.matches.forEach(m=>{if(!m.done||!m.winner)return;if(stats[m.aka])stats[m.aka].m++;if(stats[m.ao])stats[m.ao].m++;if(stats[m.winner])stats[m.winner].w++;}));
     const rows=Object.values(stats).sort((a,b)=>b.w-a.w);
-    html+=`<table class="tbl" style="margin-bottom:12px"><thead><tr><th>#</th><th>Учасник</th><th>Боїв</th><th>Перемог</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td><b>${r.name}</b></td><td>${r.m}</td><td>${r.w}</td></tr>`).join('')}</tbody></table>`;
+    html+=`<table class="tbl" style="margin-bottom:12px"><thead><tr><th>#</th><th>Учасник</th><th>Боїв</th><th>Перемог</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td><b>${escAttr(r.name)}</b></td><td>${r.m}</td><td>${r.w}</td></tr>`).join('')}</tbody></table>`;
   }
-  html+=cat.rounds.map((r,ri)=>`<div style="margin-bottom:12px"><div style="font-weight:900;font-size:13px;color:#cbd5e1;margin-bottom:6px">${r.title}</div><div style="display:flex;flex-direction:column;gap:6px">${r.matches.map((m,mi)=>`<div class="bout-card ${m.done?'done':''}"><div><span style="color:#f87171;font-weight:800">${m.aka}</span> <span style="color:#64748b">vs</span> <span style="color:#60a5fa;font-weight:800">${m.ao}</span>${m.winner?` · <span style="color:#34d399;font-weight:900">Переможець: ${m.winner}</span>`:''}</div><button class="btn btn-p" style="padding:6px 10px;font-size:11px" onclick="loadBoutToSecretary('${cat.key.replace(/'/g,"\\'")}',${ri},${mi})">▶ На татамі</button></div>`).join('')}</div></div>`).join('');
+  html+=cat.rounds.map((r,ri)=>`<div style="margin-bottom:12px"><div style="font-weight:900;font-size:13px;color:#cbd5e1;margin-bottom:6px">${escAttr(r.title)}</div><div style="display:flex;flex-direction:column;gap:6px">${r.matches.map((m,mi)=>`<div class="bout-card ${m.done?'done':''}"><div><span style="color:#f87171;font-weight:800">${escAttr(m.aka)}</span> <span style="color:#64748b">vs</span> <span style="color:#60a5fa;font-weight:800">${escAttr(m.ao)}</span>${m.winner?` · <span style="color:#34d399;font-weight:900">Переможець: ${escAttr(m.winner)}</span>`:''}</div><button class="btn btn-p" style="padding:6px 10px;font-size:11px" data-cat="${escAttr(cat.key)}" data-r="${ri}" data-m="${mi}" onclick="loadBoutFromEl(this)">▶ На татамі</button></div>`).join('')}</div></div>`).join('');
   $('cat-view').innerHTML=html;
 }
 
 function vote(side,pts){
-  const j=role.toUpperCase(),now=Date.now();
-  S.v=S.v||{};
-  const existing=S.v[j];
-  const clearTs=S.clearTs||0;
-  if(existing&&(!clearTs||(existing.ts||0)>clearTs)&&existing.side!==side){
-    beep(320,.14);
-    toast(`Ви вже обрали ${existing.side.toUpperCase()}. Натисніть «Скинути мій голос»`);
-    return;
-  }
-  const entry={side,pts,ts:now};
-  S.v[j]=entry;
-  beep(980,.16);
+  const j=role.toUpperCase(),now=Date.now();S.v=S.v||{};
+  const existing=S.v[j],clearTs=S.clearTs||0;
+  if(existing&&(!clearTs||(existing.ts||0)>clearTs)&&existing.side!==side){beep(320,.14);toast(`Ви вже обрали ${existing.side.toUpperCase()}. Натисніть «Скинути мій голос»`);return;}
+  const entry={side,pts,ts:now};S.v[j]=entry;beep(980,.16);
   if($('j-last'))$('j-last').textContent=`Надіслано: ${side.toUpperCase()} · ${SL[pts]}`;
   pubJudgeVote(j,entry);
 }
-function cancelVote(){
-  const j=role.toUpperCase();
-  if($('j-last'))$('j-last').textContent='Голос скинуто';
-  beep(440,.12);
-  pubJudgeVote(j,null);
-}
+function cancelVote(){const j=role.toUpperCase();if($('j-last'))$('j-last').textContent='Голос скинуто';beep(440,.12);pubJudgeVote(j,null);}
 function okPend(onlySide){
-  if(!S.pend)return;
-  const now=Date.now();const awardUntil=now+2600;let award=null;
+  if(!S.pend)return;const now=Date.now(),awardUntil=now+2600;let award=null;
   if(S.pend.mode==='split'){
-    const akaPts=resolveSidePts(sideEntries('aka',now),S.pend.aka?.pts);
-    const aoPts=resolveSidePts(sideEntries('ao',now),S.pend.ao?.pts);
-    const addAka=!onlySide||onlySide==='aka';const addAo=!onlySide||onlySide==='ao';
-    if(addAka)S.aka.s=Math.max(0,S.aka.s+akaPts);
-    if(addAo)S.ao.s=Math.max(0,S.ao.s+aoPts);
+    const akaPts=resolveSidePts(sideEntries('aka',now),S.pend.aka?.pts),aoPts=resolveSidePts(sideEntries('ao',now),S.pend.ao?.pts);
+    const addAka=!onlySide||onlySide==='aka',addAo=!onlySide||onlySide==='ao';
+    if(addAka)S.aka.s=Math.max(0,S.aka.s+akaPts);if(addAo)S.ao.s=Math.max(0,S.ao.s+aoPts);
     if(addAka&&addAo)award={mode:'split',aka:{pts:akaPts},ao:{pts:aoPts},until:awardUntil};
     else if(addAka)award={mode:'single',side:'aka',pts:akaPts,until:awardUntil};
     else if(addAo)award={mode:'single',side:'ao',pts:aoPts,until:awardUntil};
   }else{
     const pts=resolveSidePts(sideEntries(S.pend.side,now),S.pend.pts);
-    S[S.pend.side].s=Math.max(0,S[S.pend.side].s+pts);
-    award={mode:'single',side:S.pend.side,pts,until:awardUntil};
+    S[S.pend.side].s=Math.max(0,S[S.pend.side].s+pts);award={mode:'single',side:S.pend.side,pts,until:awardUntil};
   }
   S.award=award;checkGapWin(awardUntil);clearAllVotesRemote();beep(1200,.15);pubState();
 }
 function noPend(){clearAllVotesRemote();pubState();}
-function addS(side,d){
-  S[side].s=Math.max(0,S[side].s+d);
-  let awardUntil=0;
-  if(d>0&&!S.win){awardUntil=Date.now()+2600;S.award={mode:'single',side,pts:Math.min(3,Math.max(1,d)),until:awardUntil};}
-  else if(d<0){S.award=null;}
-  checkGapWin(awardUntil);pubState();
-}
-function togSen(side){
-  const n=!S[side].sn;S.aka.sn=S.ao.sn=false;S[side].sn=n;
-  if(n){senSeq++;S.senAlert={side,label:`${side.toUpperCase()} SENSHU`,until:Date.now()+1000,seq:senSeq};beep(1040,.18);}
-  else{S.senAlert=null;}
-  pubState();
-}
+function addS(side,d){S[side].s=Math.max(0,S[side].s+d);let awardUntil=0;if(d>0&&!S.win){awardUntil=Date.now()+2600;S.award={mode:'single',side,pts:Math.min(3,Math.max(1,d)),until:awardUntil};}else if(d<0)S.award=null;checkGapWin(awardUntil);pubState();}
+function togSen(side){const n=!S[side].sn;S.aka.sn=S.ao.sn=false;S[side].sn=n;if(n){senSeq++;S.senAlert={side,label:`${side.toUpperCase()} SENSHU`,until:Date.now()+1000,seq:senSeq};beep(1040,.18);}else S.senAlert=null;pubState();}
 function setP(side,i){
-  const nextP=S[side].p===i+1?i:i+1;const raised=nextP>S[side].p;S[side].p=nextP;
-  if(raised&&nextP>=1){const code=PEN[Math.min(PEN.length-1,nextP-1)];penSeq++;S.penAlert={side,code,label:`${side.toUpperCase()} ${PEN_LABEL[code]||code}`,until:Date.now()+3000,seq:penSeq};beep(560,.2);}
-  else if(!raised){S.penAlert=null;}
+  const nextP=S[side].p===i+1?i:i+1,raised=nextP>S[side].p;S[side].p=nextP;
+  if(raised&&nextP>=1){const code=PEN[Math.min(PEN.length-1,nextP-1)];penSeq++;S.penAlert={side,code,label:`${side.toUpperCase()} ${PEN_LABEL[code]||code}`,until:Date.now()+3000,seq:penSeq};beep(560,.2);}else if(!raised)S.penAlert=null;
   if(S[side].p>=5){S.win=side==='aka'?'AO (HANSOKU)':'AKA (HANSOKU)';S.pendingWin=null;S.t.run=false;S.t.endAt=null;}
   else if(String(S.win||'').includes('HANSOKU'))S.win=null;
   checkGapWin();pubState();
 }
-function setWin(side){
-  const sd=side==='ao'?'ao':'aka';S.t.sec=curSec();S.t.run=false;S.t.endAt=null;S.award=null;S.penAlert=null;S.senAlert=null;S.pendingWin=null;
-  S.han={on:false,fin:false,v:{},round:(S.han?.round||0)+1};clearAllVotesRemote();S.win=`${sd.toUpperCase()} (WINNER)`;beep(1150,.28);pubState();toast(`${sd.toUpperCase()} WINNER`);
-}
-function setDQ(side,type){
-  const opp=side==='aka'?'ao':'aka';S.t.sec=curSec();S.t.run=false;S.t.endAt=null;S.award=null;S.senAlert=null;S.pendingWin=null;
-  S.han={on:false,fin:false,v:{},round:(S.han?.round||0)+1};clearAllVotesRemote();penSeq++;S.penAlert={side,code:type,label:`${side.toUpperCase()} ${type}`,until:Date.now()+2500,seq:penSeq};
-  S.win=`${opp.toUpperCase()} (${type} ${side.toUpperCase()})`;beep(420,.32);pubState();toast(`${side.toUpperCase()} ${type} — перемога ${opp.toUpperCase()}`);
-}
+function setWin(side){const sd=side==='ao'?'ao':'aka';S.t.sec=curSec();S.t.run=false;S.t.endAt=null;S.award=null;S.penAlert=null;S.senAlert=null;S.pendingWin=null;S.han={on:false,fin:false,v:{},round:(S.han?.round||0)+1};clearAllVotesRemote();S.win=`${sd.toUpperCase()} (WINNER)`;beep(1150,.28);pubState();toast(`${sd.toUpperCase()} WINNER`);}
+function setDQ(side,type){const opp=side==='aka'?'ao':'aka';S.t.sec=curSec();S.t.run=false;S.t.endAt=null;S.award=null;S.senAlert=null;S.pendingWin=null;S.han={on:false,fin:false,v:{},round:(S.han?.round||0)+1};clearAllVotesRemote();penSeq++;S.penAlert={side,code:type,label:`${side.toUpperCase()} ${type}`,until:Date.now()+2500,seq:penSeq};S.win=`${opp.toUpperCase()} (${type} ${side.toUpperCase()})`;beep(420,.32);pubState();toast(`${side.toUpperCase()} ${type} — перемога ${opp.toUpperCase()}`);}
 function updN(){S.aka.n=$('s-aka-n').value||'AKA';S.ao.n=$('s-ao-n').value||'AO';pubState();}
 function setDur(sec){S.t.run=false;S.t.endAt=null;S.t.def=sec;S.t.sec=sec;S.win=null;S.pendingWin=null;lastBeep='';pubState();}
 function adjT(d){const rem=Math.max(0,curSec()+d);S.t.sec=rem;S.t.endAt=S.t.run&&rem>0?Date.now()+rem*1000:null;if(rem>0){S.win=null;S.pendingWin=null;lastBeep='';}pubState();}
 function setCustomT(){const m=Math.max(0,parseInt($('e-m').value,10)||0),s=Math.max(0,Math.min(59,parseInt($('e-s').value,10)||0)),tot=m*60+s;S.t.run=false;S.t.endAt=null;S.t.sec=tot;if(tot>0){S.t.def=tot;S.win=null;S.pendingWin=null;lastBeep='';}$('e-m').value='';$('e-s').value='';pubState();toast('Час: '+fmt(tot));}
 function togT(){if(S.t.run){S.t.sec=curSec();S.t.run=false;S.t.endAt=null;}else{const rem=curSec();if(rem<=0)return;S.t.sec=rem;S.t.run=true;S.t.endAt=Date.now()+rem*1000;lastBeep='';}pubState();}
 function rst(){S.aka.s=S.aka.p=S.ao.s=S.ao.p=0;S.aka.sn=S.ao.sn=false;S.t.sec=S.t.def;S.t.run=false;S.t.endAt=null;S.win=null;S.pendingWin=null;S.award=null;S.penAlert=null;S.senAlert=null;S.han={on:false,fin:false,v:{},round:(S.han?.round||0)+1};clearAllVotesRemote();lastBeep='';pubState();}
-function startHan(){
-  S.t.sec=curSec();S.t.run=false;S.t.endAt=null;S.pend=null;S.win=null;S.pendingWin=null;
-  S.han={on:true,fin:false,v:{},round:(S.han?.round||0)+1};
-  beep(740,.22);pubState();
-}
+function startHan(){S.t.sec=curSec();S.t.run=false;S.t.endAt=null;S.pend=null;S.win=null;S.pendingWin=null;S.han={on:true,fin:false,v:{},round:(S.han?.round||0)+1};beep(740,.22);pubState();}
 function cancelHan(){S.han={on:false,fin:false,v:{},round:(S.han?.round||0)+1};pubState();}
 function trigFin(){S.han.on=true;S.han.fin=true;pubState();}
 function finWin(side){S.win=side.toUpperCase()+' (FINAL DECISION)';S.pendingWin=null;S.han={on:false,fin:false,v:{},round:(S.han?.round||0)+1};beep(1100,.22);pubState();}
 
 function hVote(side){
-  if(!role.startsWith('j'))return;
-  const j=role.toUpperCase();
-  const now=Date.now();
-  if(now-hanVoteTs<120)return;
-  hanVoteTs=now;
+  if(!role.startsWith('j'))return;const j=role.toUpperCase(),now=Date.now();if(now-hanVoteTs<120)return;hanVoteTs=now;
   if(!S.han||!S.han.on)S.han={on:true,fin:false,v:{},round:Number(S.han?.round)||0};
   if(S.han.fin)return;
-  S.han.v=cleanHanVotes(S.han.v);
-  S.han.v[j]=side;
-  beep(980,.14);
+  S.han.v=cleanHanVotes(S.han.v);S.han.v[j]=side;beep(980,.14);
   if($('j-han-st'))$('j-han-st').textContent=`Ваш голос: ${side.toUpperCase()} (надсилається...)`;
-  pubHantaiVote(j,side);
-  evaluateHantaiVotes();
-  render();
+  pubHantaiVote(j,side);evaluateHantaiVotes();render();
 }
 
-function renderSenOverlay(){
-  const el=$('tv-sen');if(!el)return;
-  const s=normSenAlert(S.senAlert);
-  if(!s||S.pend||(S.han&&S.han.on)||S.win){S.senAlert=null;el.className='sen-overlay hidden';return;}
-  const sd=s.side==='ao'?'ao':'aka';
-  el.className='sen-overlay '+sd;$('ts-text').textContent=`${sd.toUpperCase()} SENSHU`;
-}
-function renderPenOverlay(){
-  const el=$('tv-pen');const txt=$('tp-text');if(!el||!txt)return;
-  const p=normPenAlert(S.penAlert);
-  if(!p||S.pend||(S.han&&S.han.on)){S.penAlert=null;el.className='pen-overlay hidden';txt.className='pen-text';return;}
-  const sd=p.side==='ao'?'ao':'aka';const isDQ=p.code==='SHIKAKU'||p.code==='KIKEN';
-  el.className='pen-overlay '+sd;txt.className='pen-text'+(isDQ?' dq':'');txt.textContent=p.label||`${sd.toUpperCase()} ${PEN_LABEL[p.code]||p.code}`;
-}
-function renderAwardBanner(){
-  const el=$('tv-award');if(!el)return;
-  const a=normAward(S.award);
-  if(!a||S.pend||(S.han&&S.han.on)||S.win||normPenAlert(S.penAlert)||normSenAlert(S.senAlert)){S.award=null;el.className='award-banner hidden';el.innerHTML='';return;}
-  if(a.mode==='split'){
-    el.className='award-banner split'+(S.swap?' swapped':'');
-    const parts=[];
-    if(a.aka)parts.push(`<span class="award-chip aka">AKA ${SN[a.aka.pts]||''}</span>`);
-    if(a.ao)parts.push(`<span class="award-chip ao">AO ${SN[a.ao.pts]||''}</span>`);
-    el.innerHTML=parts.join('');
-  }else{
-    const sd=a.side==='ao'?'ao':'aka';
-    el.className='award-banner '+sd;el.textContent=`${sd.toUpperCase()} ${SN[a.pts]||''}`;
-  }
-}
+function renderSenOverlay(){const el=$('tv-sen');if(!el)return;const s=normSenAlert(S.senAlert);if(!s||S.pend||(S.han&&S.han.on)||S.win){S.senAlert=null;el.className='sen-overlay hidden';return;}const sd=s.side==='ao'?'ao':'aka';el.className='sen-overlay '+sd;$('ts-text').textContent=`${sd.toUpperCase()} SENSHU`;}
+function renderPenOverlay(){const el=$('tv-pen'),txt=$('tp-text');if(!el||!txt)return;const p=normPenAlert(S.penAlert);if(!p||S.pend||(S.han&&S.han.on)){S.penAlert=null;el.className='pen-overlay hidden';txt.className='pen-text';return;}const sd=p.side==='ao'?'ao':'aka',isDQ=p.code==='SHIKAKU'||p.code==='KIKEN';el.className='pen-overlay '+sd;txt.className='pen-text'+(isDQ?' dq':'');txt.textContent=p.label||`${sd.toUpperCase()} ${PEN_LABEL[p.code]||p.code}`;}
+function renderAwardBanner(){const el=$('tv-award');if(!el)return;const a=normAward(S.award);if(!a||S.pend||(S.han&&S.han.on)||S.win||normPenAlert(S.penAlert)||normSenAlert(S.senAlert)){S.award=null;el.className='award-banner hidden';el.innerHTML='';return;}if(a.mode==='split'){el.className='award-banner split'+(S.swap?' swapped':'');const parts=[];if(a.aka)parts.push(`<span class="award-chip aka">AKA ${SN[a.aka.pts]||''}</span>`);if(a.ao)parts.push(`<span class="award-chip ao">AO ${SN[a.ao.pts]||''}</span>`);el.innerHTML=parts.join('');}else{const sd=a.side==='ao'?'ao':'aka';el.className='award-banner '+sd;el.textContent=`${sd.toUpperCase()} ${SN[a.pts]||''}`;}}
 function render(){
   renderJudgePresence();renderSenOverlay();renderPenOverlay();renderAwardBanner();
   const tvGrid=$('tv-grid');if(tvGrid)tvGrid.classList.toggle('swapped',Boolean(S.swap));
   const swapBtn=$('s-swap');if(swapBtn)swapBtn.textContent=S.swap?'⇄ Сторони: AO | AKA':'⇄ Поміняти сторони';
-  const rem=curSec();const remInt=Math.ceil(rem);
-  $('tv-aka-n').textContent=S.aka.n;$('tv-ao-n').textContent=S.ao.n;
-  $('tv-aka-sc').textContent=S.aka.s;$('tv-ao-sc').textContent=S.ao.s;
+  const rem=curSec(),remInt=Math.ceil(rem);
+  $('tv-aka-n').textContent=S.aka.n;$('tv-ao-n').textContent=S.ao.n;$('tv-aka-sc').textContent=S.aka.s;$('tv-ao-sc').textContent=S.ao.s;
   $('tv-aka-s').textContent='SENSHU';$('tv-ao-s').textContent='SENSHU';
   $('tv-aka-s').classList.toggle('hidden',!S.aka.sn);$('tv-ao-s').classList.toggle('hidden',!S.ao.sn);
-  const akaSenBtn=$('s-aka-sen');const aoSenBtn=$('s-ao-sen');
+  const akaSenBtn=$('s-aka-sen'),aoSenBtn=$('s-ao-sen');
   if(akaSenBtn){akaSenBtn.className='btn '+(S.aka.sn?'btn-g':'btn-a');akaSenBtn.textContent=S.aka.sn?'✓ SENSHU':'★ SENSHU';}
   if(aoSenBtn){aoSenBtn.className='btn '+(S.ao.sn?'btn-g':'btn-a');aoSenBtn.textContent=S.ao.sn?'✓ SENSHU':'★ SENSHU';}
   $('tv-t').textContent=fmt(rem);$('tv-t').classList.toggle('tv-warn',rem>0&&remInt<=15);
-  const w=$('tv-win');
-  if(S.win){w.textContent='WINNER: '+S.win;w.classList.remove('hidden');}else w.classList.add('hidden');
-  const wo=$('tv-win-ov');
-  const showWin=!!S.win&&!(S.han&&S.han.on)&&!normPenAlert(S.penAlert)&&!normSenAlert(S.senAlert);
-  if(showWin){
-    const isAka=String(S.win).startsWith('AKA');
-    const reason=String(S.win).includes('(')?String(S.win).slice(String(S.win).indexOf('(')+1,String(S.win).lastIndexOf(')')):'';
-    wo.className='overlay';
-    wo.style.background=isAka?'radial-gradient(circle at 50% 35%,rgba(239,68,68,.97),rgba(127,29,29,.98))':'radial-gradient(circle at 50% 35%,rgba(59,130,246,.97),rgba(23,37,84,.98))';
-    $('wo-side').textContent=isAka?'AKA':'AO';$('wo-sub').textContent=reason||'WINNER';
-  }else wo.className='overlay hidden';
-  ['aka','ao'].forEach(sd=>{
-    $(`tv-${sd}-p`).innerHTML=PEN.map((l,i)=>`<span class="pen ${i<S[sd].p?'on':''}">${l}</span>`).join('');
-    $(`s-${sd}-p`).innerHTML=PEN.map((l,i)=>`<button class="btn ${i<S[sd].p?'btn-a':''}" style="padding:7px 2px;font-size:11px" onclick="setP('${sd}',${i})">${l}</button>`).join('');
-  });
+  const w=$('tv-win');if(S.win){w.textContent='WINNER: '+S.win;w.classList.remove('hidden');}else w.classList.add('hidden');
+  const wo=$('tv-win-ov'),showWin=!!S.win&&!(S.han&&S.han.on)&&!normPenAlert(S.penAlert)&&!normSenAlert(S.senAlert);
+  if(showWin){const isAka=String(S.win).startsWith('AKA'),reason=String(S.win).includes('(')?String(S.win).slice(String(S.win).indexOf('(')+1,String(S.win).lastIndexOf(')')):'';wo.className='overlay';wo.style.background=isAka?'radial-gradient(circle at 50% 35%,rgba(239,68,68,.97),rgba(127,29,29,.98))':'radial-gradient(circle at 50% 35%,rgba(59,130,246,.97),rgba(23,37,84,.98))';$('wo-side').textContent=isAka?'AKA':'AO';$('wo-sub').textContent=reason||'WINNER';}else wo.className='overlay hidden';
+  ['aka','ao'].forEach(sd=>{$(`tv-${sd}-p`).innerHTML=PEN.map((l,i)=>`<span class="pen ${i<S[sd].p?'on':''}">${l}</span>`).join('');$(`s-${sd}-p`).innerHTML=PEN.map((l,i)=>`<button class="btn ${i<S[sd].p?'btn-a':''}" style="padding:7px 2px;font-size:11px" onclick="setP('${sd}',${i})">${l}</button>`).join('');});
   const fl=$('tv-flash');
   if(S.pend){
     const now=Date.now();fl.classList.remove('hidden');let soundKey='';
     if(S.pend.mode==='split'){
       fl.classList.add('split');$('fl-single').classList.add('hidden');$('fl-split').classList.remove('hidden');$('fl-split').classList.toggle('swapped',Boolean(S.swap));
-      const akaPts=resolveSidePts(sideEntries('aka',now),S.pend.aka?.pts);const aoPts=resolveSidePts(sideEntries('ao',now),S.pend.ao?.pts);
-      const akaJ=(S.pend.aka?.j||[]).join(', ')||'J';const aoJ=(S.pend.ao?.j||[]).join(', ')||'J';
+      const akaPts=resolveSidePts(sideEntries('aka',now),S.pend.aka?.pts),aoPts=resolveSidePts(sideEntries('ao',now),S.pend.ao?.pts);
+      const akaJ=(S.pend.aka?.j||[]).join(', ')||'J',aoJ=(S.pend.ao?.j||[]).join(', ')||'J';
       $('fl-aka-sc').textContent=SL[akaPts]||'+1';$('fl-aka-j').textContent=akaJ;$('fl-ao-sc').textContent=SL[aoPts]||'+1';$('fl-ao-j').textContent=aoJ;
       soundKey=`split:${akaPts}:${akaJ}|${aoPts}:${aoJ}`;
     }else{
       fl.classList.remove('split');fl.style.background=S.pend.side==='aka'?'rgba(185,28,28,.96)':'rgba(29,78,216,.96)';
       $('fl-split').classList.add('hidden');$('fl-single').classList.remove('hidden');
-      const pts=resolveSidePts(sideEntries(S.pend.side,now),S.pend.pts);const jStr=(S.pend.j||[]).join(', ');
+      const pts=resolveSidePts(sideEntries(S.pend.side,now),S.pend.pts),jStr=(S.pend.j||[]).join(', ');
       $('fl-side').textContent=S.pend.side.toUpperCase();$('fl-sc').textContent=SL[pts];$('fl-j').textContent=jStr;
       soundKey=`single:${S.pend.side}:${pts}:${jStr}`;
     }
@@ -1684,7 +1366,7 @@ function render(){
   if(S.pend){
     const now=Date.now();
     if(S.pend.mode==='split'){
-      const akaPts=resolveSidePts(sideEntries('aka',now),S.pend.aka?.pts);const aoPts=resolveSidePts(sideEntries('ao',now),S.pend.ao?.pts);
+      const akaPts=resolveSidePts(sideEntries('aka',now),S.pend.aka?.pts),aoPts=resolveSidePts(sideEntries('ao',now),S.pend.ao?.pts);
       $('s-pend-txt').textContent=`AKA: ${SL[akaPts]} (${(S.pend.aka?.j||[]).join(', ')})  |  AO: ${SL[aoPts]} (${(S.pend.ao?.j||[]).join(', ')})`;
       $('s-pend-btns').innerHTML=`<button class="btn btn-g" onclick="okPend()">✓ Зарахувати обидва</button><button class="btn btn-r" onclick="okPend('aka')">+ AKA</button><button class="btn btn-b" onclick="okPend('ao')">+ AO</button><button class="btn" onclick="noPend()">✕ Відхилити</button>`;
     }else{
@@ -1693,38 +1375,17 @@ function render(){
       $('s-pend-btns').innerHTML=`<button class="btn btn-g" onclick="okPend()">✓ Зарахувати</button><button class="btn" onclick="noPend()">✕ Відхилити</button>`;
     }
   }
-
-  const h=S.han||{on:false,fin:false,v:{},round:0};const hv=cleanHanVotes(h.v);
-  const vs=JUDGES.map(k=>hv[k]).filter(x=>x==='aka'||x==='ao');
-  const ak=vs.filter(x=>x==='aka').length;const ao=vs.filter(x=>x==='ao').length;
-  const tie=remInt===0&&!S.t.run&&S.aka.s===S.ao.s&&!S.aka.sn&&!S.ao.sn&&!S.win;
-  const two=h.on&&vs.length>=4&&ak===2&&ao===2;
+  const h=S.han||{on:false,fin:false,v:{},round:0},hv=cleanHanVotes(h.v);
+  const vs=JUDGES.map(k=>hv[k]).filter(x=>x==='aka'||x==='ao'),ak=vs.filter(x=>x==='aka').length,ao=vs.filter(x=>x==='ao').length;
+  const tie=remInt===0&&!S.t.run&&S.aka.s===S.ao.s&&!S.aka.sn&&!S.ao.sn&&!S.win,two=h.on&&vs.length>=4&&ak===2&&ao===2;
   $('tv-han').classList.toggle('hidden',!h.on);
-  if(h.on){
-    $('th-aka').textContent=ak;$('th-ao').textContent=ao;
-    $('th-title').textContent=h.fin?'FINAL DECISION':'HANTAI';
-    $('th-sub').textContent=h.fin?'Рішення рефері (2 : 2)':two?'Нічия 2:2 — FINAL DECISION':`Голосів: ${vs.length} / 4 (очікуємо всіх 4 суддів)`;
-  }
+  if(h.on){$('th-aka').textContent=ak;$('th-ao').textContent=ao;$('th-title').textContent=h.fin?'FINAL DECISION':'HANTAI';$('th-sub').textContent=h.fin?'Рішення рефері (2 : 2)':two?'Нічия 2:2 — FINAL DECISION':`Голосів: ${vs.length} / 4 (очікуємо всіх 4 суддів)`;}
   const showSH=tie||h.on;$('s-han').classList.toggle('hidden',!showSH);
-  if(showSH){
-    $('b-han').classList.toggle('hidden',h.on);$('s-han-x').classList.toggle('hidden',!h.on);
-    $('b-fin').classList.toggle('hidden',!(two&&!h.fin));$('s-fin-pick').classList.toggle('hidden',!h.fin);
-    $('s-han-st').textContent=h.fin?'Оберіть WINNER:':two?'Рахунок 2–2! Натисніть FINAL DECISION':h.on?`HANTAI · AKA ${ak} : ${ao} AO (${vs.length}/4)`:'Нічия без SENSHU — запустіть HANTAI';
-  }
+  if(showSH){$('b-han').classList.toggle('hidden',h.on);$('s-han-x').classList.toggle('hidden',!h.on);$('b-fin').classList.toggle('hidden',!(two&&!h.fin));$('s-fin-pick').classList.toggle('hidden',!h.fin);$('s-han-st').textContent=h.fin?'Оберіть WINNER:':two?'Рахунок 2–2! Натисніть FINAL DECISION':h.on?`HANTAI · AKA ${ak} : ${ao} AO (${vs.length}/4)`:'Нічия без SENSHU — запустіть HANTAI';}
   const jh=h.on&&!h.fin;
   $('j-han').classList.toggle('hidden',!jh);$('j-norm').classList.toggle('hidden',jh);$('j-last').classList.toggle('hidden',jh);$('j-rst').classList.toggle('hidden',jh);
-  if(role.startsWith('j')&&!jh){
-    const j=role.toUpperCase();const myVote=(S.v&&S.v[j])?S.v[j]:null;
-    document.querySelectorAll('#j-norm .jbtn').forEach(b=>b.classList.remove('active-vote'));
-    if(myVote){const btn=$('jb-'+myVote.side+'-'+myVote.pts);if(btn)btn.classList.add('active-vote');if($('j-last'))$('j-last').textContent=`Надіслано: ${myVote.side.toUpperCase()} · ${SL[myVote.pts]}`;}
-    else if($('j-last'))$('j-last').textContent='Очікування натискання...';
-  }
-  if(jh){
-    const mv=hv[role.toUpperCase()];
-    $('jh-aka')?.classList.toggle('active-vote',mv==='aka');
-    $('jh-ao')?.classList.toggle('active-vote',mv==='ao');
-    $('j-han-st').textContent=mv?`Ваш голос: ${mv.toUpperCase()} (${vs.length}/4)`:`Очікування вашого голосу... (${vs.length}/4)`;
-  }
+  if(role.startsWith('j')&&!jh){const j=role.toUpperCase(),myVote=(S.v&&S.v[j])?S.v[j]:null;document.querySelectorAll('#j-norm .jbtn').forEach(b=>b.classList.remove('active-vote'));if(myVote){const btn=$('jb-'+myVote.side+'-'+myVote.pts);if(btn)btn.classList.add('active-vote');if($('j-last'))$('j-last').textContent=`Надіслано: ${myVote.side.toUpperCase()} · ${SL[myVote.pts]}`;}else if($('j-last'))$('j-last').textContent='Очікування натискання...';}
+  if(jh){const mv=hv[role.toUpperCase()];$('jh-aka')?.classList.toggle('active-vote',mv==='aka');$('jh-ao')?.classList.toggle('active-vote',mv==='ao');$('j-han-st').textContent=mv?`Ваш голос: ${mv.toUpperCase()} (${vs.length}/4)`:`Очікування вашого голосу... (${vs.length}/4)`;}
 }
 function startT(){
   clearInterval(ti);
@@ -1732,14 +1393,9 @@ function startT(){
     renderJudgePresence();renderSenOverlay();renderPenOverlay();renderAwardBanner();
     if(flushPendingWinIfReady()){if(role==='secretary'||role==='tv')pubState();else render();return;}
     if(!S.t.run)return;
-    const rem=curSec();const remInt=Math.ceil(rem);
+    const rem=curSec(),remInt=Math.ceil(rem);
     if(remInt===15&&lastBeep!=='15'){lastBeep='15';beep15();}
-    if(rem<=0){
-      S.t.sec=0;S.t.run=false;S.t.endAt=null;
-      if(!S.win){if(S.aka.s>S.ao.s)S.win=`AKA (${S.aka.s}:${S.ao.s})`;else if(S.ao.s>S.aka.s)S.win=`AO (${S.ao.s}:${S.ao.s})`;else if(S.aka.sn)S.win='AKA (SENSHU)';else if(S.ao.sn)S.win='AO (SENSHU)';}
-      if(lastBeep!=='0'){lastBeep='0';beepEnd();}
-      pubState();return;
-    }
+    if(rem<=0){S.t.sec=0;S.t.run=false;S.t.endAt=null;if(!S.win){if(S.aka.s>S.ao.s)S.win=`AKA (${S.aka.s}:${S.ao.s})`;else if(S.ao.s>S.aka.s)S.win=`AO (${S.ao.s}:${S.ao.s})`;else if(S.aka.sn)S.win='AKA (SENSHU)';else if(S.ao.sn)S.win='AO (SENSHU)';}if(lastBeep!=='0'){lastBeep='0';beepEnd();}pubState();return;}
     render();
   },150);
 }
@@ -1753,8 +1409,7 @@ window.addEventListener('DOMContentLoaded',()=>{
   document.addEventListener('pointerdown',ensureAudio,{passive:true});
   ensureInitialTournament();updateActiveTourPill();
   $('c-tatami').value=tid;$('c-url').value=burl;$('c-fb').value=fb;
-  const qp=new URLSearchParams(location.search);
-  const qt=qp.get('tatami');if(qt){tid=qt;$('c-tatami').value=tid;}
+  const qp=new URLSearchParams(location.search),qt=qp.get('tatami');if(qt){tid=qt;$('c-tatami').value=tid;}
   sync();hub();render();startT();
   clearInterval(hbT);hbT=setInterval(()=>{if(role.startsWith('j'))sendPresence();},2000);
   const r=qp.get('role');
