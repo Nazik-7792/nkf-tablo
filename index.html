@@ -710,56 +710,34 @@ function ensureAudio(){
 }
 function beep(f=880,d=.14){
   try{
-    ensureAudio();
-    if(!ac)return;
+    ensureAudio();if(!ac)return;
     const o=ac.createOscillator(),g=ac.createGain();
-    o.frequency.value=f;
-    o.connect(g);
-    g.connect(ac.destination);
-    o.start();
-    g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);
-    o.stop(ac.currentTime+d);
+    o.frequency.value=f;o.connect(g);g.connect(ac.destination);o.start();
+    g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.stop(ac.currentTime+d);
   }catch(e){}
 }
 function playTone(freq,startOffset,dur,vol=0.36){
   if(!ac)return;
-  const t0=ac.currentTime+startOffset;
-  const o1=ac.createOscillator();
-  const o2=ac.createOscillator();
-  const g=ac.createGain();
-  o1.type='triangle';
-  o2.type='sine';
-  o1.frequency.setValueAtTime(freq,t0);
-  o2.frequency.setValueAtTime(freq*2,t0);
-  const g2=ac.createGain();
-  g2.gain.setValueAtTime(0.28,t0);
-  g.gain.setValueAtTime(0.001,t0);
-  g.gain.linearRampToValueAtTime(vol,t0+0.012);
-  g.gain.setValueAtTime(vol,t0+Math.max(0.02,dur-0.035));
-  g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
-  o1.connect(g);
-  o2.connect(g2);
-  g2.connect(g);
-  g.connect(ac.destination);
-  o1.start(t0);
-  o2.start(t0);
-  o1.stop(t0+dur+0.015);
-  o2.stop(t0+dur+0.015);
+  const t0=ac.currentTime+startOffset,o1=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain();
+  o1.type='triangle';o2.type='sine';o1.frequency.setValueAtTime(freq,t0);o2.frequency.setValueAtTime(freq*2,t0);
+  const g2=ac.createGain();g2.gain.setValueAtTime(0.28,t0);
+  g.gain.setValueAtTime(0.001,t0);g.gain.linearRampToValueAtTime(vol,t0+0.012);
+  g.gain.setValueAtTime(vol,t0+Math.max(0.02,dur-0.035));g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+  o1.connect(g);o2.connect(g2);g2.connect(g);g.connect(ac.destination);
+  o1.start(t0);o2.start(t0);o1.stop(t0+dur+0.015);o2.stop(t0+dur+0.015);
 }
 function beep15(){try{ensureAudio();if(!ac)return;playTone(880,0,0.17,0.45);playTone(880,0.28,0.17,0.45);}catch(e){}}
 function beepEnd(){try{ensureAudio();if(!ac)return;playTone(880,0,0.85,0.48);}catch(e){}}
 function buzzMatch(){
   try{
     ensureAudio();if(!ac)return;
-    const now=ac.currentTime,dur=0.35;
-    const comp=ac.createDynamicsCompressor();
+    const now=ac.currentTime,dur=0.35,comp=ac.createDynamicsCompressor();
     comp.threshold.setValueAtTime(-18,now);comp.knee.setValueAtTime(10,now);comp.ratio.setValueAtTime(12,now);
-    const master=ac.createGain();
-    master.gain.setValueAtTime(0.001,now);master.gain.linearRampToValueAtTime(1.0,now+0.012);master.gain.setValueAtTime(1.0,now+dur-0.07);master.gain.exponentialRampToValueAtTime(0.001,now+dur);
+    const master=ac.createGain();master.gain.setValueAtTime(0.001,now);master.gain.linearRampToValueAtTime(1.0,now+0.012);
+    master.gain.setValueAtTime(1.0,now+dur-0.07);master.gain.exponentialRampToValueAtTime(0.001,now+dur);
     comp.connect(master);master.connect(ac.destination);
     [[440,'sawtooth',0.45],[880,'square',0.38],[1320,'triangle',0.30]].forEach(([f,type,vol])=>{
-      const o=ac.createOscillator(),g=ac.createGain();
-      o.type=type;o.frequency.setValueAtTime(f,now);g.gain.setValueAtTime(vol,now);
+      const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,now);g.gain.setValueAtTime(vol,now);
       o.connect(g);g.connect(comp);o.start(now);o.stop(now+dur+0.02);
     });
   }catch(e){}
@@ -775,8 +753,7 @@ function normPend(p){
   return{mode:'single',side:p.side,pts:Number(p.pts)||1,j:Array.isArray(p.j)?p.j.slice():[],ts:p.ts||0};
 }
 function normAward(a){
-  if(!a||typeof a!=='object')return null;
-  const until=Number(a.until)||0;if(until<=Date.now())return null;
+  if(!a||typeof a!=='object')return null;const until=Number(a.until)||0;if(until<=Date.now())return null;
   if(a.mode==='split')return{mode:'split',aka:a.aka?{pts:Number(a.aka.pts)||1}:null,ao:a.ao?{pts:Number(a.ao.pts)||1}:null,until};
   return{mode:'single',side:a.side==='ao'?'ao':'aka',pts:Number(a.pts)||1,until};
 }
@@ -999,9 +976,8 @@ function fs(){document.fullscreenElement?document.exitFullscreen?.():document.do
 
 /* TOURNAMENTS REGISTRY & EVENT */
 function saveReg(){
-  try{
-    localStorage.setItem('wkf_tours_reg',JSON.stringify(REG));
-  }catch(e){
+  try{localStorage.setItem('wkf_tours_reg',JSON.stringify(REG));}
+  catch(e){
     const slim={activeId:REG.activeId,list:REG.list.map(x=>Object.assign({},x,{data:null}))};
     try{localStorage.setItem('wkf_tours_reg',JSON.stringify(slim));}catch(_e){}
     if(!storageWarned){storageWarned=true;toast('Увага: ліміт пам’яті браузера для архіву досягнуто, активна сітка збережена.');}
@@ -1016,11 +992,8 @@ function ensureInitialTournament(){
   }else if(!REG.activeId){REG.activeId=REG.list[0].id;saveReg();}
 }
 function syncActiveTournamentData(){
-  ensureInitialTournament();
-  const cur=getActiveTournament();
-  if(!cur)return;
-  cur.tatami=tid;
-  if((T.athletes||[]).length<=120)cur.data=JSON.parse(JSON.stringify(T));
+  ensureInitialTournament();const cur=getActiveTournament();if(!cur)return;
+  cur.tatami=tid;if((T.athletes||[]).length<=120)cur.data=JSON.parse(JSON.stringify(T));
   saveReg();updateActiveTourPill();
 }
 function updateActiveTourPill(){const cur=getActiveTournament();if($('active-tour-pill'))$('active-tour-pill').textContent='Турнір: '+(cur?cur.name:'—');}
@@ -1176,7 +1149,9 @@ function importAthletes(){
 function delAthlete(id){T.athletes=T.athletes.filter(a=>a.id!==id);saveT();renderBrackets();}
 function clearTournament(){T={athletes:[],categories:{},activeCat:'',preferU21:Boolean(T.preferU21),schedule:null};S.boutRef=null;saveT();pubState();renderBrackets();toast('Турнір очищено');}
 function makeRoundRobinRounds(list){
-  const arr=list.slice();if(arr.length%2===1)arr.push({id:'BYE',name:'BYE',bye:true});
+  const arr=list.slice();
+  if(arr.length===1)return[{title:'Фінал',matches:[{id:'rr_0_0',aka:arr[0].name,ao:'BYE',winner:arr[0].name,done:true}]}];
+  if(arr.length%2===1)arr.push({id:'BYE',name:'BYE',bye:true});
   const n=arr.length,half=n/2,rounds=[];
   for(let r=0;r<n-1;r++){
     const matches=[];
@@ -1190,16 +1165,40 @@ function makeRoundRobinRounds(list){
   return rounds;
 }
 function makeEliminationRounds(list){
-  let size=1;while(size<list.length)size*=2;
+  if(!list.length)return[];
+  if(list.length===1){
+    return[{title:'Фінал',matches:[{id:'r0_m0',aka:list[0].name,ao:'BYE',winner:list[0].name,done:true}]}];
+  }
+  let size=2;while(size<list.length)size*=2;
   const slots=list.slice();while(slots.length<size)slots.push({id:'BYE_'+slots.length,name:'BYE',bye:true});
   const rounds=[],r0=[];
-  for(let i=0;i<size;i+=2){const a=slots[i],b=slots[i+1];const winner=a.bye?b.name:(b.bye?a.name:null);r0.push({id:`r0_m${i/2}`,aka:a.name,ao:b.name,winner,done:Boolean(winner)});}
+  for(let i=0;i<size;i+=2){
+    const a=slots[i],b=slots[i+1];
+    const aBye=Boolean(a.bye),bBye=Boolean(b.bye);
+    const winner=aBye&&!bBye?b.name:(bBye&&!aBye?a.name:null);
+    r0.push({id:`r0_m${i/2}`,aka:a.name,ao:b.name,winner,done:Boolean(winner)});
+  }
   rounds.push({title:size===2?'Фінал':`1/${size/2}`,matches:r0});
   let curSize=size/2,rIdx=1;
   while(curSize>=2){
     const ms=[];
-    for(let i=0;i<curSize/2;i++){const prevA=rounds[rIdx-1].matches[i*2]?.winner||null,prevB=rounds[rIdx-1].matches[i*2+1]?.winner||null;ms.push({id:`r${rIdx}_m${i}`,aka:prevA||'TBD',ao:prevB||'TBD',winner:null,done:false});}
-    rounds.push({title:curSize===2?'Фінал':`1/${curSize/2}`,matches:ms});curSize/=2;rIdx++;
+    for(let i=0;i<curSize/2;i++){
+      const prevA=rounds[rIdx-1].matches[i*2];
+      const prevB=rounds[rIdx-1].matches[i*2+1];
+      const akaName=(prevA?.done&&prevA?.winner)?prevA.winner:'TBD';
+      const aoName=(prevB?.done&&prevB?.winner)?prevB.winner:'TBD';
+      const bothReady=akaName!=='TBD'&&aoName!=='TBD';
+      const autoWin=(akaName==='BYE'&&aoName!=='BYE')?aoName:((aoName==='BYE'&&akaName!=='BYE')?akaName:null);
+      ms.push({
+        id:`r${rIdx}_m${i}`,
+        aka:akaName,
+        ao:aoName,
+        winner:autoWin,
+        done:Boolean(autoWin)||(bothReady&&akaName==='BYE'&&aoName==='BYE')
+      });
+    }
+    rounds.push({title:curSize===2?'Фінал':`1/${curSize/2}`,matches:ms});
+    curSize/=2;rIdx++;
   }
   return rounds;
 }
@@ -1254,7 +1253,16 @@ function renderBrackets(){
   if($('cat-summary'))$('cat-summary').textContent=`${keys.length} / ${allKeys.length} кат.`;
   if(keys.length&&!keys.includes(T.activeCat))T.activeCat=keys[0];
   if($('cat-select'))$('cat-select').innerHTML=keys.length?keys.map(k=>`<option value="${escAttr(k)}" ${T.activeCat===k?'selected':''}>${escAttr(k)} (${(T.categories[k]?.athletes||[]).length})</option>`).join(''):'<option value="">Немає категорій</option>';
-  $('cat-tabs').innerHTML=keys.map(k=>{const el=document.createElement('button');el.className='btn '+(T.activeCat===k?'btn-p':'');el.style.cssText='padding:6px 10px;font-size:11px';el.textContent=`${k} (${(T.categories[k]?.athletes||[]).length})`;el.onclick=()=>{T.activeCat=k;saveT();renderBrackets();};return el.outerHTML;}).join('');
+  const tabsEl=$('cat-tabs');
+  tabsEl.innerHTML='';
+  keys.forEach(k=>{
+    const el=document.createElement('button');
+    el.className='btn '+(T.activeCat===k?'btn-p':'');
+    el.style.cssText='padding:6px 10px;font-size:11px';
+    el.textContent=`${k} (${(T.categories[k]?.athletes||[]).length})`;
+    el.onclick=()=>{T.activeCat=k;saveT();renderBrackets();};
+    tabsEl.appendChild(el);
+  });
   const cat=keys.length?T.categories[T.activeCat]:null;
   if(!cat){$('cat-view').innerHTML='<div style="color:#94a3b8;font-size:13px">Додайте учасників і натисніть «Сітка (Elimination)» або «Round-Robin (Колова)».</div>';return;}
   let html=`<div class="row" style="margin-bottom:10px"><span class="badge">${escAttr(cat.key)}</span><span class="badge">Учасників: ${(cat.athletes||[]).length}</span><span class="badge">Дисципліна: ${(cat.discipline||'kumite').toUpperCase()}</span><span class="badge">Формат: ${cat.mode==='round-robin'?'Round-Robin (колова)':'Олімпійська сітка'}</span></div>`;
