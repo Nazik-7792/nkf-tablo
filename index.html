@@ -28,7 +28,7 @@ header{position:sticky;top:0;z-index:40;display:flex;flex-wrap:wrap;align-items:
 .jstat.on .jdot{background:#10b981;box-shadow:0 0 8px #10b981}
 .badge{padding:4px 10px;border-radius:99px;font-size:11px;font-weight:800;background:rgba(99,102,241,.2);color:#a5b4fc;border:1px solid rgba(99,102,241,.35)}
 .hidden{display:none!important}
-.wrap{width:100%;max-width:1100px;margin:0 auto;padding:14px;flex:1}
+.wrap{width:100%;max-width:1280px;margin:0 auto;padding:14px;flex:1}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .tv-arena{flex:1;display:flex;gap:12px;padding:10px;background:#020617}
 .tv-arena.swapped{flex-direction:row-reverse}
@@ -90,12 +90,41 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 .qr{background:#fff;padding:8px;border-radius:14px;width:148px;height:148px;display:flex;align-items:center;justify-content:center}
 .bout-card{padding:10px 12px;border-radius:12px;background:rgba(2,6,23,.7);border:1px solid #334155;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
 .bout-card.done{border-color:#10b981;background:rgba(6,78,59,.25)}
+.bout-card.rep{border-color:rgba(251,191,36,.45);background:rgba(120,53,15,.18)}
+.bout-card.rep.done{border-color:#10b981;background:rgba(6,78,59,.28)}
 .tour-card{padding:14px;border-radius:16px;background:rgba(2,6,23,.72);border:1px solid #334155;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;transition:border-color .15s,background .15s}
 .tour-card:hover{border-color:#6366f1}
 .tour-card.active{border-color:#10b981;background:rgba(6,78,59,.22)}
+.winner-card{padding:14px;border-radius:16px;background:rgba(2,6,23,.78);border:1px solid rgba(250,204,21,.35);display:flex;flex-direction:column;gap:8px}
+.medal-1{color:#fde047;font-weight:900}
+.medal-2{color:#cbd5e1;font-weight:900}
+.medal-3{color:#fb923c;font-weight:900}
 .tbl{width:100%;border-collapse:collapse;font-size:12px}
 .tbl th,.tbl td{padding:7px 8px;border-bottom:1px solid rgba(148,163,184,.18);text-align:left}
 .tbl th{color:#94a3b8;text-transform:uppercase;font-size:10px}
+
+/* Sportdata / uventex visual bracket tree */
+.bracket-scroll{overflow-x:auto;padding:12px 4px 16px}
+.bracket-tree{display:flex;align-items:stretch;gap:34px;min-width:max-content}
+.bracket-col{display:flex;flex-direction:column;min-width:248px}
+.bracket-col-title{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.6px;color:#a5b4fc;text-align:center;margin-bottom:10px;padding:5px 8px;border-radius:9px;background:rgba(30,41,59,.75);border:1px solid rgba(148,163,184,.18)}
+.bracket-col-matches{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:14px}
+.bracket-slot{position:relative;display:flex;align-items:center}
+.bracket-col:not(:last-child) .bracket-slot::after{content:"";position:absolute;right:-18px;top:50%;width:18px;height:2px;background:rgba(148,163,184,.42)}
+.bracket-match{width:100%;border-radius:12px;background:#020617;border:1px solid #334155;overflow:hidden;cursor:pointer;transition:transform .1s,border-color .15s,box-shadow .15s}
+.bracket-match:hover{border-color:#818cf8;transform:translateY(-1px)}
+.bracket-match.done{border-color:#10b981}
+.bracket-match.active-bout{border-color:#facc15;box-shadow:0 0 0 2px rgba(250,204,21,.45)}
+.bracket-match.rep{border-color:rgba(251,191,36,.5)}
+.bracket-match-top{display:flex;justify-content:space-between;align-items:center;padding:4px 9px;font-size:10px;font-weight:800;color:#94a3b8;background:rgba(15,23,42,.95);border-bottom:1px solid rgba(148,163,184,.14)}
+.bracket-fighter{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 9px;font-size:12px;font-weight:800;border-bottom:1px solid rgba(148,163,184,.1)}
+.bracket-fighter:last-child{border-bottom:none}
+.bracket-fighter.aka-row{background:rgba(185,28,28,.18);color:#fecaca}
+.bracket-fighter.ao-row{background:rgba(29,78,216,.18);color:#dbeafe}
+.bracket-fighter.win{background:rgba(16,185,129,.26);color:#ecfdf5;box-shadow:inset 3px 0 0 #10b981}
+.bracket-side-tag{font-size:9px;padding:2px 5px;border-radius:5px;font-weight:900;background:rgba(0,0,0,.35)}
+.final-stage-box{margin-top:16px;padding:14px;border-radius:16px;background:rgba(30,27,75,.45);border:1px solid rgba(250,204,21,.4)}
+.rep-stage-box{margin-top:14px;padding:14px;border-radius:16px;background:rgba(69,26,3,.32);border:1px solid rgba(251,191,36,.35)}
 @media(max-width:680px){.grid2-m{grid-template-columns:1fr}.tv-arena{flex-direction:column}.tv-arena.swapped{flex-direction:column-reverse}.overlay.split{flex-direction:column}.split-row{flex-direction:column}.split-row.swapped{flex-direction:column-reverse}.split-aka{border-right:none;border-bottom:2px solid rgba(255,255,255,.22)}.award-banner.split{flex-direction:column}.award-banner.split.swapped{flex-direction:column-reverse}.award-chip.aka{border-right:none;border-bottom:2px solid rgba(255,255,255,.22)}}
 </style>
 </head>
@@ -123,7 +152,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
     <h1 style="font-size:clamp(1.8rem,5vw,3rem);font-weight:900">
       <span style="color:#ef4444">AKA</span> <span style="color:#64748b">VS</span> <span style="color:#3b82f6">AO</span>
     </h1>
-    <p style="color:#94a3b8;font-size:13px;margin-top:4px">Скануйте QR-код з 4 телефонів суддів, пульта секретаря, сіток, турнірів та ТВ</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:4px">QR-коди для 4 суддів, секретаря, візуальної сітки Sportdata/uventex, репешажу, переможців і ТВ</p>
   </div>
 
   <div class="glass grid3" style="padding:14px;margin-bottom:16px">
@@ -133,6 +162,28 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
   </div>
 
   <div id="hub-cards" class="grid3"></div>
+</main>
+
+<!-- WINNERS BOARD -->
+<main id="v-winners" class="hidden wrap" style="display:flex;flex-direction:column;gap:14px">
+  <div class="glass" style="padding:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
+    <div>
+      <div style="font-size:11px;font-weight:900;color:#fde047;text-transform:uppercase">Офіційний протокол WKF · Автооновлення</div>
+      <h2 style="font-size:20px;font-weight:900">Переможці категорій</h2>
+      <div id="w-meta" style="font-size:12px;color:#94a3b8;margin-top:2px">Татамі: tatami1</div>
+    </div>
+    <div class="row">
+      <select id="w-filter-disc" onchange="renderWinnersBoard()" style="width:auto;padding:8px 10px;font-size:12px">
+        <option value="all">Усі дисципліни</option>
+        <option value="kumite">KUMITE</option>
+        <option value="kata">KATA</option>
+        <option value="phantom">PHANTOM</option>
+      </select>
+      <button class="btn btn-p" onclick="sync();renderWinnersBoard();toast('Оновлено')">↻ Оновити</button>
+      <button class="btn btn-g" onclick="copyWinnersText()">📋 Копіювати протокол</button>
+    </div>
+  </div>
+  <div id="w-cards" class="grid3"></div>
 </main>
 
 <!-- TOURNAMENT EVENT -->
@@ -145,7 +196,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
     <div class="row">
       <button class="btn btn-g" onclick="saveCurrentTournamentEvent(true)">+ Зареєструвати новий турнір</button>
       <button class="btn btn-p" onclick="saveCurrentTournamentEvent(false)">💾 Зберегти зміни</button>
-      <button class="btn btn-a" onclick="go('brackets')">🥋 До учасників і сіток</button>
+      <button class="btn btn-a" onclick="go('brackets')">🥋 До сіток</button>
       <button class="btn" onclick="go('tournaments')">📚 Історія турнірів</button>
     </div>
   </div>
@@ -163,7 +214,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
     <div class="grid2 grid2-m">
       <div><label>Формат за замовчуванням</label>
         <select id="ev-mode">
-          <option value="elimination">Олімпійська сітка (Elimination)</option>
+          <option value="elimination">Олімпійська сітка + Репешаж WKF</option>
           <option value="round-robin">Round-Robin (Колова)</option>
         </select>
       </div>
@@ -184,9 +235,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
       <button class="btn btn-p" onclick="snapshotActiveToRegistry()">📸 Зберегти поточний стан в історію</button>
     </div>
   </div>
-
   <div id="tours-list" style="display:flex;flex-direction:column;gap:10px"></div>
-
   <div id="tour-detail" class="hidden glass" style="padding:14px;display:flex;flex-direction:column;gap:12px">
     <div class="row" style="justify-content:space-between">
       <div>
@@ -218,43 +267,37 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 <main id="v-brackets" class="hidden wrap" style="display:flex;flex-direction:column;gap:14px">
   <div class="glass" style="padding:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
     <div>
-      <div style="font-size:11px;font-weight:900;color:#a5b4fc;text-transform:uppercase">Турнірний модуль</div>
-      <h2 style="font-size:20px;font-weight:900">Учасники, категорії, сітки та round-robin</h2>
+      <div style="font-size:11px;font-weight:900;color:#a5b4fc;text-transform:uppercase">Sportdata / uventex сітка · Репешаж WKF · Автозапис</div>
+      <h2 style="font-size:20px;font-weight:900">Сітки, репешаж, фінал та round-robin</h2>
     </div>
     <div class="row">
       <select id="b-tour-select" onchange="switchTournamentFromBrackets(this.value)" style="width:auto;min-width:210px"></select>
       <button class="btn" onclick="go('event')">📝 Даний турнір</button>
+      <button class="btn btn-a" onclick="go('winners')">🏆 Переможці</button>
       <select id="t-18-20" onchange="T.preferU21=(this.value==='u21');saveT();renderBrackets()" style="width:auto">
         <option value="seniors">18–20 років: Дорослі (Seniors)</option>
         <option value="u21">18–20 років: Молодь (U21)</option>
       </select>
-      <button class="btn btn-g" onclick="buildAllCategories('elimination')">⚡ Сітка (Elimination)</button>
-      <button class="btn btn-a" onclick="buildAllCategories('round-robin')">🔁 Round-Robin (Колова)</button>
-      <button class="btn btn-p" onclick="go('secretary')">🎛 До пульта секретаря</button>
-      <button class="btn" onclick="clearTournament()">🗑 Очистити турнір</button>
+      <button class="btn btn-g" onclick="buildAllCategories('elimination')">⚡ Сітка + Репешаж</button>
+      <button class="btn btn-a" onclick="buildAllCategories('round-robin')">🔁 Round-Robin</button>
+      <button class="btn btn-p" onclick="go('secretary')">🎛 Пульт</button>
+      <button class="btn" onclick="clearTournament()">🗑 Очистити</button>
     </div>
   </div>
 
   <div class="glass" style="padding:14px;display:flex;flex-direction:column;gap:12px">
     <div class="row" style="justify-content:space-between">
       <div>
-        <div style="font-size:11px;font-weight:900;color:#34d399;text-transform:uppercase">Авторозклад турніру</div>
-        <div style="font-size:16px;font-weight:900">Розподіл сіток та категорій по татамі</div>
+        <div style="font-size:11px;font-weight:900;color:#34d399;text-transform:uppercase">Авторозклад (попередні → репешаж → фінал)</div>
+        <div style="font-size:16px;font-weight:900">Розподіл боїв по татамі</div>
       </div>
       <div class="row">
-        <label style="margin:0;align-self:center">К-сть татамі:</label>
         <select id="sched-tatami-count" style="width:auto;min-width:95px">
-          <option value="1">1 татамі</option>
-          <option value="2" selected>2 татамі</option>
-          <option value="3">3 татамі</option>
-          <option value="4">4 татамі</option>
-          <option value="5">5 татамі</option>
-          <option value="6">6 татамі</option>
-          <option value="7">7 татамі</option>
-          <option value="8">8 татамі</option>
+          <option value="1">1 татамі</option><option value="2" selected>2 татамі</option><option value="3">3 татамі</option><option value="4">4 татамі</option>
+          <option value="5">5 татамі</option><option value="6">6 татамі</option><option value="7">7 татамі</option><option value="8">8 татамі</option>
         </select>
-        <button class="btn btn-g" onclick="generateTatamiSchedule()">🗓 Розписати турнір</button>
-        <button class="btn" onclick="clearTatamiSchedule()">✕ Очистити розклад</button>
+        <button class="btn btn-g" onclick="generateTatamiSchedule()">🗓 Розписати</button>
+        <button class="btn" onclick="clearTatamiSchedule()">✕ Очистити</button>
       </div>
     </div>
     <div id="sched-view"></div>
@@ -262,7 +305,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 
   <div id="b-active-bar" class="hidden glass" style="padding:12px 14px;border:2px solid #10b981;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
     <div>
-      <div style="font-size:11px;font-weight:900;color:#34d399">Активний бій на татамі</div>
+      <div style="font-size:11px;font-weight:900;color:#34d399">Активний бій (автозапис + репешаж увімкнено)</div>
       <div id="b-active-txt" style="font-size:15px;font-weight:900"></div>
     </div>
     <div class="row">
@@ -298,9 +341,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
   </div>
 
   <div class="glass" style="padding:14px">
-    <div class="row" style="justify-content:space-between;margin-bottom:8px">
-      <div style="font-weight:900">Список учасників (<span id="a-count">0</span>)</div>
-    </div>
+    <div style="font-weight:900;margin-bottom:8px">Список учасників (<span id="a-count">0</span>)</div>
     <div style="overflow-x:auto">
       <table class="tbl">
         <thead><tr><th>Учасник</th><th>Стать</th><th>Дисципліна</th><th>Вік</th><th>Вага</th><th>Клуб</th><th>Категорія</th><th></th></tr></thead>
@@ -311,7 +352,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 
   <div id="cat-section" class="glass" style="padding:14px">
     <div class="row" style="justify-content:space-between;margin-bottom:10px">
-      <div style="font-weight:900;font-size:16px">Категорії, сітки та round-robin <span id="cat-summary" class="badge">0 кат.</span></div>
+      <div style="font-weight:900;font-size:16px">Візуальна сітка категорії <span id="cat-summary" class="badge">0 кат.</span></div>
       <div class="row" style="gap:6px">
         <select id="cat-filter-disc" onchange="renderBrackets()" style="width:auto;padding:6px 10px;font-size:11px">
           <option value="all">Усі дисципліни</option>
@@ -329,13 +370,9 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 
 <!-- TV -->
 <main id="v-tv" class="hidden" style="flex:1;display:flex;flex-direction:column;min-height:calc(100vh - 52px)">
-  <div id="tv-sen" class="sen-overlay hidden">
-    <div id="ts-text" class="sen-text">AKA SENSHU</div>
-  </div>
+  <div id="tv-sen" class="sen-overlay hidden"><div id="ts-text" class="sen-text">AKA SENSHU</div></div>
   <div id="tv-award" class="award-banner hidden"></div>
-  <div id="tv-pen" class="pen-overlay hidden">
-    <div id="tp-text" class="pen-text">AKA CHUI 1</div>
-  </div>
+  <div id="tv-pen" class="pen-overlay hidden"><div id="tp-text" class="pen-text">AKA CHUI 1</div></div>
   <div id="tv-grid" class="tv-arena">
     <div class="aka">
       <div class="aka-head">
@@ -358,165 +395,82 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
     <div id="tv-t" class="mono" style="font-size:clamp(2.8rem,7vw,4.6rem);font-weight:900">02:00</div>
     <div id="tv-win" class="hidden senshu" style="font-size:clamp(1.1rem,3vw,1.8rem);padding:8px 16px"></div>
   </div>
-
-  <!-- Flash -->
   <div id="tv-flash" class="overlay hidden">
     <div id="fl-single" style="display:flex;flex-direction:column;align-items:center;justify-content:center">
       <div id="fl-side" style="font-size:clamp(2rem,5vw,3.5rem);font-weight:900">AKA</div>
       <div id="fl-sc" style="font-size:clamp(3.2rem,10vw,7.5rem);font-weight:900;line-height:1;margin:8px 0">YUKO · +1</div>
       <div id="fl-j" style="font-size:clamp(1.2rem,3vw,2rem);font-weight:800;background:rgba(0,0,0,.35);padding:10px 22px;border-radius:16px">J1, J2</div>
-      <div style="margin-top:14px;font-size:14px;font-weight:700;opacity:.85">Очікування підтвердження секретаря</div>
     </div>
     <div id="fl-split" class="split-row hidden">
-      <div class="split-half split-aka">
-        <div style="font-size:clamp(1.8rem,4.5vw,3.2rem);font-weight:900;letter-spacing:1px">AKA</div>
-        <div id="fl-aka-sc" style="font-size:clamp(2.6rem,7.2vw,5.6rem);font-weight:900;line-height:1.05;margin:8px 0">IPPON · +3</div>
-        <div id="fl-aka-j" class="split-pill-aka">J4, J2</div>
-        <div class="split-wait">Очікування підтвердження секретаря</div>
-      </div>
-      <div class="split-half split-ao">
-        <div style="font-size:clamp(1.8rem,4.5vw,3.2rem);font-weight:900;letter-spacing:1px">AO</div>
-        <div id="fl-ao-sc" style="font-size:clamp(2.6rem,7.2vw,5.6rem);font-weight:900;line-height:1.05;margin:8px 0">IPPON · +3</div>
-        <div id="fl-ao-j" class="split-pill-ao">J3, J2</div>
-        <div class="split-wait">Очікування підтвердження секретаря</div>
-      </div>
+      <div class="split-half split-aka"><div style="font-size:clamp(1.8rem,4.5vw,3.2rem);font-weight:900">AKA</div><div id="fl-aka-sc" style="font-size:clamp(2.6rem,7.2vw,5.6rem);font-weight:900">IPPON · +3</div><div id="fl-aka-j" class="split-pill-aka">J4, J2</div></div>
+      <div class="split-half split-ao"><div style="font-size:clamp(1.8rem,4.5vw,3.2rem);font-weight:900">AO</div><div id="fl-ao-sc" style="font-size:clamp(2.6rem,7.2vw,5.6rem);font-weight:900">IPPON · +3</div><div id="fl-ao-j" class="split-pill-ao">J3, J2</div></div>
     </div>
   </div>
-
-  <!-- Hantai -->
   <div id="tv-han" class="overlay hidden" style="background:rgba(2,6,23,.96)">
-    <div id="th-title" style="font-size:clamp(3rem,10vw,7rem);font-weight:900;color:#facc15;letter-spacing:4px">HANTAI</div>
+    <div id="th-title" style="font-size:clamp(3rem,10vw,7rem);font-weight:900;color:#facc15">HANTAI</div>
     <div class="row" style="gap:24px;margin:20px 0">
-      <div style="padding:16px 32px;border-radius:22px;background:rgba(220,38,38,.25);border:2px solid #ef4444">
-        <div style="font-size:20px;font-weight:900;color:#f87171">AKA</div>
-        <div id="th-aka" class="mono" style="font-size:clamp(3rem,8vw,5.5rem);font-weight:900">0</div>
-      </div>
+      <div style="padding:16px 32px;border-radius:22px;background:rgba(220,38,38,.25);border:2px solid #ef4444"><div style="font-size:20px;font-weight:900;color:#f87171">AKA</div><div id="th-aka" class="mono" style="font-size:clamp(3rem,8vw,5.5rem);font-weight:900">0</div></div>
       <div style="font-size:40px;font-weight:900;color:#64748b">:</div>
-      <div style="padding:16px 32px;border-radius:22px;background:rgba(37,99,235,.25);border:2px solid #3b82f6">
-        <div style="font-size:20px;font-weight:900;color:#60a5fa">AO</div>
-        <div id="th-ao" class="mono" style="font-size:clamp(3rem,8vw,5.5rem);font-weight:900">0</div>
-      </div>
+      <div style="padding:16px 32px;border-radius:22px;background:rgba(37,99,235,.25);border:2px solid #3b82f6"><div style="font-size:20px;font-weight:900;color:#60a5fa">AO</div><div id="th-ao" class="mono" style="font-size:clamp(3rem,8vw,5.5rem);font-weight:900">0</div></div>
     </div>
     <div id="th-sub" style="font-size:18px;font-weight:700;color:#cbd5e1">Очікування голосів суддів (J1–J4)</div>
   </div>
-
-  <!-- Winner Fullscreen Overlay -->
   <div id="tv-win-ov" class="overlay hidden" style="z-index:70">
-    <div id="wo-side" style="font-size:clamp(5.5rem,20vw,15rem);font-weight:900;line-height:.95;color:#fff;text-shadow:0 12px 36px rgba(0,0,0,.45)">AO</div>
+    <div id="wo-side" style="font-size:clamp(5.5rem,20vw,15rem);font-weight:900;line-height:.95;color:#fff">AO</div>
     <div style="font-size:clamp(2.2rem,7vw,5.5rem);font-weight:900;letter-spacing:4px;color:#fde047;margin:8px 0 18px">WINNER</div>
-    <div id="wo-sub" style="font-size:clamp(1.2rem,3.2vw,2.1rem);font-weight:800;background:rgba(0,0,0,.35);padding:10px 26px;border-radius:16px;border:1px solid rgba(255,255,255,.25)"></div>
+    <div id="wo-sub" style="font-size:clamp(1.2rem,3.2vw,2.1rem);font-weight:800;background:rgba(0,0,0,.35);padding:10px 26px;border-radius:16px"></div>
   </div>
 </main>
 
 <!-- SECRETARY -->
 <main id="v-sec" class="hidden wrap" style="display:flex;flex-direction:column;gap:14px">
   <div class="glass" style="padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
-    <span style="font-size:11px;font-weight:900;color:#94a3b8;text-transform:uppercase;letter-spacing:.6px">Статус суддів</span>
+    <span style="font-size:11px;font-weight:900;color:#94a3b8;text-transform:uppercase">Статус суддів</span>
     <div class="row">
-      <button id="jstat-j1" class="jstat off" type="button" onclick="toast('Суддя 1: офлайн')"><span class="jdot"></span>Суддя 1</button>
-      <button id="jstat-j2" class="jstat off" type="button" onclick="toast('Суддя 2: офлайн')"><span class="jdot"></span>Суддя 2</button>
-      <button id="jstat-j3" class="jstat off" type="button" onclick="toast('Суддя 3: офлайн')"><span class="jdot"></span>Суддя 3</button>
-      <button id="jstat-j4" class="jstat off" type="button" onclick="toast('Суддя 4: офлайн')"><span class="jdot"></span>Суддя 4</button>
+      <button id="jstat-j1" class="jstat off" type="button"><span class="jdot"></span>Суддя 1</button>
+      <button id="jstat-j2" class="jstat off" type="button"><span class="jdot"></span>Суддя 2</button>
+      <button id="jstat-j3" class="jstat off" type="button"><span class="jdot"></span>Суддя 3</button>
+      <button id="jstat-j4" class="jstat off" type="button"><span class="jdot"></span>Суддя 4</button>
     </div>
   </div>
-
   <div id="s-pend" class="hidden glass" style="padding:14px;border:2px solid #facc15;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
-    <div>
-      <div style="font-size:11px;font-weight:900;color:#facc15">Збіг / одночасні оцінки</div>
-      <div id="s-pend-txt" style="font-size:22px;font-weight:900"></div>
-    </div>
-    <div id="s-pend-btns" class="row">
-      <button class="btn btn-g" onclick="okPend()">✓ Зарахувати</button>
-      <button class="btn" onclick="noPend()">✕ Відхилити</button>
-    </div>
+    <div><div style="font-size:11px;font-weight:900;color:#facc15">Збіг / одночасні оцінки</div><div id="s-pend-txt" style="font-size:22px;font-weight:900"></div></div>
+    <div id="s-pend-btns" class="row"><button class="btn btn-g" onclick="okPend()">✓ Зарахувати</button><button class="btn" onclick="noPend()">✕ Відхилити</button></div>
   </div>
-
   <div id="s-han" class="hidden glass" style="padding:14px;border:2px solid #f59e0b;display:flex;flex-direction:column;gap:10px">
-    <div class="row" style="justify-content:space-between">
-      <div>
-        <div style="font-size:11px;font-weight:900;color:#fbbf24">Рішення суддів (WKF)</div>
-        <div id="s-han-st" style="font-size:18px;font-weight:900"></div>
-      </div>
-      <button id="s-han-x" class="btn" onclick="cancelHan()">✕ Скасувати</button>
-    </div>
-    <div class="row">
-      <button id="b-han" class="btn btn-a" onclick="startHan()">⚖ HANTAI</button>
-      <button id="b-fin" class="btn btn-v hidden" onclick="trigFin()">⚡ FINAL DECISION</button>
-      <div id="s-fin-pick" class="row hidden">
-        <button class="btn btn-r" onclick="finWin('aka')">WINNER AKA</button>
-        <button class="btn btn-b" onclick="finWin('ao')">WINNER AO</button>
-      </div>
-    </div>
+    <div class="row" style="justify-content:space-between"><div><div style="font-size:11px;font-weight:900;color:#fbbf24">Рішення суддів (WKF)</div><div id="s-han-st" style="font-size:18px;font-weight:900"></div></div><button id="s-han-x" class="btn" onclick="cancelHan()">✕ Скасувати</button></div>
+    <div class="row"><button id="b-han" class="btn btn-a" onclick="startHan()">⚖ HANTAI</button><button id="b-fin" class="btn btn-v hidden" onclick="trigFin()">⚡ FINAL DECISION</button><div id="s-fin-pick" class="row hidden"><button class="btn btn-r" onclick="finWin('aka')">WINNER AKA</button><button class="btn btn-b" onclick="finWin('ao')">WINNER AO</button></div></div>
   </div>
-
   <div class="glass" style="padding:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
     <div class="row">
       <div id="s-t" class="mono" style="font-size:36px;font-weight:900">02:00</div>
       <button id="s-tbtn" class="btn btn-p" onclick="togT()">▶ Старт</button>
       <button class="btn" onclick="rst()">↺ Скинути</button>
       <button id="s-swap" class="btn btn-a" onclick="swapSides()">⇄ Поміняти сторони</button>
-      <button class="btn" onclick="go('brackets')">🥋 Сітки</button>
+      <button class="btn" onclick="go('brackets')">🥋 Сітка</button>
+      <button class="btn btn-a" onclick="go('winners')">🏆 Переможці</button>
     </div>
     <div class="row">
-      <button class="btn" onclick="adjT(-10)">-10с</button>
-      <button class="btn" onclick="adjT(-1)">-1с</button>
-      <button class="btn" onclick="adjT(1)">+1с</button>
-      <button class="btn" onclick="adjT(10)">+10с</button>
-      <input id="e-m" type="number" min="0" max="59" placeholder="хв" style="width:52px;text-align:center">
-      <span>:</span>
-      <input id="e-s" type="number" min="0" max="59" placeholder="с" style="width:52px;text-align:center">
-      <button class="btn btn-p" onclick="setCustomT()">OK</button>
+      <button class="btn" onclick="adjT(-10)">-10с</button><button class="btn" onclick="adjT(-1)">-1с</button><button class="btn" onclick="adjT(1)">+1с</button><button class="btn" onclick="adjT(10)">+10с</button>
+      <input id="e-m" type="number" min="0" max="59" placeholder="хв" style="width:52px;text-align:center"><span>:</span><input id="e-s" type="number" min="0" max="59" placeholder="с" style="width:52px;text-align:center"><button class="btn btn-p" onclick="setCustomT()">OK</button>
     </div>
-    <div class="row">
-      <button class="btn" onclick="setDur(60)">1:00</button>
-      <button class="btn" onclick="setDur(90)">1:30</button>
-      <button class="btn" onclick="setDur(120)">2:00</button>
-      <button class="btn" onclick="setDur(180)">3:00</button>
-    </div>
+    <div class="row"><button class="btn" onclick="setDur(60)">1:00</button><button class="btn" onclick="setDur(90)">1:30</button><button class="btn" onclick="setDur(120)">2:00</button><button class="btn" onclick="setDur(180)">3:00</button></div>
   </div>
-
   <div class="grid2 grid2-m">
     <div class="glass" style="padding:14px;border-color:rgba(239,68,68,.45);display:flex;flex-direction:column;gap:10px">
-      <div class="row" style="justify-content:space-between">
-        <input id="s-aka-n" value="AKA" onchange="updN()" style="flex:1;color:#f87171;text-transform:uppercase">
-        <div id="s-aka-sc" class="mono" style="font-size:34px;font-weight:900">0</div>
-      </div>
-      <div class="grid3" style="grid-template-columns:repeat(3,1fr);gap:8px">
-        <button class="btn btn-r" onclick="addS('aka',1)">+1 YUKO</button>
-        <button class="btn btn-r" onclick="addS('aka',2)">+2 WAZA-ARI</button>
-        <button class="btn btn-r" onclick="addS('aka',3)">+3 IPPON</button>
-      </div>
-      <div class="grid2">
-        <button class="btn" onclick="addS('aka',-1)">-1 бал</button>
-        <button id="s-aka-sen" class="btn btn-a" onclick="togSen('aka')">★ SENSHU</button>
-      </div>
+      <div class="row" style="justify-content:space-between"><input id="s-aka-n" value="AKA" onchange="updN()" style="flex:1;color:#f87171;text-transform:uppercase"><div id="s-aka-sc" class="mono" style="font-size:34px;font-weight:900">0</div></div>
+      <div class="grid3" style="grid-template-columns:repeat(3,1fr);gap:8px"><button class="btn btn-r" onclick="addS('aka',1)">+1 YUKO</button><button class="btn btn-r" onclick="addS('aka',2)">+2 WAZA-ARI</button><button class="btn btn-r" onclick="addS('aka',3)">+3 IPPON</button></div>
+      <div class="grid2"><button class="btn" onclick="addS('aka',-1)">-1 бал</button><button id="s-aka-sen" class="btn btn-a" onclick="togSen('aka')">★ SENSHU</button></div>
       <div id="s-aka-p" class="grid5"></div>
-      <div class="grid2">
-        <button class="btn btn-k" onclick="setDQ('aka','KIKEN')">KIKEN</button>
-        <button class="btn btn-sh" onclick="setDQ('aka','SHIKAKU')">SHIKAKU</button>
-      </div>
+      <div class="grid2"><button class="btn btn-k" onclick="setDQ('aka','KIKEN')">KIKEN</button><button class="btn btn-sh" onclick="setDQ('aka','SHIKAKU')">SHIKAKU</button></div>
       <button class="btn btn-g" onclick="setWin('aka')">🏆 ПЕРЕМОГА AKA · WINNER</button>
     </div>
-
     <div class="glass" style="padding:14px;border-color:rgba(59,130,246,.45);display:flex;flex-direction:column;gap:10px">
-      <div class="row" style="justify-content:space-between">
-        <input id="s-ao-n" value="AO" onchange="updN()" style="flex:1;color:#60a5fa;text-transform:uppercase">
-        <div id="s-ao-sc" class="mono" style="font-size:34px;font-weight:900">0</div>
-      </div>
-      <div class="grid3" style="grid-template-columns:repeat(3,1fr);gap:8px">
-        <button class="btn btn-b" onclick="addS('ao',1)">+1 YUKO</button>
-        <button class="btn btn-b" onclick="addS('ao',2)">+2 WAZA-ARI</button>
-        <button class="btn btn-b" onclick="addS('ao',3)">+3 IPPON</button>
-      </div>
-      <div class="grid2">
-        <button class="btn" onclick="addS('ao',-1)">-1 бал</button>
-        <button id="s-ao-sen" class="btn btn-a" onclick="togSen('ao')">★ SENSHU</button>
-      </div>
+      <div class="row" style="justify-content:space-between"><input id="s-ao-n" value="AO" onchange="updN()" style="flex:1;color:#60a5fa;text-transform:uppercase"><div id="s-ao-sc" class="mono" style="font-size:34px;font-weight:900">0</div></div>
+      <div class="grid3" style="grid-template-columns:repeat(3,1fr);gap:8px"><button class="btn btn-b" onclick="addS('ao',1)">+1 YUKO</button><button class="btn btn-b" onclick="addS('ao',2)">+2 WAZA-ARI</button><button class="btn btn-b" onclick="addS('ao',3)">+3 IPPON</button></div>
+      <div class="grid2"><button class="btn" onclick="addS('ao',-1)">-1 бал</button><button id="s-ao-sen" class="btn btn-a" onclick="togSen('ao')">★ SENSHU</button></div>
       <div id="s-ao-p" class="grid5"></div>
-      <div class="grid2">
-        <button class="btn btn-k" onclick="setDQ('ao','KIKEN')">KIKEN</button>
-        <button class="btn btn-sh" onclick="setDQ('ao','SHIKAKU')">SHIKAKU</button>
-      </div>
+      <div class="grid2"><button class="btn btn-k" onclick="setDQ('ao','KIKEN')">KIKEN</button><button class="btn btn-sh" onclick="setDQ('ao','SHIKAKU')">SHIKAKU</button></div>
       <button class="btn btn-g" onclick="setWin('ao')">🏆 ПЕРЕМОГА AO · WINNER</button>
     </div>
   </div>
@@ -524,11 +478,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 
 <!-- JUDGE -->
 <main id="v-j" class="hidden" style="flex:1;display:flex;flex-direction:column;gap:10px;padding:12px;max-width:560px;width:100%;margin:0 auto;min-height:calc(100vh - 52px)">
-  <div style="text-align:center">
-    <div id="j-title" style="font-size:20px;font-weight:900">Суддя J1</div>
-    <div style="font-size:12px;color:#94a3b8">Збіг 2+ суддів за 1.5 с показує оцінку на ТВ</div>
-  </div>
-
+  <div style="text-align:center"><div id="j-title" style="font-size:20px;font-weight:900">Суддя J1</div><div style="font-size:12px;color:#94a3b8">Збіг 2+ суддів за 1.5 с показує оцінку на ТВ</div></div>
   <div id="j-norm" class="grid2" style="flex:1">
     <div style="display:flex;flex-direction:column;gap:10px">
       <div style="text-align:center;font-weight:900;color:#f87171">AKA</div>
@@ -543,10 +493,8 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
       <button id="jb-ao-3" class="jbtn" style="background:linear-gradient(#1d4ed8,#172554)" onclick="vote('ao',3)"><span style="font-size:26px">IPPON</span><small>+3 бали</small></button>
     </div>
   </div>
-
   <div id="j-last" class="glass" style="text-align:center;padding:9px;font-size:12px;font-weight:700;color:#cbd5e1">Очікування натискання...</div>
   <button id="j-rst" class="btn" style="padding:12px;font-size:14px" onclick="cancelVote()">↺ Скинути мій голос</button>
-
   <div id="j-han" class="hidden" style="flex:1;display:flex;flex-direction:column;gap:12px">
     <div style="text-align:center;font-size:26px;font-weight:900;color:#facc15">HANTAI</div>
     <div class="grid2" style="flex:1">
@@ -561,7 +509,8 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 const ROLES=[
   ['tv','Головне табло (TV)','Екран арени'],
   ['secretary','Пульт секретаря','Таймер і рішення'],
-  ['brackets','Сітки та учасники','Категорії й round-robin'],
+  ['brackets','Сітка Sportdata / Репешаж','Клікабельна сітка + автозапис'],
+  ['winners','Переможці категорій','Окремий протокол / QR'],
   ['tournaments','Історія всіх турнірів','Архів, сітки й розклади'],
   ['event','Даний турнір','Реєстрація та налаштування'],
   ['j1','Суддя 1 (J1)','Пульт телефону'],
@@ -578,116 +527,48 @@ const JUDGES=['J1','J2','J3','J4'];
 const TOURNAMENT_CATEGORIES={
   M:{
     kata:[
-      {id:'KATA_MALE_6',label:'KATA MALE 6 YEARS',ageMin:6,ageMax:6},
-      {id:'KATA_MALE_7',label:'KATA MALE 7 YEARS',ageMin:7,ageMax:7},
-      {id:'KATA_MALE_8',label:'KATA MALE 8 YEARS',ageMin:8,ageMax:8},
-      {id:'KATA_MALE_9',label:'KATA MALE 9 YEARS',ageMin:9,ageMax:9},
-      {id:'KATA_MALE_10',label:'KATA MALE 10 YEARS',ageMin:10,ageMax:10},
-      {id:'KATA_MALE_11',label:'KATA MALE 11 YEARS',ageMin:11,ageMax:11},
-      {id:'KATA_MALE_12_13',label:'KATA MALE 12-13 YEARS',ageMin:12,ageMax:13},
-      {id:'CADET_KATA_M',label:'CADET KATA MALE',ageMin:14,ageMax:15},
-      {id:'JUNIOR_KATA_M',label:'JUNIOR KATA MALE',ageMin:16,ageMax:17},
-      {id:'U21_KATA_M',label:'U21 KATA MALE',ageMin:18,ageMax:20},
+      {id:'KATA_MALE_6',label:'KATA MALE 6 YEARS',ageMin:6,ageMax:6},{id:'KATA_MALE_7',label:'KATA MALE 7 YEARS',ageMin:7,ageMax:7},
+      {id:'KATA_MALE_8',label:'KATA MALE 8 YEARS',ageMin:8,ageMax:8},{id:'KATA_MALE_9',label:'KATA MALE 9 YEARS',ageMin:9,ageMax:9},
+      {id:'KATA_MALE_10',label:'KATA MALE 10 YEARS',ageMin:10,ageMax:10},{id:'KATA_MALE_11',label:'KATA MALE 11 YEARS',ageMin:11,ageMax:11},
+      {id:'KATA_MALE_12_13',label:'KATA MALE 12-13 YEARS',ageMin:12,ageMax:13},{id:'CADET_KATA_M',label:'CADET KATA MALE',ageMin:14,ageMax:15},
+      {id:'JUNIOR_KATA_M',label:'JUNIOR KATA MALE',ageMin:16,ageMax:17},{id:'U21_KATA_M',label:'U21 KATA MALE',ageMin:18,ageMax:20},
       {id:'MALE_KATA',label:'MALE KATA',ageMin:16,ageMax:99}
     ],
-    phantom:[
-      {id:'PHANTOM_M_6',label:'KUMITE PHANTOM MALE 6 YEARS',ageMin:6,ageMax:6},
-      {id:'PHANTOM_M_7',label:'KUMITE PHANTOM MALE 7 YEARS',ageMin:7,ageMax:7}
-    ],
+    phantom:[{id:'PHANTOM_M_6',label:'KUMITE PHANTOM MALE 6 YEARS',ageMin:6,ageMax:6},{id:'PHANTOM_M_7',label:'KUMITE PHANTOM MALE 7 YEARS',ageMin:7,ageMax:7}],
     kumite:[
-      {id:'KUMITE_M_7_23',label:'KUMITE MALE 7 YEARS -23 KG',ageMin:7,ageMax:7,maxKg:23},
-      {id:'KUMITE_M_7_26',label:'KUMITE MALE 7 YEARS -26 KG',ageMin:7,ageMax:7,maxKg:26},
-      {id:'KUMITE_M_7_26P',label:'KUMITE MALE 7 YEARS 26+ KG',ageMin:7,ageMax:7,minPlusKg:26},
-      {id:'KUMITE_M_8_27',label:'KUMITE MALE 8 YEARS -27 KG',ageMin:8,ageMax:8,maxKg:27},
-      {id:'KUMITE_M_8_30',label:'KUMITE MALE 8 YEARS -30 KG',ageMin:8,ageMax:8,maxKg:30},
-      {id:'KUMITE_M_8_30P',label:'KUMITE MALE 8 YEARS 30+ KG',ageMin:8,ageMax:8,minPlusKg:30},
-      {id:'KUMITE_M_9_29',label:'KUMITE MALE 9 YEARS -29 KG',ageMin:9,ageMax:9,maxKg:29},
-      {id:'KUMITE_M_9_33',label:'KUMITE MALE 9 YEARS -33 KG',ageMin:9,ageMax:9,maxKg:33},
-      {id:'KUMITE_M_9_33P',label:'KUMITE MALE 9 YEARS 33+ KG',ageMin:9,ageMax:9,minPlusKg:33},
-      {id:'KUMITE_M_10_11_30',label:'KUMITE MALE 10-11 YEARS -30 KG',ageMin:10,ageMax:11,maxKg:30},
-      {id:'KUMITE_M_10_11_34',label:'KUMITE MALE 10-11 YEARS -34 KG',ageMin:10,ageMax:11,maxKg:34},
-      {id:'KUMITE_M_10_11_39',label:'KUMITE MALE 10-11 YEARS -39 KG',ageMin:10,ageMax:11,maxKg:39},
-      {id:'KUMITE_M_10_11_44',label:'KUMITE MALE 10-11 YEARS -44 KG',ageMin:10,ageMax:11,maxKg:44},
-      {id:'KUMITE_M_10_11_44P',label:'KUMITE MALE 10-11 YEARS 44+ KG',ageMin:10,ageMax:11,minPlusKg:44},
-      {id:'KUMITE_M_12_13_40',label:'KUMITE MALE 12-13 YEARS -40 KG',ageMin:12,ageMax:13,maxKg:40},
-      {id:'KUMITE_M_12_13_45',label:'KUMITE MALE 12-13 YEARS -45 KG',ageMin:12,ageMax:13,maxKg:45},
-      {id:'KUMITE_M_12_13_50',label:'KUMITE MALE 12-13 YEARS -50 KG',ageMin:12,ageMax:13,maxKg:50},
-      {id:'KUMITE_M_12_13_55',label:'KUMITE MALE 12-13 YEARS -55 KG',ageMin:12,ageMax:13,maxKg:55},
-      {id:'KUMITE_M_12_13_55P',label:'KUMITE MALE 12-13 YEARS 55+ KG',ageMin:12,ageMax:13,minPlusKg:55},
-      {id:'CADET_KUMITE_M_52',label:'CADET KUMITE MALE -52 KG',ageMin:14,ageMax:15,maxKg:52},
-      {id:'CADET_KUMITE_M_57',label:'CADET KUMITE MALE -57 KG',ageMin:14,ageMax:15,maxKg:57},
-      {id:'CADET_KUMITE_M_63',label:'CADET KUMITE MALE -63 KG',ageMin:14,ageMax:15,maxKg:63},
-      {id:'CADET_KUMITE_M_70',label:'CADET KUMITE MALE -70 KG',ageMin:14,ageMax:15,maxKg:70},
-      {id:'CADET_KUMITE_M_70P',label:'CADET KUMITE MALE 70+ KG',ageMin:14,ageMax:15,minPlusKg:70},
-      {id:'JUNIOR_KUMITE_M_55',label:'JUNIOR KUMITE MALE -55 KG',ageMin:16,ageMax:17,maxKg:55},
-      {id:'JUNIOR_KUMITE_M_61',label:'JUNIOR KUMITE MALE -61 KG',ageMin:16,ageMax:17,maxKg:61},
-      {id:'JUNIOR_KUMITE_M_68',label:'JUNIOR KUMITE MALE -68 KG',ageMin:16,ageMax:17,maxKg:68},
-      {id:'JUNIOR_KUMITE_M_76',label:'JUNIOR KUMITE MALE -76 KG',ageMin:16,ageMax:17,maxKg:76},
-      {id:'JUNIOR_KUMITE_M_76P',label:'JUNIOR KUMITE MALE 76+ KG',ageMin:16,ageMax:17,minPlusKg:76},
-      {id:'U21_KUMITE_M_60',label:'U21 KUMITE MALE -60 KG',ageMin:18,ageMax:20,maxKg:60},
-      {id:'U21_KUMITE_M_67',label:'U21 KUMITE MALE -67 KG',ageMin:18,ageMax:20,maxKg:67},
-      {id:'U21_KUMITE_M_75',label:'U21 KUMITE MALE -75 KG',ageMin:18,ageMax:20,maxKg:75},
-      {id:'U21_KUMITE_M_84',label:'U21 KUMITE MALE -84 KG',ageMin:18,ageMax:20,maxKg:84},
-      {id:'U21_KUMITE_M_84P',label:'U21 KUMITE MALE 84+ KG',ageMin:18,ageMax:20,minPlusKg:84},
-      {id:'MALE_KUMITE_60',label:'MALE KUMITE -60 KG',ageMin:18,ageMax:99,maxKg:60},
-      {id:'MALE_KUMITE_67',label:'MALE KUMITE -67 KG',ageMin:18,ageMax:99,maxKg:67},
-      {id:'MALE_KUMITE_75',label:'MALE KUMITE -75 KG',ageMin:18,ageMax:99,maxKg:75},
-      {id:'MALE_KUMITE_84',label:'MALE KUMITE -84 KG',ageMin:18,ageMax:99,maxKg:84},
-      {id:'MALE_KUMITE_84P',label:'MALE KUMITE 84+ KG',ageMin:18,ageMax:99,minPlusKg:84}
+      {id:'KUMITE_M_7_23',label:'KUMITE MALE 7 YEARS -23 KG',ageMin:7,ageMax:7,maxKg:23},{id:'KUMITE_M_7_26',label:'KUMITE MALE 7 YEARS -26 KG',ageMin:7,ageMax:7,maxKg:26},{id:'KUMITE_M_7_26P',label:'KUMITE MALE 7 YEARS 26+ KG',ageMin:7,ageMax:7,minPlusKg:26},
+      {id:'KUMITE_M_8_27',label:'KUMITE MALE 8 YEARS -27 KG',ageMin:8,ageMax:8,maxKg:27},{id:'KUMITE_M_8_30',label:'KUMITE MALE 8 YEARS -30 KG',ageMin:8,ageMax:8,maxKg:30},{id:'KUMITE_M_8_30P',label:'KUMITE MALE 8 YEARS 30+ KG',ageMin:8,ageMax:8,minPlusKg:30},
+      {id:'KUMITE_M_9_29',label:'KUMITE MALE 9 YEARS -29 KG',ageMin:9,ageMax:9,maxKg:29},{id:'KUMITE_M_9_33',label:'KUMITE MALE 9 YEARS -33 KG',ageMin:9,ageMax:9,maxKg:33},{id:'KUMITE_M_9_33P',label:'KUMITE MALE 9 YEARS 33+ KG',ageMin:9,ageMax:9,minPlusKg:33},
+      {id:'KUMITE_M_10_11_30',label:'KUMITE MALE 10-11 YEARS -30 KG',ageMin:10,ageMax:11,maxKg:30},{id:'KUMITE_M_10_11_34',label:'KUMITE MALE 10-11 YEARS -34 KG',ageMin:10,ageMax:11,maxKg:34},{id:'KUMITE_M_10_11_39',label:'KUMITE MALE 10-11 YEARS -39 KG',ageMin:10,ageMax:11,maxKg:39},{id:'KUMITE_M_10_11_44',label:'KUMITE MALE 10-11 YEARS -44 KG',ageMin:10,ageMax:11,maxKg:44},{id:'KUMITE_M_10_11_44P',label:'KUMITE MALE 10-11 YEARS 44+ KG',ageMin:10,ageMax:11,minPlusKg:44},
+      {id:'KUMITE_M_12_13_40',label:'KUMITE MALE 12-13 YEARS -40 KG',ageMin:12,ageMax:13,maxKg:40},{id:'KUMITE_M_12_13_45',label:'KUMITE MALE 12-13 YEARS -45 KG',ageMin:12,ageMax:13,maxKg:45},{id:'KUMITE_M_12_13_50',label:'KUMITE MALE 12-13 YEARS -50 KG',ageMin:12,ageMax:13,maxKg:50},{id:'KUMITE_M_12_13_55',label:'KUMITE MALE 12-13 YEARS -55 KG',ageMin:12,ageMax:13,maxKg:55},{id:'KUMITE_M_12_13_55P',label:'KUMITE MALE 12-13 YEARS 55+ KG',ageMin:12,ageMax:13,minPlusKg:55},
+      {id:'CADET_KUMITE_M_52',label:'CADET KUMITE MALE -52 KG',ageMin:14,ageMax:15,maxKg:52},{id:'CADET_KUMITE_M_57',label:'CADET KUMITE MALE -57 KG',ageMin:14,ageMax:15,maxKg:57},{id:'CADET_KUMITE_M_63',label:'CADET KUMITE MALE -63 KG',ageMin:14,ageMax:15,maxKg:63},{id:'CADET_KUMITE_M_70',label:'CADET KUMITE MALE -70 KG',ageMin:14,ageMax:15,maxKg:70},{id:'CADET_KUMITE_M_70P',label:'CADET KUMITE MALE 70+ KG',ageMin:14,ageMax:15,minPlusKg:70},
+      {id:'JUNIOR_KUMITE_M_55',label:'JUNIOR KUMITE MALE -55 KG',ageMin:16,ageMax:17,maxKg:55},{id:'JUNIOR_KUMITE_M_61',label:'JUNIOR KUMITE MALE -61 KG',ageMin:16,ageMax:17,maxKg:61},{id:'JUNIOR_KUMITE_M_68',label:'JUNIOR KUMITE MALE -68 KG',ageMin:16,ageMax:17,maxKg:68},{id:'JUNIOR_KUMITE_M_76',label:'JUNIOR KUMITE MALE -76 KG',ageMin:16,ageMax:17,maxKg:76},{id:'JUNIOR_KUMITE_M_76P',label:'JUNIOR KUMITE MALE 76+ KG',ageMin:16,ageMax:17,minPlusKg:76},
+      {id:'U21_KUMITE_M_60',label:'U21 KUMITE MALE -60 KG',ageMin:18,ageMax:20,maxKg:60},{id:'U21_KUMITE_M_67',label:'U21 KUMITE MALE -67 KG',ageMin:18,ageMax:20,maxKg:67},{id:'U21_KUMITE_M_75',label:'U21 KUMITE MALE -75 KG',ageMin:18,ageMax:20,maxKg:75},{id:'U21_KUMITE_M_84',label:'U21 KUMITE MALE -84 KG',ageMin:18,ageMax:20,maxKg:84},{id:'U21_KUMITE_M_84P',label:'U21 KUMITE MALE 84+ KG',ageMin:18,ageMax:20,minPlusKg:84},
+      {id:'MALE_KUMITE_60',label:'MALE KUMITE -60 KG',ageMin:18,ageMax:99,maxKg:60},{id:'MALE_KUMITE_67',label:'MALE KUMITE -67 KG',ageMin:18,ageMax:99,maxKg:67},{id:'MALE_KUMITE_75',label:'MALE KUMITE -75 KG',ageMin:18,ageMax:99,maxKg:75},{id:'MALE_KUMITE_84',label:'MALE KUMITE -84 KG',ageMin:18,ageMax:99,maxKg:84},{id:'MALE_KUMITE_84P',label:'MALE KUMITE 84+ KG',ageMin:18,ageMax:99,minPlusKg:84}
     ]
   },
   F:{
     kata:[
-      {id:'KATA_FEMALE_6_7',label:'KATA FEMALE 6-7 YEARS',ageMin:6,ageMax:7},
-      {id:'KATA_FEMALE_8_9',label:'KATA FEMALE 8-9 YEARS',ageMin:8,ageMax:9},
-      {id:'KATA_FEMALE_10_11',label:'KATA FEMALE 10-11 YEARS',ageMin:10,ageMax:11},
-      {id:'KATA_FEMALE_12_13',label:'KATA FEMALE 12-13 YEARS',ageMin:12,ageMax:13},
-      {id:'CADET_KATA_F',label:'CADET KATA FEMALE',ageMin:14,ageMax:15},
-      {id:'JUNIOR_KATA_F',label:'JUNIOR KATA FEMALE',ageMin:16,ageMax:17},
-      {id:'U21_KATA_F',label:'U21 KATA FEMALE',ageMin:18,ageMax:20},
-      {id:'FEMALE_KATA',label:'FEMALE KATA',ageMin:16,ageMax:99}
+      {id:'KATA_FEMALE_6_7',label:'KATA FEMALE 6-7 YEARS',ageMin:6,ageMax:7},{id:'KATA_FEMALE_8_9',label:'KATA FEMALE 8-9 YEARS',ageMin:8,ageMax:9},
+      {id:'KATA_FEMALE_10_11',label:'KATA FEMALE 10-11 YEARS',ageMin:10,ageMax:11},{id:'KATA_FEMALE_12_13',label:'KATA FEMALE 12-13 YEARS',ageMin:12,ageMax:13},
+      {id:'CADET_KATA_F',label:'CADET KATA FEMALE',ageMin:14,ageMax:15},{id:'JUNIOR_KATA_F',label:'JUNIOR KATA FEMALE',ageMin:16,ageMax:17},
+      {id:'U21_KATA_F',label:'U21 KATA FEMALE',ageMin:18,ageMax:20},{id:'FEMALE_KATA',label:'FEMALE KATA',ageMin:16,ageMax:99}
     ],
-    phantom:[
-      {id:'PHANTOM_F_6',label:'KUMITE PHANTOM FEMALE 6 YEARS',ageMin:6,ageMax:6},
-      {id:'PHANTOM_F_7',label:'KUMITE PHANTOM FEMALE 7 YEARS',ageMin:7,ageMax:7}
-    ],
+    phantom:[{id:'PHANTOM_F_6',label:'KUMITE PHANTOM FEMALE 6 YEARS',ageMin:6,ageMax:6},{id:'PHANTOM_F_7',label:'KUMITE PHANTOM FEMALE 7 YEARS',ageMin:7,ageMax:7}],
     kumite:[
-      {id:'KUMITE_F_7_22',label:'KUMITE FEMALE 7 YEARS -22 KG',ageMin:7,ageMax:7,maxKg:22},
-      {id:'KUMITE_F_7_22P',label:'KUMITE FEMALE 7 YEARS 22+ KG',ageMin:7,ageMax:7,minPlusKg:22},
-      {id:'KUMITE_F_8_9_25',label:'KUMITE FEMALE 8-9 YEARS -25 KG',ageMin:8,ageMax:9,maxKg:25},
-      {id:'KUMITE_F_8_9_29',label:'KUMITE FEMALE 8-9 YEARS -29 KG',ageMin:8,ageMax:9,maxKg:29},
-      {id:'KUMITE_F_8_9_29P',label:'KUMITE FEMALE 8-9 YEARS 29+ KG',ageMin:8,ageMax:9,minPlusKg:29},
-      {id:'KUMITE_F_10_11_33',label:'KUMITE FEMALE 10-11 YEARS -33 KG',ageMin:10,ageMax:11,maxKg:33},
-      {id:'KUMITE_F_10_11_39',label:'KUMITE FEMALE 10-11 YEARS -39 KG',ageMin:10,ageMax:11,maxKg:39},
-      {id:'KUMITE_F_10_11_39P',label:'KUMITE FEMALE 10-11 YEARS 39+ KG',ageMin:10,ageMax:11,minPlusKg:39},
-      {id:'KUMITE_F_12_13_42',label:'KUMITE FEMALE 12-13 YEARS -42 KG',ageMin:12,ageMax:13,maxKg:42},
-      {id:'KUMITE_F_12_13_47',label:'KUMITE FEMALE 12-13 YEARS -47 KG',ageMin:12,ageMax:13,maxKg:47},
-      {id:'KUMITE_F_12_13_52',label:'KUMITE FEMALE 12-13 YEARS -52 KG',ageMin:12,ageMax:13,maxKg:52},
-      {id:'KUMITE_F_12_13_52P',label:'KUMITE FEMALE 12-13 YEARS 52+ KG',ageMin:12,ageMax:13,minPlusKg:52},
-      {id:'CADET_KUMITE_F_47',label:'CADET KUMITE FEMALE -47 KG',ageMin:14,ageMax:15,maxKg:47},
-      {id:'CADET_KUMITE_F_54',label:'CADET KUMITE FEMALE -54 KG',ageMin:14,ageMax:15,maxKg:54},
-      {id:'CADET_KUMITE_F_61',label:'CADET KUMITE FEMALE -61 KG',ageMin:14,ageMax:15,maxKg:61},
-      {id:'CADET_KUMITE_F_61P',label:'CADET KUMITE FEMALE 61+ KG',ageMin:14,ageMax:15,minPlusKg:61},
-      {id:'JUNIOR_KUMITE_F_48',label:'JUNIOR KUMITE FEMALE -48 KG',ageMin:16,ageMax:17,maxKg:48},
-      {id:'JUNIOR_KUMITE_F_53',label:'JUNIOR KUMITE FEMALE -53 KG',ageMin:16,ageMax:17,maxKg:53},
-      {id:'JUNIOR_KUMITE_F_59',label:'JUNIOR KUMITE FEMALE -59 KG',ageMin:16,ageMax:17,maxKg:59},
-      {id:'JUNIOR_KUMITE_F_66',label:'JUNIOR KUMITE FEMALE -66 KG',ageMin:16,ageMax:17,maxKg:66},
-      {id:'JUNIOR_KUMITE_F_66P',label:'JUNIOR KUMITE FEMALE 66+ KG',ageMin:16,ageMax:17,minPlusKg:66},
-      {id:'U21_KUMITE_F_50',label:'U21 KUMITE FEMALE -50 KG',ageMin:18,ageMax:20,maxKg:50},
-      {id:'U21_KUMITE_F_55',label:'U21 KUMITE FEMALE -55 KG',ageMin:18,ageMax:20,maxKg:55},
-      {id:'U21_KUMITE_F_61',label:'U21 KUMITE FEMALE -61 KG',ageMin:18,ageMax:20,maxKg:61},
-      {id:'U21_KUMITE_F_68',label:'U21 KUMITE FEMALE -68 KG',ageMin:18,ageMax:20,maxKg:68},
-      {id:'U21_KUMITE_F_68P',label:'U21 KUMITE FEMALE 68+ KG',ageMin:18,ageMax:20,minPlusKg:68},
-      {id:'FEMALE_KUMITE_50',label:'FEMALE KUMITE -50 KG',ageMin:18,ageMax:99,maxKg:50},
-      {id:'FEMALE_KUMITE_55',label:'FEMALE KUMITE -55 KG',ageMin:18,ageMax:99,maxKg:55},
-      {id:'FEMALE_KUMITE_61',label:'FEMALE KUMITE -61 KG',ageMin:18,ageMax:99,maxKg:61},
-      {id:'FEMALE_KUMITE_68',label:'FEMALE KUMITE -68 KG',ageMin:18,ageMax:99,maxKg:68},
-      {id:'FEMALE_KUMITE_68P',label:'FEMALE KUMITE 68+ KG',ageMin:18,ageMax:99,minPlusKg:68}
+      {id:'KUMITE_F_7_22',label:'KUMITE FEMALE 7 YEARS -22 KG',ageMin:7,ageMax:7,maxKg:22},{id:'KUMITE_F_7_22P',label:'KUMITE FEMALE 7 YEARS 22+ KG',ageMin:7,ageMax:7,minPlusKg:22},
+      {id:'KUMITE_F_8_9_25',label:'KUMITE FEMALE 8-9 YEARS -25 KG',ageMin:8,ageMax:9,maxKg:25},{id:'KUMITE_F_8_9_29',label:'KUMITE FEMALE 8-9 YEARS -29 KG',ageMin:8,ageMax:9,maxKg:29},{id:'KUMITE_F_8_9_29P',label:'KUMITE FEMALE 8-9 YEARS 29+ KG',ageMin:8,ageMax:9,minPlusKg:29},
+      {id:'KUMITE_F_10_11_33',label:'KUMITE FEMALE 10-11 YEARS -33 KG',ageMin:10,ageMax:11,maxKg:33},{id:'KUMITE_F_10_11_39',label:'KUMITE FEMALE 10-11 YEARS -39 KG',ageMin:10,ageMax:11,maxKg:39},{id:'KUMITE_F_10_11_39P',label:'KUMITE FEMALE 10-11 YEARS 39+ KG',ageMin:10,ageMax:11,minPlusKg:39},
+      {id:'KUMITE_F_12_13_42',label:'KUMITE FEMALE 12-13 YEARS -42 KG',ageMin:12,ageMax:13,maxKg:42},{id:'KUMITE_F_12_13_47',label:'KUMITE FEMALE 12-13 YEARS -47 KG',ageMin:12,ageMax:13,maxKg:47},{id:'KUMITE_F_12_13_52',label:'KUMITE FEMALE 12-13 YEARS -52 KG',ageMin:12,ageMax:13,maxKg:52},{id:'KUMITE_F_12_13_52P',label:'KUMITE FEMALE 12-13 YEARS 52+ KG',ageMin:12,ageMax:13,minPlusKg:52},
+      {id:'CADET_KUMITE_F_47',label:'CADET KUMITE FEMALE -47 KG',ageMin:14,ageMax:15,maxKg:47},{id:'CADET_KUMITE_F_54',label:'CADET KUMITE FEMALE -54 KG',ageMin:14,ageMax:15,maxKg:54},{id:'CADET_KUMITE_F_61',label:'CADET KUMITE FEMALE -61 KG',ageMin:14,ageMax:15,maxKg:61},{id:'CADET_KUMITE_F_61P',label:'CADET KUMITE FEMALE 61+ KG',ageMin:14,ageMax:15,minPlusKg:61},
+      {id:'JUNIOR_KUMITE_F_48',label:'JUNIOR KUMITE FEMALE -48 KG',ageMin:16,ageMax:17,maxKg:48},{id:'JUNIOR_KUMITE_F_53',label:'JUNIOR KUMITE FEMALE -53 KG',ageMin:16,ageMax:17,maxKg:53},{id:'JUNIOR_KUMITE_F_59',label:'JUNIOR KUMITE FEMALE -59 KG',ageMin:16,ageMax:17,maxKg:59},{id:'JUNIOR_KUMITE_F_66',label:'JUNIOR KUMITE FEMALE -66 KG',ageMin:16,ageMax:17,maxKg:66},{id:'JUNIOR_KUMITE_F_66P',label:'JUNIOR KUMITE FEMALE 66+ KG',ageMin:16,ageMax:17,minPlusKg:66},
+      {id:'U21_KUMITE_F_50',label:'U21 KUMITE FEMALE -50 KG',ageMin:18,ageMax:20,maxKg:50},{id:'U21_KUMITE_F_55',label:'U21 KUMITE FEMALE -55 KG',ageMin:18,ageMax:20,maxKg:55},{id:'U21_KUMITE_F_61',label:'U21 KUMITE FEMALE -61 KG',ageMin:18,ageMax:20,maxKg:61},{id:'U21_KUMITE_F_68',label:'U21 KUMITE FEMALE -68 KG',ageMin:18,ageMax:20,maxKg:68},{id:'U21_KUMITE_F_68P',label:'U21 KUMITE FEMALE 68+ KG',ageMin:18,ageMax:20,minPlusKg:68},
+      {id:'FEMALE_KUMITE_50',label:'FEMALE KUMITE -50 KG',ageMin:18,ageMax:99,maxKg:50},{id:'FEMALE_KUMITE_55',label:'FEMALE KUMITE -55 KG',ageMin:18,ageMax:99,maxKg:55},{id:'FEMALE_KUMITE_61',label:'FEMALE KUMITE -61 KG',ageMin:18,ageMax:99,maxKg:61},{id:'FEMALE_KUMITE_68',label:'FEMALE KUMITE -68 KG',ageMin:18,ageMax:99,maxKg:68},{id:'FEMALE_KUMITE_68P',label:'FEMALE KUMITE 68+ KG',ageMin:18,ageMax:99,minPlusKg:68}
     ]
   }
 };
 
-let role='hub',tid='tatami1',burl=location.href.split('?')[0].split('#')[0],fb='',bc=null,ti=null,fbT=null,hbT=null,ac=null,lastBeep='',lastFlashSoundKey='',lastClearTs=0,pubSeq=0,penSeq=0,senSeq=0,selectedTourId='',hanVoteTs=0,storageWarned=false;
+let role='hub',tid='tatami1',burl=location.href.split('?')[0].split('#')[0],fb='',bc=null,ti=null,fbT=null,hbT=null,ac=null,lastBeep='',lastFlashSoundKey='',lastClearTs=0,pubSeq=0,penSeq=0,senSeq=0,selectedTourId='',hanVoteTs=0,storageWarned=false,lastAutoRecordedBoutKey='';
 try{tid=localStorage.getItem('wkf_tid')||tid;burl=localStorage.getItem('wkf_url')||burl;fb=localStorage.getItem('wkf_fb')||'';}catch(e){}
 let S={aka:{n:'AKA',s:0,sn:false,p:0},ao:{n:'AO',s:0,sn:false,p:0},swap:false,t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,award:null,penAlert:null,senAlert:null,pendingWin:null,win:null,han:{on:false,fin:false,v:{},round:0},online:{},upd:0,clearTs:0,boutRef:null};
 let T={athletes:[],categories:{},activeCat:'',preferU21:false,schedule:null};
@@ -697,81 +578,21 @@ try{const rx=localStorage.getItem('wkf_tours_reg');if(rx)REG=Object.assign({acti
 const $=id=>document.getElementById(id);
 const escAttr=s=>String(s??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 const fmt=s=>{const v=Math.max(0,Math.ceil(s));return String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0');};
-function curSec(st=S){
-  if(st.t&&st.t.run&&typeof st.t.endAt==='number')return Math.max(0,(st.t.endAt-Date.now())/1000);
-  return Math.max(0,Number(st.t?.sec??120));
-}
+function curSec(st=S){if(st.t&&st.t.run&&typeof st.t.endAt==='number')return Math.max(0,(st.t.endAt-Date.now())/1000);return Math.max(0,Number(st.t?.sec??120));}
 function toast(m){const e=$('toast');e.textContent=m;e.classList.remove('hidden');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.add('hidden'),2600);}
-function ensureAudio(){
-  try{
-    if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();
-    if(ac.state==='suspended')ac.resume().catch(()=>{});
-  }catch(e){}
-}
-function beep(f=880,d=.14){
-  try{
-    ensureAudio();if(!ac)return;
-    const o=ac.createOscillator(),g=ac.createGain();
-    o.frequency.value=f;o.connect(g);g.connect(ac.destination);o.start();
-    g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.stop(ac.currentTime+d);
-  }catch(e){}
-}
-function playTone(freq,startOffset,dur,vol=0.36){
-  if(!ac)return;
-  const t0=ac.currentTime+startOffset,o1=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain();
-  o1.type='triangle';o2.type='sine';o1.frequency.setValueAtTime(freq,t0);o2.frequency.setValueAtTime(freq*2,t0);
-  const g2=ac.createGain();g2.gain.setValueAtTime(0.28,t0);
-  g.gain.setValueAtTime(0.001,t0);g.gain.linearRampToValueAtTime(vol,t0+0.012);
-  g.gain.setValueAtTime(vol,t0+Math.max(0.02,dur-0.035));g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
-  o1.connect(g);o2.connect(g2);g2.connect(g);g.connect(ac.destination);
-  o1.start(t0);o2.start(t0);o1.stop(t0+dur+0.015);o2.stop(t0+dur+0.015);
-}
+function ensureAudio(){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume().catch(()=>{});}catch(e){}}
+function beep(f=880,d=.14){try{ensureAudio();if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.stop(ac.currentTime+d);}catch(e){}}
+function playTone(freq,startOffset,dur,vol=0.36){if(!ac)return;const t0=ac.currentTime+startOffset,o1=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain();o1.type='triangle';o2.type='sine';o1.frequency.setValueAtTime(freq,t0);o2.frequency.setValueAtTime(freq*2,t0);const g2=ac.createGain();g2.gain.setValueAtTime(0.28,t0);g.gain.setValueAtTime(0.001,t0);g.gain.linearRampToValueAtTime(vol,t0+0.012);g.gain.setValueAtTime(vol,t0+Math.max(0.02,dur-0.035));g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);o1.connect(g);o2.connect(g2);g2.connect(g);g.connect(ac.destination);o1.start(t0);o2.start(t0);o1.stop(t0+dur+0.015);o2.stop(t0+dur+0.015);}
 function beep15(){try{ensureAudio();if(!ac)return;playTone(880,0,0.17,0.45);playTone(880,0.28,0.17,0.45);}catch(e){}}
 function beepEnd(){try{ensureAudio();if(!ac)return;playTone(880,0,0.85,0.48);}catch(e){}}
-function buzzMatch(){
-  try{
-    ensureAudio();if(!ac)return;
-    const now=ac.currentTime,dur=0.35,comp=ac.createDynamicsCompressor();
-    comp.threshold.setValueAtTime(-18,now);comp.knee.setValueAtTime(10,now);comp.ratio.setValueAtTime(12,now);
-    const master=ac.createGain();master.gain.setValueAtTime(0.001,now);master.gain.linearRampToValueAtTime(1.0,now+0.012);
-    master.gain.setValueAtTime(1.0,now+dur-0.07);master.gain.exponentialRampToValueAtTime(0.001,now+dur);
-    comp.connect(master);master.connect(ac.destination);
-    [[440,'sawtooth',0.45],[880,'square',0.38],[1320,'triangle',0.30]].forEach(([f,type,vol])=>{
-      const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,now);g.gain.setValueAtTime(vol,now);
-      o.connect(g);g.connect(comp);o.start(now);o.stop(now+dur+0.02);
-    });
-  }catch(e){}
-}
+function buzzMatch(){try{ensureAudio();if(!ac)return;const now=ac.currentTime,dur=0.35,comp=ac.createDynamicsCompressor();comp.threshold.setValueAtTime(-18,now);comp.knee.setValueAtTime(10,now);comp.ratio.setValueAtTime(12,now);const master=ac.createGain();master.gain.setValueAtTime(0.001,now);master.gain.linearRampToValueAtTime(1.0,now+0.012);master.gain.setValueAtTime(1.0,now+dur-0.07);master.gain.exponentialRampToValueAtTime(0.001,now+dur);comp.connect(master);master.connect(ac.destination);[[440,'sawtooth',0.45],[880,'square',0.38],[1320,'triangle',0.30]].forEach(([f,type,vol])=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,now);g.gain.setValueAtTime(vol,now);o.connect(g);g.connect(comp);o.start(now);o.stop(now+dur+0.02);});}catch(e){}}
 function swapSides(){S.swap=!S.swap;pubState();toast(S.swap?'Сторони на ТВ: AO зліва · AKA справа':'Сторони на ТВ: AKA зліва · AO справа');}
-function normPend(p){
-  if(!p||typeof p!=='object')return null;
-  if(p.mode==='split'){
-    const a=p.aka?{side:'aka',pts:Number(p.aka.pts)||1,j:Array.isArray(p.aka.j)?p.aka.j.slice():[],ts:p.aka.ts||0}:null;
-    const b=p.ao?{side:'ao',pts:Number(p.ao.pts)||1,j:Array.isArray(p.ao.j)?p.ao.j.slice():[],ts:p.ao.ts||0}:null;
-    return{mode:'split',aka:a,ao:b,ts:p.ts||0};
-  }
-  return{mode:'single',side:p.side,pts:Number(p.pts)||1,j:Array.isArray(p.j)?p.j.slice():[],ts:p.ts||0};
-}
-function normAward(a){
-  if(!a||typeof a!=='object')return null;const until=Number(a.until)||0;if(until<=Date.now())return null;
-  if(a.mode==='split')return{mode:'split',aka:a.aka?{pts:Number(a.aka.pts)||1}:null,ao:a.ao?{pts:Number(a.ao.pts)||1}:null,until};
-  return{mode:'single',side:a.side==='ao'?'ao':'aka',pts:Number(a.pts)||1,until};
-}
+function normPend(p){if(!p||typeof p!=='object')return null;if(p.mode==='split')return{mode:'split',aka:p.aka?{side:'aka',pts:Number(p.aka.pts)||1,j:Array.isArray(p.aka.j)?p.aka.j.slice():[],ts:p.aka.ts||0}:null,ao:p.ao?{side:'ao',pts:Number(p.ao.pts)||1,j:Array.isArray(p.ao.j)?p.ao.j.slice():[],ts:p.ao.ts||0}:null,ts:p.ts||0};return{mode:'single',side:p.side,pts:Number(p.pts)||1,j:Array.isArray(p.j)?p.j.slice():[],ts:p.ts||0};}
+function normAward(a){if(!a||typeof a!=='object')return null;const until=Number(a.until)||0;if(until<=Date.now())return null;if(a.mode==='split')return{mode:'split',aka:a.aka?{pts:Number(a.aka.pts)||1}:null,ao:a.ao?{pts:Number(a.ao.pts)||1}:null,until};return{mode:'single',side:a.side==='ao'?'ao':'aka',pts:Number(a.pts)||1,until};}
 function normPendingWin(pw){if(!pw||typeof pw!=='object')return null;const win=String(pw.win||'').trim(),at=Number(pw.at)||0;return win&&at>0?{win,at}:null;}
-function normPenAlert(p){
-  if(!p||typeof p!=='object')return null;const until=Number(p.until)||0;if(until<=Date.now())return null;
-  const code=String(p.code||'').toUpperCase();if(!PEN.includes(code)&&code!=='KIKEN'&&code!=='SHIKAKU')return null;
-  const side=p.side==='ao'?'ao':'aka';return{side,code,label:`${side.toUpperCase()} ${PEN_LABEL[code]||code}`,until,seq:Number(p.seq)||0};
-}
-function normSenAlert(s){
-  if(!s||typeof s!=='object')return null;const until=Number(s.until)||0;if(until<=Date.now())return null;
-  const side=s.side==='ao'?'ao':'aka';return{side,label:`${side.toUpperCase()} SENSHU`,until,seq:Number(s.seq)||0};
-}
-function cleanHanVotes(raw){
-  const out={};if(!raw||typeof raw!=='object')return out;
-  JUDGES.forEach(j=>{const v=raw[j];if(v==='aka'||v==='ao')out[j]=v;else if(v&&typeof v==='object'&&(v.side==='aka'||v.side==='ao'))out[j]=v.side;});
-  return out;
-}
+function normPenAlert(p){if(!p||typeof p!=='object')return null;const until=Number(p.until)||0;if(until<=Date.now())return null;const code=String(p.code||'').toUpperCase();if(!PEN.includes(code)&&code!=='KIKEN'&&code!=='SHIKAKU')return null;const side=p.side==='ao'?'ao':'aka';return{side,code,label:`${side.toUpperCase()} ${PEN_LABEL[code]||code}`,until,seq:Number(p.seq)||0};}
+function normSenAlert(s){if(!s||typeof s!=='object')return null;const until=Number(s.until)||0;if(until<=Date.now())return null;const side=s.side==='ao'?'ao':'aka';return{side,label:`${side.toUpperCase()} SENSHU`,until,seq:Number(s.seq)||0};}
+function cleanHanVotes(raw){const out={};if(!raw||typeof raw!=='object')return out;JUDGES.forEach(j=>{const v=raw[j];if(v==='aka'||v==='ao')out[j]=v;else if(v&&typeof v==='object'&&(v.side==='aka'||v.side==='ao'))out[j]=v.side;});return out;}
 function normState(d){
   const m=Object.assign({aka:{n:'AKA',s:0,sn:false,p:0},ao:{n:'AO',s:0,sn:false,p:0},swap:false,t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,award:null,penAlert:null,senAlert:null,pendingWin:null,win:null,han:{on:false,fin:false,v:{},round:0},online:{},upd:0,clearTs:0,boutRef:null},d||{});
   m.aka=Object.assign({n:'AKA',s:0,sn:false,p:0},m.aka||{});m.ao=Object.assign({n:'AO',s:0,sn:false,p:0},m.ao||{});
@@ -791,637 +612,400 @@ function checkGapWin(awardUntil=0){
     else if(!S.win){S.win=winLabel;S.pendingWin=null;beep(1250,.28);}
   }else{S.pendingWin=null;if(String(S.win||'').includes('8+ GAP'))S.win=null;}
 }
-function flushPendingWinIfReady(){
-  const pw=normPendingWin(S.pendingWin);if(!pw)return false;
-  if(Boolean(normAward(S.award))||Date.now()<pw.at)return false;
-  S.pendingWin=null;S.win=pw.win;S.t.run=false;S.t.endAt=null;beep(1250,.28);return true;
-}
+function flushPendingWinIfReady(){const pw=normPendingWin(S.pendingWin);if(!pw||Boolean(normAward(S.award))||Date.now()<pw.at)return false;S.pendingWin=null;S.win=pw.win;S.t.run=false;S.t.endAt=null;beep(1250,.28);return true;}
 function fbBase(){return fb.replace(/\/$/,'');}
 function isJudgeOnline(j){const ts=Number(S.online?.[j]||0);return ts>0&&(Date.now()-ts<=6500);}
-function renderJudgePresence(){
-  JUDGES.forEach((j,i)=>{
-    const k=j.toLowerCase(),el=$('jstat-'+k);if(!el)return;
-    const on=isJudgeOnline(k);el.className='jstat '+(on?'on':'off');
-    el.innerHTML=`<span class="jdot"></span>Суддя ${i+1}${on?' · онлайн':''}`;
-    el.onclick=()=>toast(`Суддя ${i+1}: ${on?'онлайн':'офлайн'}`);
-  });
-}
-function sendPresence(){
-  if(!role.startsWith('j'))return;const ts=Date.now();S.online=S.online||{};S.online[role]=ts;
-  try{localStorage.setItem('wkf_s_'+tid,JSON.stringify(S));}catch(e){}
-  try{if(bc)bc.postMessage({kind:'presence',judge:role,ts});}catch(e){}
-  if(fb)fetch(`${fbBase()}/wkf/${tid}/presence/${role}.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(ts)}).catch(()=>{});
-  renderJudgePresence();
-}
+function renderJudgePresence(){JUDGES.forEach((j,i)=>{const k=j.toLowerCase(),el=$('jstat-'+k);if(!el)return;const on=isJudgeOnline(k);el.className='jstat '+(on?'on':'off');el.innerHTML=`<span class="jdot"></span>Суддя ${i+1}${on?' · онлайн':''}`;});}
+function sendPresence(){if(!role.startsWith('j'))return;const ts=Date.now();S.online=S.online||{};S.online[role]=ts;try{localStorage.setItem('wkf_s_'+tid,JSON.stringify(S));}catch(e){}try{if(bc)bc.postMessage({kind:'presence',judge:role,ts});}catch(e){}if(fb)fetch(`${fbBase()}/wkf/${tid}/presence/${role}.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(ts)}).catch(()=>{});renderJudgePresence();}
 function acceptRemotePresence(obj){if(!obj||typeof obj!=='object')return;S.online=Object.assign({},S.online||{},obj);renderJudgePresence();}
-function sideEntries(side,now){
-  const clearTs=S.clearTs||0,locked=!!S.pend;
-  const list=Object.entries(S.v||{}).filter(([_,e])=>{if(!e||e.side!==side)return false;if(clearTs&&(e.ts||0)<=clearTs)return false;if(locked)return true;return now-(e.ts||0)<=1500;}).sort((a,b)=>(a[1].ts||0)-(b[1].ts||0));
-  if(locked&&S.pend){
-    const prevJ=S.pend.mode==='split'?(S.pend[side]?.j||[]):(S.pend.side===side?(S.pend.j||[]):[]);
-    if(prevJ.length>list.length){const have=new Set(list.map(([k])=>k));prevJ.forEach(k=>{if(!have.has(k))list.push([k,{side,pts:S.pend.mode==='split'?S.pend[side]?.pts:S.pend.pts,ts:S.pend.ts||0}]);});}
-  }
-  return list;
-}
-function resolveSidePts(entries,fallbackPts){
-  const counts={};(entries||[]).forEach(([_,e])=>{const p=Number(e?.pts);if(p>=1&&p<=3)counts[p]=(counts[p]||0)+1;});
-  let bestPts=0,bestCnt=0;[1,2,3].forEach(p=>{const c=counts[p]||0;if(c>bestCnt||(c>0&&c===bestCnt&&p>bestPts)){bestCnt=c;bestPts=p;}});
-  return bestPts>0?bestPts:(Number(fallbackPts)||1);
-}
-function sideMatch(side,now){
-  const entries=sideEntries(side,now);if(entries.length<2)return null;
-  const last=entries[entries.length-1][1];
-  const prevPts=S.pend?(S.pend.mode==='split'?S.pend[side]?.pts:(S.pend.side===side?S.pend.pts:null)):null;
-  return{side,pts:resolveSidePts(entries,prevPts),j:entries.map(([k])=>k),ts:last.ts};
-}
-function detectPendingFromVotes(){
-  const now=Date.now(),akaM=sideMatch('aka',now),aoM=sideMatch('ao',now);
-  if(akaM&&aoM)return normPend({mode:'split',aka:akaM,ao:aoM,ts:S.pend?.ts||now});
-  if(akaM)return normPend({mode:'single',side:'aka',pts:akaM.pts,j:akaM.j,ts:S.pend?.ts||now});
-  if(aoM)return normPend({mode:'single',side:'ao',pts:aoM.pts,j:aoM.j,ts:S.pend?.ts||now});
-  return S.pend?normPend(S.pend):null;
-}
-function pendEqual(a,b){if(!a&&!b)return true;if(!a||!b)return false;return JSON.stringify(a)===JSON.stringify(b);}
-function evaluateHantaiVotes(){
-  const h=S.han||{on:false,fin:false,v:{},round:0};if(!h.on||h.fin)return;
-  const hv=cleanHanVotes(h.v),votes=JUDGES.map(k=>hv[k]).filter(x=>x==='aka'||x==='ao');
-  const ak=votes.filter(x=>x==='aka').length,ao=votes.filter(x=>x==='ao').length;
-  if(votes.length>=4){
-    if(ak===ao){h.on=true;h.fin=true;}
-    else if(ak>ao){S.win=`AKA (HANTAI ${ak}-${ao})`;h.on=false;h.fin=false;beep(1100,.28);}
-    else{S.win=`AO (HANTAI ${ao}-${ak})`;h.on=false;h.fin=false;beep(1100,.28);}
-  }
-}
-function acceptRemoteHanVotes(hanObj){
-  if(!hanObj||typeof hanObj!=='object')return;
-  const incomingRound=Number(hanObj.round)||0,curRound=Number(S.han?.round)||0;
-  if(incomingRound<curRound&&S.han?.on)return;
-  const clean=cleanHanVotes(hanObj.v);
-  if(S.han?.on&&!S.han?.fin&&incomingRound===curRound)S.han.v=Object.assign({},clean,S.han.v||{});
-  else{S.han.round=Math.max(curRound,incomingRound);S.han.v=clean;}
-  if(role==='secretary'||role==='tv'){const prevWin=S.win;evaluateHantaiVotes();if(S.win&&S.win!==prevWin)pubState();}
-  render();
-}
-function acceptRemoteState(d){
-  if(!d||!d.aka)return;const r=normState(d),prevClear=S.clearTs||0;
-  const keepPend=S.pend&&!r.pend&&(!r.clearTs||r.clearTs<=prevClear)?normPend(S.pend):r.pend;
-  const mergedV=Object.assign({},r.v||{}),mergedOnline=Object.assign({},S.online||{},r.online||{});
-  const prevHanRound=Number(S.han?.round)||0,remHanRound=Number(r.han?.round)||0;
-  let mergedHan=r.han;
-  if(r.han?.on&&!r.han?.fin&&remHanRound===prevHanRound)mergedHan=Object.assign({},r.han,{v:Object.assign({},r.han.v||{},S.han?.v||{})});
-  else if(S.han?.on&&!S.han?.fin&&prevHanRound>remHanRound)mergedHan=S.han;
-  S=r;S.han=mergedHan;S.pend=keepPend;S.v=mergedV;S.online=mergedOnline;checkGapWin();
-  if(S.pend){
-    const now=Date.now();
-    if(S.pend.mode==='split'){if(S.pend.aka)S.pend.aka.pts=resolveSidePts(sideEntries('aka',now),S.pend.aka.pts);if(S.pend.ao)S.pend.ao.pts=resolveSidePts(sideEntries('ao',now),S.pend.ao.pts);}
-    else S.pend.pts=resolveSidePts(sideEntries(S.pend.side,now),S.pend.pts);
-  }
-  if((S.clearTs||0)!==prevClear||(S.clearTs&&S.clearTs!==lastClearTs)){lastClearTs=S.clearTs||0;S.v={};S.pend=null;if($('j-last'))$('j-last').textContent='Очікування натискання...';}
-  if(role==='secretary'||role==='tv')evaluateHantaiVotes();
-  render();
-}
-function acceptRemoteVotes(votesObj){
-  const cleanV={},now=Date.now(),clearTs=S.clearTs||0,locked=!!S.pend;
-  if(votesObj&&typeof votesObj==='object')Object.entries(votesObj).forEach(([k,v])=>{if(v&&typeof v==='object'&&v.side&&(!clearTs||(v.ts||0)>clearTs)&&(locked||(now-(v.ts||0)<=1500)))cleanV[k]={side:v.side,pts:v.pts,ts:v.ts};});
-  S.v=Object.assign({},S.v||{},cleanV);
-  if(!locked)Object.keys(S.v).forEach(k=>{const e=S.v[k];if(!e||(clearTs&&(e.ts||0)<=clearTs)||(now-(e.ts||0)>1500))delete S.v[k];});
-  const detected=detectPendingFromVotes();
-  if(detected&&!pendEqual(detected,S.pend)){S.pend=detected;if(role==='secretary'||role.startsWith('j'))pubState();}
-  render();
-}
+function sideEntries(side,now){const clearTs=S.clearTs||0,locked=!!S.pend;const list=Object.entries(S.v||{}).filter(([_,e])=>{if(!e||e.side!==side)return false;if(clearTs&&(e.ts||0)<=clearTs)return false;if(locked)return true;return now-(e.ts||0)<=1500;}).sort((a,b)=>(a[1].ts||0)-(b[1].ts||0));return list;}
+function resolveSidePts(entries,fallbackPts){const counts={};(entries||[]).forEach(([_,e])=>{const p=Number(e?.pts);if(p>=1&&p<=3)counts[p]=(counts[p]||0)+1;});let bestPts=0,bestCnt=0;[1,2,3].forEach(p=>{const c=counts[p]||0;if(c>bestCnt||(c>0&&c===bestCnt&&p>bestPts)){bestCnt=c;bestPts=p;}});return bestPts>0?bestPts:(Number(fallbackPts)||1);}
+function sideMatch(side,now){const entries=sideEntries(side,now);if(entries.length<2)return null;const last=entries[entries.length-1][1];return{side,pts:resolveSidePts(entries,null),j:entries.map(([k])=>k),ts:last.ts};}
+function detectPendingFromVotes(){const now=Date.now(),akaM=sideMatch('aka',now),aoM=sideMatch('ao',now);if(akaM&&aoM)return normPend({mode:'split',aka:akaM,ao:aoM,ts:S.pend?.ts||now});if(akaM)return normPend({mode:'single',side:'aka',pts:akaM.pts,j:akaM.j,ts:S.pend?.ts||now});if(aoM)return normPend({mode:'single',side:'ao',pts:aoM.pts,j:aoM.j,ts:S.pend?.ts||now});return S.pend?normPend(S.pend):null;}
+function pendEqual(a,b){return JSON.stringify(a)===JSON.stringify(b);}
+function evaluateHantaiVotes(){const h=S.han||{on:false,fin:false,v:{},round:0};if(!h.on||h.fin)return;const hv=cleanHanVotes(h.v),votes=JUDGES.map(k=>hv[k]).filter(x=>x==='aka'||x==='ao');const ak=votes.filter(x=>x==='aka').length,ao=votes.filter(x=>x==='ao').length;if(votes.length>=4){if(ak===ao){h.on=true;h.fin=true;}else if(ak>ao){S.win=`AKA (HANTAI ${ak}-${ao})`;h.on=false;h.fin=false;beep(1100,.28);}else{S.win=`AO (HANTAI ${ao}-${ak})`;h.on=false;h.fin=false;beep(1100,.28);}}}
+function acceptRemoteHanVotes(hanObj){if(!hanObj||typeof hanObj!=='object')return;const clean=cleanHanVotes(hanObj.v);S.han.v=Object.assign({},clean,S.han.v||{});if(role==='secretary'||role==='tv'){const prevWin=S.win;evaluateHantaiVotes();if(S.win&&S.win!==prevWin)pubState();}render();}
+function acceptRemoteBrackets(data){if(!data||typeof data!=='object'||!data.categories)return;T=Object.assign({athletes:[],categories:{},activeCat:'',preferU21:false,schedule:null},data);try{localStorage.setItem('wkf_t_'+tid,JSON.stringify(T));}catch(e){}if(role==='brackets')renderBrackets();if(role==='winners')renderWinnersBoard();}
+function acceptRemoteState(d){if(!d||!d.aka)return;const r=normState(d),prevClear=S.clearTs||0;S=r;if((S.clearTs||0)!==prevClear||(S.clearTs&&S.clearTs!==lastClearTs)){lastClearTs=S.clearTs||0;S.v={};S.pend=null;}if(role==='secretary'||role==='tv')evaluateHantaiVotes();autoRecordBoutWinnerFromState();render();}
+function acceptRemoteVotes(votesObj){const now=Date.now(),clearTs=S.clearTs||0,cleanV={};if(votesObj&&typeof votesObj==='object')Object.entries(votesObj).forEach(([k,v])=>{if(v&&typeof v==='object'&&v.side&&(!clearTs||(v.ts||0)>clearTs)&&(!!S.pend||(now-(v.ts||0)<=1500)))cleanV[k]={side:v.side,pts:v.pts,ts:v.ts};});S.v=cleanV;const det=detectPendingFromVotes();if(det&&!pendEqual(det,S.pend)){S.pend=det;if(role==='secretary'||role.startsWith('j'))pubState();}render();}
 function sync(){
-  try{if(bc)bc.close();if(window.BroadcastChannel){bc=new BroadcastChannel('wkf_'+tid);bc.onmessage=e=>{if(!e.data)return;if(e.data.kind==='votes')acceptRemoteVotes(e.data.votes);else if(e.data.kind==='han_vote')acceptRemoteHanVotes({round:e.data.round,v:{[e.data.judge]:e.data.side}});else if(e.data.kind==='presence')acceptRemotePresence({[e.data.judge]:e.data.ts});else acceptRemoteState(e.data);};}}catch(e){bc=null;}
+  try{if(bc)bc.close();if(window.BroadcastChannel){bc=new BroadcastChannel('wkf_'+tid);bc.onmessage=e=>{if(!e.data)return;if(e.data.kind==='votes')acceptRemoteVotes(e.data.votes);else if(e.data.kind==='han_vote')acceptRemoteHanVotes({round:e.data.round,v:{[e.data.judge]:e.data.side}});else if(e.data.kind==='presence')acceptRemotePresence({[e.data.judge]:e.data.ts});else if(e.data.kind==='brackets')acceptRemoteBrackets(e.data.data);else acceptRemoteState(e.data);};}}catch(e){bc=null;}
   try{const x=localStorage.getItem('wkf_s_'+tid);if(x)acceptRemoteState(JSON.parse(x));}catch(e){}
   try{const tx=localStorage.getItem('wkf_t_'+tid);if(tx)T=Object.assign({athletes:[],categories:{},activeCat:'',preferU21:false,schedule:null},JSON.parse(tx));}catch(e){}
   $('sync-badge').textContent=fb?'● Хмара':'● Локально';
   clearInterval(fbT);
-  if(fb){
-    const c=fbBase();
-    const pullOnce=()=>{
-      fetch(`${c}/wkf/${tid}/state.json?t=${Date.now()}`,{cache:'no-store'}).then(r=>r.json()).then(d=>acceptRemoteState(d)).catch(()=>{});
-      fetch(`${c}/wkf/${tid}/votes.json?t=${Date.now()}`,{cache:'no-store'}).then(r=>r.json()).then(d=>acceptRemoteVotes(d)).catch(()=>{});
-      fetch(`${c}/wkf/${tid}/han.json?t=${Date.now()}`,{cache:'no-store'}).then(r=>r.json()).then(d=>acceptRemoteHanVotes(d)).catch(()=>{});
-      fetch(`${c}/wkf/${tid}/presence.json?t=${Date.now()}`,{cache:'no-store'}).then(r=>r.json()).then(d=>acceptRemotePresence(d)).catch(()=>{});
-    };
-    pullOnce();fbT=setInterval(pullOnce,250);
-  }
+  if(fb){const c=fbBase();const pullOnce=()=>{['state','votes','han','presence','brackets'].forEach(k=>fetch(`${c}/wkf/${tid}/${k}.json?t=${Date.now()}`,{cache:'no-store'}).then(r=>r.json()).then(d=>{if(k==='state')acceptRemoteState(d);else if(k==='votes')acceptRemoteVotes(d);else if(k==='han')acceptRemoteHanVotes(d);else if(k==='presence')acceptRemotePresence(d);else acceptRemoteBrackets(d);}).catch(()=>{}));};pullOnce();fbT=setInterval(pullOnce,350);}
 }
-function pubState(){
-  const seq=++pubSeq;S.upd=Date.now()+seq*0.001;
-  try{localStorage.setItem('wkf_s_'+tid,JSON.stringify(S));}catch(e){}
-  try{if(bc)bc.postMessage(S);}catch(e){}
-  if(fb){
-    const c=fbBase();
-    fetch(`${c}/wkf/${tid}/state.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(S)}).catch(()=>{});
-    if(S.han)fetch(`${c}/wkf/${tid}/han.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({round:Number(S.han.round)||0,v:cleanHanVotes(S.han.v)})}).catch(()=>{});
-  }
-  render();
-}
-function pubHantaiVote(j,side){
-  const round=Number(S.han?.round)||0;
-  try{localStorage.setItem('wkf_s_'+tid,JSON.stringify(S));}catch(e){}
-  try{if(bc)bc.postMessage({kind:'han_vote',judge:j,side,round});}catch(e){}
-  if(fb){
-    const c=fbBase();
-    fetch(`${c}/wkf/${tid}/han/round.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(round)}).catch(()=>{});
-    fetch(`${c}/wkf/${tid}/han/v/${j}.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(side)}).catch(()=>{});
-  }
-}
-function pubJudgeVote(j,entry){
-  S.v=S.v||{};if(entry)S.v[j]=entry;else delete S.v[j];
-  try{localStorage.setItem('wkf_s_'+tid,JSON.stringify(S));}catch(e){}
-  try{if(bc)bc.postMessage({kind:'votes',votes:S.v});}catch(e){}
-  if(fb)fetch(`${fbBase()}/wkf/${tid}/votes/${j}.json`,{method:entry?'PUT':'DELETE',headers:{'Content-Type':'application/json'},body:entry?JSON.stringify(entry):undefined}).catch(()=>{});
-  const detected=detectPendingFromVotes();
-  if(detected&&!pendEqual(detected,S.pend)){S.pend=detected;pubState();return;}
-  render();
-}
-function clearAllVotesRemote(){
-  S.v={};S.pend=null;S.clearTs=Date.now();lastClearTs=S.clearTs;lastFlashSoundKey='';
-  try{if(bc)bc.postMessage({kind:'votes',votes:{}});}catch(e){}
-  if(fb)fetch(`${fbBase()}/wkf/${tid}/votes.json`,{method:'DELETE'}).catch(()=>{});
-  if($('j-last'))$('j-last').textContent='Очікування натискання...';
-}
-function saveCfg(){
-  tid=$('c-tatami').value.trim()||'tatami1';burl=$('c-url').value.trim()||burl;fb=$('c-fb').value.trim();
-  try{localStorage.setItem('wkf_tid',tid);localStorage.setItem('wkf_url',burl);localStorage.setItem('wkf_fb',fb);}catch(e){}
-  try{const tx=localStorage.getItem('wkf_t_'+tid);T=tx?Object.assign({athletes:[],categories:{},activeCat:'',preferU21:false,schedule:null},JSON.parse(tx)):{athletes:[],categories:{},activeCat:'',preferU21:false,schedule:null};}catch(e){}
-  sync();hub();render();toast('Збережено');
-}
+function pubBrackets(){try{if(bc)bc.postMessage({kind:'brackets',data:T});}catch(e){}if(fb){const c=fbBase();fetch(`${c}/wkf/${tid}/brackets.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(T)}).catch(()=>{});fetch(`${c}/wkf/${tid}/winners.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(computeCategoryWinners())}).catch(()=>{});}}
+function pubState(){autoRecordBoutWinnerFromState();const seq=++pubSeq;S.upd=Date.now()+seq*0.001;try{localStorage.setItem('wkf_s_'+tid,JSON.stringify(S));}catch(e){}try{if(bc)bc.postMessage(S);}catch(e){}if(fb){const c=fbBase();fetch(`${c}/wkf/${tid}/state.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(S)}).catch(()=>{});}render();}
+function pubHantaiVote(j,side){const round=Number(S.han?.round)||0;try{if(bc)bc.postMessage({kind:'han_vote',judge:j,side,round});}catch(e){}if(fb){const c=fbBase();fetch(`${c}/wkf/${tid}/han/v/${j}.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(side)}).catch(()=>{});}}
+function pubJudgeVote(j,entry){S.v=S.v||{};if(entry)S.v[j]=entry;else delete S.v[j];try{if(bc)bc.postMessage({kind:'votes',votes:S.v});}catch(e){}if(fb)fetch(`${fbBase()}/wkf/${tid}/votes/${j}.json`,{method:entry?'PUT':'DELETE',headers:{'Content-Type':'application/json'},body:entry?JSON.stringify(entry):undefined}).catch(()=>{});const det=detectPendingFromVotes();if(det&&!pendEqual(det,S.pend)){S.pend=det;pubState();return;}render();}
+function clearAllVotesRemote(){S.v={};S.pend=null;S.clearTs=Date.now();lastClearTs=S.clearTs;lastFlashSoundKey='';try{if(bc)bc.postMessage({kind:'votes',votes:{}});}catch(e){}if(fb)fetch(`${fbBase()}/wkf/${tid}/votes.json`,{method:'DELETE'}).catch(()=>{});if($('j-last'))$('j-last').textContent='Очікування натискання...';}
+function saveCfg(){tid=$('c-tatami').value.trim()||'tatami1';burl=$('c-url').value.trim()||burl;fb=$('c-fb').value.trim();try{localStorage.setItem('wkf_tid',tid);localStorage.setItem('wkf_url',burl);localStorage.setItem('wkf_fb',fb);}catch(e){}sync();hub();render();toast('Збережено');}
 function go(r){
-  role=r;['v-hub','v-tv','v-sec','v-j','v-brackets','v-tournaments','v-event'].forEach(i=>$(i).classList.add('hidden'));
+  role=r;['v-hub','v-tv','v-sec','v-j','v-brackets','v-winners','v-tournaments','v-event'].forEach(i=>$(i).classList.add('hidden'));
   if(r.startsWith('j')){$('v-j').classList.remove('hidden');$('j-title').textContent='Суддя '+r.toUpperCase();sendPresence();}
   else if(r==='secretary')$('v-sec').classList.remove('hidden');
   else if(r==='brackets'){$('v-brackets').classList.remove('hidden');renderBrackets();}
+  else if(r==='winners'){$('v-winners').classList.remove('hidden');renderWinnersBoard();}
   else if(r==='tournaments'){$('v-tournaments').classList.remove('hidden');renderTournaments();}
   else if(r==='event'){$('v-event').classList.remove('hidden');fillEventForm();}
   else $('v-'+r).classList.remove('hidden');
-  $('role-badge').textContent=r.toUpperCase();
-  if(r==='hub')hub();
-  render();
+  $('role-badge').textContent=r.toUpperCase();if(r==='hub')hub();render();
 }
 function hub(){
   const c=$('hub-cards');c.innerHTML='';
   ROLES.forEach(([id,t,d])=>{
     const u=`${burl}${burl.includes('?')?'&':'?'}role=${id}&tatami=${encodeURIComponent(tid)}`;
     const qr=`https://api.qrserver.com/v1/create-qr-code/?size=132x132&data=${encodeURIComponent(u)}`;
-    const el=document.createElement('div');el.className='glass';
-    el.style.cssText='padding:14px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px';
-    el.innerHTML=`<div><div style="font-weight:900;font-size:16px">${t}</div><div style="font-size:11px;color:#94a3b8">${d}</div></div><div class="qr"><img src="${qr}" width="132" height="132" alt="QR" style="border-radius:8px" onerror="this.alt='QR'"></div><div class="row" style="width:100%"><button class="btn btn-p" style="flex:1" onclick="go('${id}')">Відкрити тут</button><button class="btn" onclick="cp('${u.replace(/'/g,"\\'")}')">Копія</button></div>`;
+    const el=document.createElement('div');el.className='glass';el.style.cssText='padding:14px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px';
+    el.innerHTML=`<div><div style="font-weight:900;font-size:16px">${t}</div><div style="font-size:11px;color:#94a3b8">${d}</div></div><div class="qr"><img src="${qr}" width="132" height="132" alt="QR" style="border-radius:8px"></div><div class="row" style="width:100%"><button class="btn btn-p" style="flex:1" onclick="go('${id}')">Відкрити тут</button><button class="btn" onclick="cp('${u.replace(/'/g,"\\'")}')">Копія</button></div>`;
     c.appendChild(el);
   });
 }
 function cp(t){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('✓ Скопійовано');}catch(e){}document.body.removeChild(a);}
 function fs(){document.fullscreenElement?document.exitFullscreen?.():document.documentElement.requestFullscreen?.().catch(()=>{});}
 
-/* TOURNAMENTS REGISTRY & EVENT */
-function saveReg(){
-  try{localStorage.setItem('wkf_tours_reg',JSON.stringify(REG));}
-  catch(e){
-    const slim={activeId:REG.activeId,list:REG.list.map(x=>Object.assign({},x,{data:null}))};
-    try{localStorage.setItem('wkf_tours_reg',JSON.stringify(slim));}catch(_e){}
-    if(!storageWarned){storageWarned=true;toast('Увага: ліміт пам’яті браузера для архіву досягнуто, активна сітка збережена.');}
+/* WKF REPECHAGE ENGINE (EARLY START: >=1 FINALIST) */
+function isRealFighter(name){return Boolean(name)&&name!=='TBD'&&name!=='BYE';}
+function pairMatches(pool,prefix,title){
+  const list=(pool||[]).filter(Boolean);
+  if(!list.length)return{title,matches:[]};
+  if(list.length===1)return{title,matches:[{id:`${prefix}_0`,aka:list[0],ao:'BYE',winner:list[0],done:true}]};
+  const matches=[];
+  for(let i=0;i<list.length;i+=2){
+    const a=list[i],b=list[i+1]||'BYE';
+    const done=a==='BYE'||b==='BYE',winner=a==='BYE'?b:(b==='BYE'?a:null);
+    matches.push({id:`${prefix}_${i/2}`,aka:a,ao:b,winner,done});
   }
+  return{title,matches};
 }
+function buildRepechageBranch(losersByStage,sideTag,prevBranch){
+  const stages=losersByStage.slice().reverse();
+  const prevDoneMap=new Map();
+  (prevBranch?.rounds||[]).forEach(r=>(r.matches||[]).forEach(m=>{if(m.done&&m.winner)prevDoneMap.set(m.id,{winner:m.winner,done:true});}));
+  const rounds=[];let carry=null;
+  stages.forEach((stLosers,idx)=>{
+    const pool=[];
+    if(carry)pool.push(carry);
+    stLosers.forEach(x=>{if(isRealFighter(x))pool.push(x);});
+    const roundTitle=idx===stages.length-1?`Репешаж ${sideTag} · Бронза`:`Репешаж ${sideTag} · Раунд ${idx+1}`;
+    const r=pairMatches(pool,`rep_${sideTag.toLowerCase()}_r${idx}`,roundTitle);
+    r.matches.forEach(m=>{const saved=prevDoneMap.get(m.id);if(saved&&[m.aka,m.ao].includes(saved.winner)){m.winner=saved.winner;m.done=true;}});
+    rounds.push(r);
+    const winners=r.matches.map(m=>m.winner||(isRealFighter(m.aka)&&m.ao==='BYE'?m.aka:null)).filter(Boolean);
+    carry=winners[0]||null;
+  });
+  return{side:sideTag,rounds};
+}
+function syncRepechageFromMainBracket(cat){
+  if(!cat||cat.mode==='round-robin')return;
+  const rounds=cat.rounds||[];if(rounds.length<2)return;
+  const finalMatch=rounds[rounds.length-1]?.matches?.[0];if(!finalMatch)return;
+  const hasAkaFinalist=isRealFighter(finalMatch.aka),hasAoFinalist=isRealFighter(finalMatch.ao);
+  if(!hasAkaFinalist&&!hasAoFinalist){cat.repechage=null;return;}
+  const losersA=[],losersB=[];
+  for(let rIdx=0;rIdx<rounds.length-1;rIdx++){
+    const stageA=[],stageB=[];
+    (rounds[rIdx].matches||[]).forEach((m,mIdx)=>{
+      if(!m.done||!m.winner)return;
+      const loser=m.winner===m.aka?m.ao:m.aka;if(!isRealFighter(loser))return;
+      if(mIdx<(rounds[rIdx].matches.length)/2)stageA.push(loser);else stageB.push(loser);
+    });
+    losersA.push(stageA);losersB.push(stageB);
+  }
+  const prev=cat.repechage||{};
+  const akaBranch=hasAkaFinalist?buildRepechageBranch(losersA,'AKA',prev.aka):null;
+  const aoBranch=hasAoFinalist?buildRepechageBranch(losersB,'AO',prev.ao):null;
+  const prevBronze=prev.bronze||{},bronzeMatches=[];
+  [['aka',akaBranch],['ao',aoBranch]].forEach(([br,branch])=>{
+    const cand=branch?.rounds?.[branch.rounds.length-1]?.matches?.[0];
+    if(cand){
+      const w=cand.winner||(cand.ao==='BYE'?cand.aka:null);
+      const saved=prevBronze[br];
+      bronzeMatches.push({id:'bronze_'+br,tag:'BRONZE '+br.toUpperCase(),aka:cand.aka,ao:cand.ao,winner:(saved&&[cand.aka,cand.ao].includes(saved.winner))?saved.winner:w,done:Boolean((saved&&[cand.aka,cand.ao].includes(saved.winner))||w)});
+    }
+  });
+  cat.repechage={finalists:{aka:hasAkaFinalist?finalMatch.aka:'TBD',ao:hasAoFinalist?finalMatch.ao:'TBD'},aka:akaBranch,ao:aoBranch,bronze:{aka:bronzeMatches.find(x=>x.id==='bronze_aka')||null,ao:bronzeMatches.find(x=>x.id==='bronze_ao')||null,matches:bronzeMatches}};
+}
+
+/* WINNERS */
+function computeCategoryWinners(){
+  const out=[];
+  Object.entries(T.categories||{}).forEach(([key,cat])=>{
+    const rounds=cat.rounds||[];if(!rounds.length)return;
+    let gold='',silver='',bronze=[];
+    if(cat.mode==='round-robin'){
+      const stats={};(cat.athletes||[]).forEach(a=>stats[a.name]={name:a.name,w:0,m:0});
+      rounds.forEach(r=>r.matches.forEach(m=>{if(!m.done||!m.winner)return;if(stats[m.aka])stats[m.aka].m++;if(stats[m.ao])stats[m.ao].m++;if(stats[m.winner])stats[m.winner].w++;}));
+      const ranked=Object.values(stats).sort((a,b)=>b.w-a.w);
+      const finishedAll=rounds.every(r=>r.matches.every(m=>m.done));
+      gold=finishedAll&&ranked[0]?ranked[0].name:'';silver=finishedAll&&ranked[1]?ranked[1].name:'';if(finishedAll&&ranked[2])bronze=[ranked[2].name];
+    }else{
+      const fm=rounds[rounds.length-1]?.matches?.[0];
+      if(fm&&fm.done&&fm.winner){gold=fm.winner;silver=fm.winner===fm.aka?fm.ao:fm.aka;if(silver==='BYE')silver='';}
+      const repMatches=cat.repechage?.bronze?.matches||[];
+      if(repMatches.length)repMatches.forEach(m=>{if(m.done&&isRealFighter(m.winner))bronze.push(m.winner);});
+      else if(rounds.length>=2)(rounds[rounds.length-2].matches||[]).forEach(m=>{if(m.done&&m.winner){const loser=m.winner===m.aka?m.ao:m.aka;if(isRealFighter(loser))bronze.push(loser);}});
+    }
+    out.push({key,discipline:cat.discipline||'kumite',mode:cat.mode||'elimination',gold,silver,bronze});
+  });
+  return out;
+}
+function renderWinnersBoard(){
+  const meta=$('w-meta'),cards=$('w-cards');if(!meta||!cards)return;
+  const curTour=getActiveTournament();meta.textContent=`Турнір: ${curTour?curTour.name:'—'} · Татамі: ${tid}`;
+  const fd=$('w-filter-disc')?.value||'all';
+  const rows=computeCategoryWinners().filter(r=>fd==='all'||r.discipline===fd);
+  cards.innerHTML=rows.length?rows.map(r=>`<div class="winner-card"><div class="row" style="justify-content:space-between"><div style="font-weight:900;font-size:14px">${escAttr(r.key)}</div><span class="badge">${r.discipline.toUpperCase()}</span></div><div><span class="medal-1">🥇 1 місце:</span> ${r.gold?`<b>${escAttr(r.gold)}</b>`:'Очікується'}</div><div><span class="medal-2">🥈 2 місце:</span> ${r.silver?`<b>${escAttr(r.silver)}</b>`:'—'}</div><div><span class="medal-3">🥉 3 місце (WKF):</span> ${r.bronze.length?`<b>${escAttr(r.bronze.join(', '))}</b>`:'Очікується'}</div></div>`).join(''):'<div class="glass" style="padding:16px;color:#94a3b8">Категорій ще немає.</div>';
+}
+function copyWinnersText(){const rows=computeCategoryWinners();cp(rows.map(r=>`${r.key}: 1) ${r.gold||'—'} | 2) ${r.silver||'—'} | 3) ${r.bronze.join(', ')||'—'}`).join('\n')||'Немає переможців');}
+
+/* TOURNAMENTS & SCHEDULE */
+function saveReg(){try{localStorage.setItem('wkf_tours_reg',JSON.stringify(REG));}catch(e){if(!storageWarned){storageWarned=true;toast('Ліміт пам’яті архіву досягнуто.');}}}
 function getActiveTournament(){return REG.list.find(x=>x.id===REG.activeId)||REG.list[0]||null;}
-function ensureInitialTournament(){
-  if(!REG.list.length){
-    const id='tour_'+Date.now();
-    REG.list.push({id,name:'Основний турнір WKF',date:new Date().toISOString().slice(0,10),city:'Київ',tatami:tid,tatamiCount:2,mode:'elimination',notes:'',data:null});
-    REG.activeId=id;saveReg();
-  }else if(!REG.activeId){REG.activeId=REG.list[0].id;saveReg();}
-}
-function syncActiveTournamentData(){
-  ensureInitialTournament();const cur=getActiveTournament();if(!cur)return;
-  cur.tatami=tid;if((T.athletes||[]).length<=120)cur.data=JSON.parse(JSON.stringify(T));
-  saveReg();updateActiveTourPill();
-}
+function ensureInitialTournament(){if(!REG.list.length){const id='tour_'+Date.now();REG.list.push({id,name:'Основний турнір WKF',date:new Date().toISOString().slice(0,10),city:'Київ',tatami:tid,tatamiCount:2,mode:'elimination',notes:'',data:null});REG.activeId=id;saveReg();}else if(!REG.activeId){REG.activeId=REG.list[0].id;saveReg();}}
+function syncActiveTournamentData(){ensureInitialTournament();const cur=getActiveTournament();if(!cur)return;cur.tatami=tid;if((T.athletes||[]).length<=120)cur.data=JSON.parse(JSON.stringify(T));saveReg();updateActiveTourPill();}
 function updateActiveTourPill(){const cur=getActiveTournament();if($('active-tour-pill'))$('active-tour-pill').textContent='Турнір: '+(cur?cur.name:'—');}
-function fillEventForm(){
-  ensureInitialTournament();const cur=getActiveTournament();if(!cur)return;
-  $('ev-name').value=cur.name||'';$('ev-date').value=cur.date||'';$('ev-city').value=cur.city||'';
-  $('ev-tatami').value=cur.tatami||tid;$('ev-tatami-count').value=Math.max(1,Math.min(8,Number(cur.tatamiCount||T.schedule?.tatamiCount||2)));
-  $('ev-mode').value=cur.mode||'elimination';$('ev-notes').value=cur.notes||'';
-}
+function fillEventForm(){ensureInitialTournament();const cur=getActiveTournament();if(!cur)return;$('ev-name').value=cur.name||'';$('ev-date').value=cur.date||'';$('ev-city').value=cur.city||'';$('ev-tatami').value=cur.tatami||tid;$('ev-tatami-count').value=Math.max(1,Math.min(8,Number(cur.tatamiCount||T.schedule?.tatamiCount||2)));$('ev-mode').value=cur.mode||'elimination';$('ev-notes').value=cur.notes||'';}
 function saveCurrentTournamentEvent(asNew){
-  ensureInitialTournament();
-  const name=($('ev-name').value||'').trim()||'Без назви',date=$('ev-date').value||new Date().toISOString().slice(0,10);
-  const city=($('ev-city').value||'').trim(),tTatami=($('ev-tatami').value||'').trim()||tid;
-  const tatamiCount=Math.max(1,Math.min(8,parseInt($('ev-tatami-count').value,10)||2));
-  const mode=$('ev-mode').value==='round-robin'?'round-robin':'elimination',notes=$('ev-notes').value||'';
-  if(asNew){
-    const id='tour_'+Date.now()+'_'+Math.random().toString(36).slice(2,5);
-    const freshT={athletes:[],categories:{},activeCat:'',preferU21:false,schedule:null};
-    REG.list.unshift({id,name,date,city,tatami:tTatami,tatamiCount,mode,notes,data:freshT});
-    REG.activeId=id;T=freshT;tid=tTatami;$('c-tatami').value=tid;
-    try{localStorage.setItem('wkf_tid',tid);localStorage.setItem('wkf_t_'+tid,JSON.stringify(T));}catch(e){}
-    saveReg();sync();hub();updateActiveTourPill();renderBrackets();toast('Новий турнір зареєстровано: '+name);return;
-  }
-  const cur=getActiveTournament();if(!cur)return;
-  cur.name=name;cur.date=date;cur.city=city;cur.tatami=tTatami;cur.tatamiCount=tatamiCount;cur.mode=mode;cur.notes=notes;
-  tid=tTatami;$('c-tatami').value=tid;try{localStorage.setItem('wkf_tid',tid);}catch(e){}
-  saveT();sync();hub();updateActiveTourPill();toast('Збережено турнір: '+name);
+  ensureInitialTournament();const name=($('ev-name').value||'').trim()||'Без назви',date=$('ev-date').value||new Date().toISOString().slice(0,10),city=($('ev-city').value||'').trim(),tTatami=($('ev-tatami').value||'').trim()||tid,tatamiCount=Math.max(1,Math.min(8,parseInt($('ev-tatami-count').value,10)||2)),mode=$('ev-mode').value==='round-robin'?'round-robin':'elimination',notes=$('ev-notes').value||'';
+  if(asNew){const id='tour_'+Date.now();const freshT={athletes:[],categories:{},activeCat:'',preferU21:false,schedule:null};REG.list.unshift({id,name,date,city,tatami:tTatami,tatamiCount,mode,notes,data:freshT});REG.activeId=id;T=freshT;tid=tTatami;$('c-tatami').value=tid;try{localStorage.setItem('wkf_tid',tid);localStorage.setItem('wkf_t_'+tid,JSON.stringify(T));}catch(e){}saveReg();sync();hub();updateActiveTourPill();renderBrackets();toast('Новий турнір зареєстровано');return;}
+  const cur=getActiveTournament();if(!cur)return;Object.assign(cur,{name,date,city,tatami:tTatami,tatamiCount,mode,notes});tid=tTatami;$('c-tatami').value=tid;saveT();sync();hub();updateActiveTourPill();toast('Збережено');
 }
-function snapshotActiveToRegistry(){
-  ensureInitialTournament();const cur=getActiveTournament();if(!cur)return;
-  cur.data=JSON.parse(JSON.stringify(T));cur.tatami=tid;saveReg();renderTournaments();toast('Поточний стан збережено в історію');
-}
+function snapshotActiveToRegistry(){ensureInitialTournament();const cur=getActiveTournament();if(!cur)return;cur.data=JSON.parse(JSON.stringify(T));cur.tatami=tid;saveReg();renderTournaments();toast('Збережено в історію');}
+function matchPhaseOrder(cat,rIdx,kind){if(kind==='rep')return 1;const isFinal=(cat.mode!=='round-robin')&&(rIdx===(cat.rounds?.length||1)-1);return isFinal?2:0;}
 function renderScheduleBlocks(sched,allowLoad){
-  if(!sched||!Array.isArray(sched.tatamis)||!sched.tatamis.length)return '<div style="color:#94a3b8;font-size:13px">Розклад по татамі ще не сформовано.</div>';
-  return `<div class="grid2 grid2-m">${sched.tatamis.map(t=>`
-    <div class="glass" style="padding:12px;display:flex;flex-direction:column;gap:8px">
-      <div class="row" style="justify-content:space-between"><div style="font-weight:900;font-size:15px;color:#34d399">Татамі ${t.tatamiNo}</div><span class="badge">${t.items.length} боїв</span></div>
-      ${t.items.map((it,idx)=>`
-        <div class="bout-card ${it.done?'done':''}">
-          <div><span class="badge" style="margin-right:6px">#${idx+1}</span><span style="font-weight:800">${escAttr(it.category)}</span><div style="font-size:12px;margin-top:3px"><span style="color:#f87171;font-weight:800">${escAttr(it.aka)}</span> vs <span style="color:#60a5fa;font-weight:800">${escAttr(it.ao)}</span>${it.winner?` · <span style="color:#34d399;font-weight:900">${escAttr(it.winner)}</span>`:''}</div></div>
-          ${allowLoad?`<button class="btn btn-p" style="padding:6px 10px;font-size:11px" data-cat="${escAttr(it.category)}" data-r="${it.rIdx}" data-m="${it.mIdx}" onclick="loadBoutFromEl(this)">▶ На татамі</button>`:''}
-        </div>
-      `).join('')}
-    </div>
-  `).join('')}</div>`;
+  if(!sched?.tatamis?.length)return '<div style="color:#94a3b8;font-size:13px">Розклад по татамі ще не сформовано.</div>';
+  return `<div class="grid2 grid2-m">${sched.tatamis.map(t=>`<div class="glass" style="padding:12px;display:flex;flex-direction:column;gap:8px"><div class="row" style="justify-content:space-between"><div style="font-weight:900;font-size:15px;color:#34d399">Татамі ${t.tatamiNo}</div><span class="badge">${t.items.length} боїв</span></div>${t.items.map((it,idx)=>`<div class="bout-card ${it.done?'done':''} ${it.kind==='rep'?'rep':''}"><div><span class="badge" style="margin-right:6px">#${idx+1}${it.kind==='rep'?' · REP':it.phase===2?' · ФІНАЛ':''}</span><span style="font-weight:800">${escAttr(it.category)}</span><div style="font-size:12px;margin-top:3px"><span style="color:#f87171;font-weight:800">${escAttr(it.aka)}</span> vs <span style="color:#60a5fa;font-weight:800">${escAttr(it.ao)}</span>${it.winner?` · <span style="color:#34d399;font-weight:900">${escAttr(it.winner)}</span>`:''}</div></div>${allowLoad?`<button class="btn btn-p" style="padding:6px 10px;font-size:11px" data-cat="${escAttr(it.category)}" data-kind="${escAttr(it.kind||'main')}" data-branch="${escAttr(it.branch||'')}" data-r="${it.rIdx}" data-m="${it.mIdx}" onclick="loadSchedBoutFromEl(this)">▶ На татамі</button>`:''}</div>`).join('')}</div>`).join('')}</div>`;
 }
-function loadBoutFromEl(el){loadBoutToSecretary(el.dataset.cat,Number(el.dataset.r),Number(el.dataset.m));}
+function loadSchedBoutFromEl(el){const kind=el.dataset.kind||'main',cat=el.dataset.cat,r=Number(el.dataset.r),m=Number(el.dataset.m);if(kind==='rep')loadRepechageBoutToSecretary(cat,el.dataset.branch||'aka',r,m);else loadBoutToSecretary(cat,r,m);}
 function generateTatamiSchedule(){
   const count=Math.max(1,Math.min(8,parseInt($('sched-tatami-count')?.value,10)||2));
-  const catKeys=Object.keys(T.categories||{});if(!catKeys.length)return toast('Спочатку згенеруйте сітки або round-robin');
+  const catKeys=Object.keys(T.categories||{});if(!catKeys.length)return toast('Спочатку згенеруйте сітки');
   const buckets=Array.from({length:count},(_,i)=>({tatamiNo:i+1,items:[]}));
   const catLoad=catKeys.map(k=>{
     const cat=T.categories[k],matches=[];
-    (cat.rounds||[]).forEach((r,rIdx)=>(r.matches||[]).forEach((m,mIdx)=>{if(m.aka!=='BYE'&&m.ao!=='BYE')matches.push({category:k,round:r.title,rIdx,mIdx,aka:m.aka,ao:m.ao,winner:m.winner||null,done:Boolean(m.done)});}));
+    (cat.rounds||[]).forEach((r,rIdx)=>(r.matches||[]).forEach((m,mIdx)=>{if(m.aka!=='BYE'&&m.ao!=='BYE')matches.push({kind:'main',phase:matchPhaseOrder(cat,rIdx,'main'),category:k,round:r.title,rIdx,mIdx,aka:m.aka,ao:m.ao,winner:m.winner||null,done:Boolean(m.done)});}));
+    ['aka','ao'].forEach(br=>{(cat.repechage?.[br]?.rounds||[]).forEach((r,rIdx)=>(r.matches||[]).forEach((m,mIdx)=>{if(m.aka!=='BYE'&&m.ao!=='BYE')matches.push({kind:'rep',phase:1,branch:br,category:k,round:r.title,rIdx,mIdx,aka:m.aka,ao:m.ao,winner:m.winner||null,done:Boolean(m.done)});}));});
+    matches.sort((a,b)=>(a.phase-b.phase)||(a.rIdx-b.rIdx)||(a.mIdx-b.mIdx));
     return{key:k,matches};
   }).sort((a,b)=>b.matches.length-a.matches.length);
   catLoad.forEach(grp=>{let target=buckets[0];for(let i=1;i<buckets.length;i++)if(buckets[i].items.length<target.items.length)target=buckets[i];grp.matches.forEach(m=>target.items.push(Object.assign({tatamiNo:target.tatamiNo},m)));});
   T.schedule={tatamiCount:count,generatedAt:Date.now(),tatamis:buckets};
-  const cur=getActiveTournament();if(cur)cur.tatamiCount=count;
-  saveT();renderBrackets();toast(`Розклад сформовано на ${count} татамі`);
+  saveT();renderBrackets();toast(`Розклад сформовано: попередні → репешаж → фінал`);
 }
 function clearTatamiSchedule(){T.schedule=null;saveT();renderBrackets();toast('Розклад очищено');}
-function openTourDetail(id){
-  selectedTourId=id;const item=REG.list.find(x=>x.id===id),box=$('tour-detail');
-  if(!item||!box){box?.classList.add('hidden');return;}
-  box.classList.remove('hidden');
-  $('td-title').textContent=item.name;
-  $('td-meta').textContent=`Дата: ${item.date||'—'} · Місто: ${item.city||'—'} · Татамі: ${item.tatami||'—'} · К-сть татамі: ${item.tatamiCount||item.data?.schedule?.tatamiCount||2} · Формат: ${item.mode==='round-robin'?'Round-Robin':'Elimination'}`;
-  $('td-notes').textContent=item.notes||'Розклад та примітки не вказані.';
-  const d=item.data||(item.id===REG.activeId?T:{athletes:[],categories:{},schedule:null});
-  $('td-schedule').innerHTML=`<div style="font-weight:900;font-size:14px;margin-bottom:6px">Розклад по татамі</div>`+renderScheduleBlocks(d.schedule,false);
-  const list=d.athletes||[];$('td-acount').textContent=list.length;
-  $('td-atbody').innerHTML=list.map(a=>{const meta=catMetaOf(a);return `<tr><td><b>${escAttr(a.name)}</b></td><td>${a.sex}</td><td>${meta.discipline.toUpperCase()}</td><td>${a.age}</td><td>${a.kg}</td><td>${escAttr(a.club)}</td><td><span class="badge">${escAttr(meta.label)}</span></td></tr>`;
-  }).join('')||'<tr><td colspan="7" style="color:#94a3b8">Учасників немає</td></tr>';
-  const catKeys=Object.keys(d.categories||{});
-  $('td-cats').innerHTML=catKeys.length?catKeys.map(k=>{
-    const cat=d.categories[k];
-    const roundsHtml=(cat.rounds||[]).map(r=>`<div style="margin-top:6px"><div style="font-size:12px;font-weight:800;color:#cbd5e1">${escAttr(r.title)}</div>${(r.matches||[]).map(m=>`<div class="bout-card ${m.done?'done':''}" style="margin-top:4px"><div><span style="color:#f87171;font-weight:800">${escAttr(m.aka)}</span> vs <span style="color:#60a5fa;font-weight:800">${escAttr(m.ao)}</span>${m.winner?` · <span style="color:#34d399;font-weight:900">${escAttr(m.winner)}</span>`:''}</div></div>`).join('')}</div>`).join('');
-    return `<div class="glass" style="padding:12px;margin-bottom:8px"><div style="font-weight:900">${escAttr(k)} <span class="badge">${(cat.mode||'elimination').toUpperCase()}</span></div>${roundsHtml}</div>`;
-  }).join(''):'<div style="color:#94a3b8;font-size:13px">Сітки для цього турніру ще не згенеровані.</div>';
-}
+function openTourDetail(id){selectedTourId=id;const item=REG.list.find(x=>x.id===id),box=$('tour-detail');if(!item||!box)return;box.classList.remove('hidden');$('td-title').textContent=item.name;$('td-meta').textContent=`Дата: ${item.date||'—'} · Місто: ${item.city||'—'}`;$('td-notes').textContent=item.notes||'—';const d=item.data||T;$('td-schedule').innerHTML=renderScheduleBlocks(d.schedule,false);const list=d.athletes||[];$('td-acount').textContent=list.length;$('td-atbody').innerHTML=list.map(a=>{const meta=catMetaOf(a);return `<tr><td><b>${escAttr(a.name)}</b></td><td>${a.sex}</td><td>${meta.discipline.toUpperCase()}</td><td>${a.age}</td><td>${a.kg}</td><td>${escAttr(a.club)}</td><td><span class="badge">${escAttr(meta.label)}</span></td></tr>`;}).join('');$('td-cats').innerHTML='';}
 function closeTourDetail(){selectedTourId='';$('tour-detail').classList.add('hidden');}
-function activateSelectedTournament(goBrackets){if(!selectedTourId)return;selectTournamentById(selectedTourId,goBrackets);}
-function selectTournamentById(id,goBrackets){
-  const item=REG.list.find(x=>x.id===id);if(!item)return;
-  REG.activeId=item.id;
-  if(item.data)T=Object.assign({athletes:[],categories:{},activeCat:'',preferU21:false,schedule:null},JSON.parse(JSON.stringify(item.data)));
-  else{try{const tx=localStorage.getItem('wkf_t_'+(item.tatami||tid));T=tx?Object.assign({athletes:[],categories:{},activeCat:'',preferU21:false,schedule:null},JSON.parse(tx)):{athletes:[],categories:{},activeCat:'',preferU21:false,schedule:null};}catch(e){}}
-  if(item.tatami){tid=item.tatami;$('c-tatami').value=tid;try{localStorage.setItem('wkf_tid',tid);}catch(e){}}
-  saveT();saveReg();sync();hub();updateActiveTourPill();
-  if(goBrackets)go('brackets');else renderTournaments();
-  toast('Обрано турнір: '+item.name);
-}
-function deleteTournamentFromRegistry(id,ev){
-  if(ev)ev.stopPropagation();if(REG.list.length<=1)return toast('Має залишатися хоча б один турнір');
-  REG.list=REG.list.filter(x=>x.id!==id);
-  if(REG.activeId===id){REG.activeId=REG.list[0].id;saveT();}
-  if(selectedTourId===id)closeTourDetail();
-  saveReg();updateActiveTourPill();renderTournaments();toast('Турнір видалено з історії');
-}
-function renderTournaments(){
-  ensureInitialTournament();updateActiveTourPill();const el=$('tours-list');if(!el)return;
-  el.innerHTML=REG.list.map(item=>{
-    const isAct=item.id===REG.activeId,srcData=item.data||(isAct?T:null);
-    const aCnt=(srcData?.athletes||[]).length,cCnt=Object.keys(srcData?.categories||{}).length;
-    return `<div class="tour-card ${isAct?'active':''}" onclick="openTourDetail('${item.id}')">
-      <div>
-        <div class="row"><span style="font-size:16px;font-weight:900">${escAttr(item.name)}</span>${isAct?'<span class="badge" style="background:rgba(16,185,129,.25);color:#6ee7b7">АКТИВНИЙ</span>':''}</div>
-        <div style="font-size:12px;color:#94a3b8;margin-top:3px">Дата: ${item.date||'—'} · Місто: ${escAttr(item.city||'—')} · Татамі: ${escAttr(item.tatami||'—')} · Учасників: ${aCnt} · Категорій: ${cCnt}</div>
-      </div>
-      <div class="row" onclick="event.stopPropagation()">
-        <button class="btn btn-p" style="padding:7px 11px;font-size:12px" onclick="openTourDetail('${item.id}')">Відкрити</button>
-        <button class="btn btn-g" style="padding:7px 11px;font-size:12px" onclick="selectTournamentById('${item.id}',true)">У сітки</button>
-        <button class="btn" style="padding:7px 11px;font-size:12px" onclick="deleteTournamentFromRegistry('${item.id}',event)">🗑</button>
-      </div>
-    </div>`;
-  }).join('');
-}
+function activateSelectedTournament(goBrackets){if(selectedTourId)selectTournamentById(selectedTourId,goBrackets);}
+function selectTournamentById(id,goBrackets){const item=REG.list.find(x=>x.id===id);if(!item)return;REG.activeId=item.id;if(item.data)T=Object.assign({athletes:[],categories:{},activeCat:'',preferU21:false,schedule:null},JSON.parse(JSON.stringify(item.data)));saveT();saveReg();sync();hub();updateActiveTourPill();if(goBrackets)go('brackets');else renderTournaments();}
+function deleteTournamentFromRegistry(id,ev){if(ev)ev.stopPropagation();if(REG.list.length<=1)return;REG.list=REG.list.filter(x=>x.id!==id);if(REG.activeId===id)REG.activeId=REG.list[0].id;saveReg();renderTournaments();}
+function renderTournaments(){ensureInitialTournament();updateActiveTourPill();const el=$('tours-list');if(!el)return;el.innerHTML=REG.list.map(item=>{const isAct=item.id===REG.activeId;return `<div class="tour-card ${isAct?'active':''}" onclick="openTourDetail('${item.id}')"><div><div class="row"><span style="font-size:16px;font-weight:900">${escAttr(item.name)}</span>${isAct?'<span class="badge">АКТИВНИЙ</span>':''}</div><div style="font-size:12px;color:#94a3b8">${item.date||'—'} · ${escAttr(item.city||'—')}</div></div><div class="row" onclick="event.stopPropagation()"><button class="btn btn-g" style="padding:7px 11px;font-size:12px" onclick="selectTournamentById('${item.id}',true)">У сітки</button><button class="btn" style="padding:7px 11px;font-size:12px" onclick="deleteTournamentFromRegistry('${item.id}',event)">🗑</button></div></div>`;}).join('');}
 function switchTournamentFromBrackets(id){selectTournamentById(id,false);renderBrackets();}
 
-/* TOURNAMENT / BRACKETS */
-function saveT(){
-  try{localStorage.setItem('wkf_t_'+tid,JSON.stringify(T));}
-  catch(e){if(!storageWarned){storageWarned=true;toast('Увага: пам’ять браузера заповнена, сітка працює в оперативній пам’яті.');}}
-  syncActiveTournamentData();
-}
+/* BRACKETS & VISUAL SPORTDATA / UVENTEX TREE */
+function saveT(){try{localStorage.setItem('wkf_t_'+tid,JSON.stringify(T));}catch(e){}syncActiveTournamentData();pubBrackets();}
 function normDisc(raw){const s=String(raw||'kumite').toLowerCase().trim();if(s.includes('kata'))return 'kata';if(s.includes('phantom')||s.includes('фантом'))return 'phantom';return 'kumite';}
 function catMetaOf(a){
   const sex=a.sex==='F'?'F':'M',discipline=normDisc(a.discipline),age=Number(a.age)||0,kg=Number(a.kg)||0,preferU21=Boolean(T.preferU21);
   const pool=TOURNAMENT_CATEGORIES[sex]?.[discipline]||TOURNAMENT_CATEGORIES[sex].kumite;
   const ageMatches=pool.filter(c=>age>=c.ageMin&&age<=c.ageMax);
-  let chosenAgePool=ageMatches;
-  if(age>=18&&age<=20&&ageMatches.length>1){chosenAgePool=ageMatches.filter(c=>preferU21?c.id.startsWith('U21_'):!c.id.startsWith('U21_'));if(!chosenAgePool.length)chosenAgePool=ageMatches;}
-  if(discipline==='kata'||discipline==='phantom'){const hit=chosenAgePool[0]||pool[pool.length-1];return{discipline,label:hit?hit.label:`${sex} ${discipline.toUpperCase()}`};}
-  if(!chosenAgePool.length)return{discipline,label:`${sex} · AGE ${age} · ${kg}KG`};
-  const weightHit=chosenAgePool.find(c=>(typeof c.maxKg==='number'&&kg<=c.maxKg)||(typeof c.minPlusKg==='number'&&kg>c.minPlusKg));
-  return{discipline,label:(weightHit||chosenAgePool[chosenAgePool.length-1]).label};
+  let chosen=ageMatches;
+  if(age>=18&&age<=20&&ageMatches.length>1){chosen=ageMatches.filter(c=>preferU21?c.id.startsWith('U21_'):!c.id.startsWith('U21_'));if(!chosen.length)chosen=ageMatches;}
+  if(discipline==='kata'||discipline==='phantom'){const hit=chosen[0]||pool[pool.length-1];return{discipline,label:hit?hit.label:`${sex} ${discipline.toUpperCase()}`};}
+  if(!chosen.length)return{discipline,label:`${sex} · AGE ${age} · ${kg}KG`};
+  const wh=chosen.find(c=>(typeof c.maxKg==='number'&&kg<=c.maxKg)||(typeof c.minPlusKg==='number'&&kg>c.minPlusKg));
+  return{discipline,label:(wh||chosen[chosen.length-1]).label};
 }
-function addAthlete(){
-  const name=$('a-name').value.trim();if(!name)return toast('Введіть ім’я учасника');
-  T.athletes.push({id:'a_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),name,club:$('a-club').value.trim()||'—',sex:$('a-sex').value==='F'?'F':'M',discipline:normDisc($('a-disc').value),age:Number($('a-age').value)||14,kg:Number($('a-kg').value)||52});
-  $('a-name').value='';saveT();renderBrackets();toast('Учасника додано');
-}
-function importAthletes(){
-  const raw=$('a-bulk').value.trim();if(!raw)return;let added=0;
-  raw.split(/\r?\n/).forEach(line=>{
-    const p=line.split(/[;,|\t]/).map(s=>s.trim()).filter(Boolean);if(!p.length)return;
-    T.athletes.push({id:'a_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),name:p[0],sex:/^f|ж|дів/i.test(p[1]||'')?'F':'M',age:Number(p[2])||14,kg:Number(p[3])||52,club:p[4]||'—',discipline:normDisc(p[5]||'kumite')});
-    added++;
-  });
-  $('a-bulk').value='';saveT();renderBrackets();toast(`Імпортовано: ${added}`);
-}
+function addAthlete(){const name=$('a-name').value.trim();if(!name)return toast('Введіть ім’я');T.athletes.push({id:'a_'+Date.now()+'_'+Math.random().toString(36).slice(2,5),name,club:$('a-club').value.trim()||'—',sex:$('a-sex').value==='F'?'F':'M',discipline:normDisc($('a-disc').value),age:Number($('a-age').value)||14,kg:Number($('a-kg').value)||52});$('a-name').value='';saveT();renderBrackets();toast('Додано');}
+function importAthletes(){const raw=$('a-bulk').value.trim();if(!raw)return;let n=0;raw.split(/\r?\n/).forEach(line=>{const p=line.split(/[;,|\t]/).map(s=>s.trim()).filter(Boolean);if(!p.length)return;T.athletes.push({id:'a_'+Date.now()+'_'+Math.random().toString(36).slice(2,5),name:p[0],sex:/^f|ж|дів/i.test(p[1]||'')?'F':'M',age:Number(p[2])||14,kg:Number(p[3])||52,club:p[4]||'—',discipline:normDisc(p[5]||'kumite')});n++;});$('a-bulk').value='';saveT();renderBrackets();toast(`Імпортовано: ${n}`);}
 function delAthlete(id){T.athletes=T.athletes.filter(a=>a.id!==id);saveT();renderBrackets();}
-function clearTournament(){T={athletes:[],categories:{},activeCat:'',preferU21:Boolean(T.preferU21),schedule:null};S.boutRef=null;saveT();pubState();renderBrackets();toast('Турнір очищено');}
-function makeRoundRobinRounds(list){
-  const arr=list.slice();
-  if(arr.length===1)return[{title:'Фінал',matches:[{id:'rr_0_0',aka:arr[0].name,ao:'BYE',winner:arr[0].name,done:true}]}];
-  if(arr.length%2===1)arr.push({id:'BYE',name:'BYE',bye:true});
-  const n=arr.length,half=n/2,rounds=[];
-  for(let r=0;r<n-1;r++){
-    const matches=[];
-    for(let i=0;i<half;i++){
-      const a=arr[i],b=arr[n-1-i];if(a.bye&&b.bye)continue;
-      const done=a.bye||b.bye,winner=a.bye?b.name:(b.bye?a.name:null);
-      matches.push({id:`rr_${r}_${i}`,aka:a.name,ao:b.name,winner,done});
-    }
-    rounds.push({title:`Тур ${r+1}`,matches});const last=arr.pop();arr.splice(1,0,last);
-  }
-  return rounds;
-}
+function clearTournament(){T={athletes:[],categories:{},activeCat:'',preferU21:Boolean(T.preferU21),schedule:null};S.boutRef=null;lastAutoRecordedBoutKey='';saveT();pubState();renderBrackets();toast('Очищено');}
+function makeRoundRobinRounds(list){const arr=list.slice();if(arr.length===1)return[{title:'Фінал',matches:[{id:'rr_0_0',aka:arr[0].name,ao:'BYE',winner:arr[0].name,done:true}]}];if(arr.length%2===1)arr.push({id:'BYE',name:'BYE',bye:true});const n=arr.length,half=n/2,rounds=[];for(let r=0;r<n-1;r++){const matches=[];for(let i=0;i<half;i++){const a=arr[i],b=arr[n-1-i];if(a.bye&&b.bye)continue;matches.push({id:`rr_${r}_${i}`,aka:a.name,ao:b.name,winner:a.bye?b.name:(b.bye?a.name:null),done:a.bye||b.bye});}rounds.push({title:`Тур ${r+1}`,matches});const last=arr.pop();arr.splice(1,0,last);}return rounds;}
 function makeEliminationRounds(list){
   if(!list.length)return[];
-  if(list.length===1){
-    return[{title:'Фінал',matches:[{id:'r0_m0',aka:list[0].name,ao:'BYE',winner:list[0].name,done:true}]}];
-  }
+  if(list.length===1)return[{title:'Фінал',matches:[{id:'r0_m0',aka:list[0].name,ao:'BYE',winner:list[0].name,done:true}]}];
   let size=2;while(size<list.length)size*=2;
   const slots=list.slice();while(slots.length<size)slots.push({id:'BYE_'+slots.length,name:'BYE',bye:true});
   const rounds=[],r0=[];
-  for(let i=0;i<size;i+=2){
-    const a=slots[i],b=slots[i+1];
-    const aBye=Boolean(a.bye),bBye=Boolean(b.bye);
-    const winner=aBye&&!bBye?b.name:(bBye&&!aBye?a.name:null);
-    r0.push({id:`r0_m${i/2}`,aka:a.name,ao:b.name,winner,done:Boolean(winner)});
-  }
+  for(let i=0;i<size;i+=2){const a=slots[i],b=slots[i+1];const w=a.bye&&!b.bye?b.name:(b.bye&&!a.bye?a.name:null);r0.push({id:`r0_m${i/2}`,aka:a.name,ao:b.name,winner:w,done:Boolean(w)});}
   rounds.push({title:size===2?'Фінал':`1/${size/2}`,matches:r0});
-  let curSize=size/2,rIdx=1;
-  while(curSize>=2){
+  let cur=size/2,rIdx=1;
+  while(cur>=2){
     const ms=[];
-    for(let i=0;i<curSize/2;i++){
-      const prevA=rounds[rIdx-1].matches[i*2];
-      const prevB=rounds[rIdx-1].matches[i*2+1];
-      const akaName=(prevA?.done&&prevA?.winner)?prevA.winner:'TBD';
-      const aoName=(prevB?.done&&prevB?.winner)?prevB.winner:'TBD';
-      const bothReady=akaName!=='TBD'&&aoName!=='TBD';
-      const autoWin=(akaName==='BYE'&&aoName!=='BYE')?aoName:((aoName==='BYE'&&akaName!=='BYE')?akaName:null);
-      ms.push({
-        id:`r${rIdx}_m${i}`,
-        aka:akaName,
-        ao:aoName,
-        winner:autoWin,
-        done:Boolean(autoWin)||(bothReady&&akaName==='BYE'&&aoName==='BYE')
-      });
-    }
-    rounds.push({title:curSize===2?'Фінал':`1/${curSize/2}`,matches:ms});
-    curSize/=2;rIdx++;
+    for(let i=0;i<cur/2;i++){const pA=rounds[rIdx-1].matches[i*2],pB=rounds[rIdx-1].matches[i*2+1];const a=(pA?.done&&pA?.winner)?pA.winner:'TBD',b=(pB?.done&&pB?.winner)?pB.winner:'TBD';const w=(a==='BYE'&&b!=='BYE')?b:((b==='BYE'&&a!=='BYE')?a:null);ms.push({id:`r${rIdx}_m${i}`,aka:a,ao:b,winner:w,done:Boolean(w)});}
+    rounds.push({title:cur===2?'Фінал':`1/${cur/2}`,matches:ms});cur/=2;rIdx++;
   }
   return rounds;
 }
 function buildAllCategories(forcedMode){
   if(!T.athletes.length)return toast('Спочатку додайте учасників');
   const mode=forcedMode==='round-robin'?'round-robin':'elimination',groups={};
-  T.athletes.forEach(a=>{const meta=catMetaOf(a),k=meta.label;if(!groups[k])groups[k]={discipline:meta.discipline,list:[]};groups[k].list.push(a);});
+  T.athletes.forEach(a=>{const m=catMetaOf(a);if(!groups[m.label])groups[m.label]={discipline:m.discipline,list:[]};groups[m.label].list.push(a);});
   const cats={};
-  let totalMatches=0;
   Object.entries(groups).forEach(([k,grp])=>{
     const rounds=mode==='round-robin'?makeRoundRobinRounds(grp.list):makeEliminationRounds(grp.list);
-    rounds.forEach(r=>r.matches.forEach(m=>{if(m.aka!=='BYE'&&m.ao!=='BYE')totalMatches++;}));
-    cats[k]={key:k,discipline:grp.discipline,mode,athletes:grp.list,rounds};
+    const catObj={key:k,discipline:grp.discipline,mode,athletes:grp.list,rounds,repechage:null};
+    if(mode==='elimination')syncRepechageFromMainBracket(catObj);
+    cats[k]=catObj;
   });
-  T.categories=cats;T.schedule=null;
-  if($('cat-filter-disc'))$('cat-filter-disc').value='all';
-  const keys=Object.keys(cats);
-  T.activeCat=keys[0]||'';
-  saveT();renderBrackets();
-  toast(`${mode==='round-robin'?'Round-Robin':'Сітку'} згенеровано: ${keys.length} кат., ${totalMatches} боїв`);
-  $('cat-section')?.scrollIntoView({behavior:'smooth',block:'nearest'});
+  T.categories=cats;T.schedule=null;const keys=Object.keys(cats);T.activeCat=keys[0]||'';
+  saveT();renderBrackets();toast(`Сформовано ${keys.length} категорій`);
 }
-function loadBoutToSecretary(catKey,rIdx,mIdx){
-  const cat=T.categories?.[catKey],m=cat?.rounds?.[rIdx]?.matches?.[mIdx];if(!m)return;
-  S.aka.n=m.aka||'AKA';S.ao.n=m.ao||'AO';S.aka.s=S.ao.s=S.aka.p=S.ao.p=0;S.aka.sn=S.ao.sn=false;
-  S.win=null;S.pendingWin=null;S.award=null;S.penAlert=null;S.senAlert=null;S.t.sec=S.t.def;S.t.run=false;S.t.endAt=null;
-  S.boutRef={catKey,rIdx,mIdx};$('s-aka-n').value=S.aka.n;$('s-ao-n').value=S.ao.n;
-  pubState();go('secretary');toast(`Завантажено: ${S.aka.n} vs ${S.ao.n}`);
-}
+function loadBoutToSecretary(catKey,rIdx,mIdx){const cat=T.categories?.[catKey],m=cat?.rounds?.[rIdx]?.matches?.[mIdx];if(!m)return;S.aka.n=m.aka||'AKA';S.ao.n=m.ao||'AO';S.aka.s=S.ao.s=S.aka.p=S.ao.p=0;S.aka.sn=S.ao.sn=false;S.win=null;S.pendingWin=null;S.award=null;S.penAlert=null;S.senAlert=null;S.t.sec=S.t.def;S.t.run=false;S.t.endAt=null;S.boutRef={kind:'main',catKey,rIdx,mIdx};lastAutoRecordedBoutKey='';$('s-aka-n').value=S.aka.n;$('s-ao-n').value=S.ao.n;pubState();go('secretary');}
+function loadRepechageBoutToSecretary(catKey,branch,rIdx,mIdx){const cat=T.categories?.[catKey],m=cat?.repechage?.[branch]?.rounds?.[rIdx]?.matches?.[mIdx];if(!m)return;S.aka.n=m.aka||'AKA';S.ao.n=m.ao||'AO';S.aka.s=S.ao.s=S.aka.p=S.ao.p=0;S.aka.sn=S.ao.sn=false;S.win=null;S.pendingWin=null;S.award=null;S.penAlert=null;S.senAlert=null;S.t.sec=S.t.def;S.t.run=false;S.t.endAt=null;S.boutRef={kind:'rep',catKey,branch,rIdx,mIdx};lastAutoRecordedBoutKey='';$('s-aka-n').value=S.aka.n;$('s-ao-n').value=S.ao.n;pubState();go('secretary');}
 function recordBoutWinner(side){
-  const ref=S.boutRef;if(!ref)return toast('Немає активного бою з сітки');
-  const cat=T.categories?.[ref.catKey],m=cat?.rounds?.[ref.rIdx]?.matches?.[ref.mIdx];if(!m)return;
-  const winnerName=side==='ao'?S.ao.n:S.aka.n;m.winner=winnerName;m.done=true;
-  if(cat.mode==='elimination'&&ref.rIdx+1<cat.rounds.length){const nextMatch=cat.rounds[ref.rIdx+1].matches[Math.floor(ref.mIdx/2)];if(nextMatch){if(ref.mIdx%2===0)nextMatch.aka=winnerName;else nextMatch.ao=winnerName;}}
-  saveT();renderBrackets();toast(`Записано переможця: ${winnerName}`);
+  const ref=S.boutRef;if(!ref)return toast('Немає активного бою');const cat=T.categories?.[ref.catKey];if(!cat)return;
+  const winnerName=side==='ao'?S.ao.n:S.aka.n;
+  if(ref.kind==='rep'){
+    const br=cat.repechage?.[ref.branch],m=br?.rounds?.[ref.rIdx]?.matches?.[ref.mIdx];if(!m)return;
+    m.winner=winnerName;m.done=true;
+    if(cat.repechage?.bronze?.[ref.branch]&&ref.rIdx===br.rounds.length-1){cat.repechage.bronze[ref.branch].winner=winnerName;cat.repechage.bronze[ref.branch].done=true;cat.repechage.bronze.matches=(cat.repechage.bronze.matches||[]).map(bm=>bm.id===`bronze_${ref.branch}`?Object.assign({},bm,{winner:winnerName,done:true}):bm);}
+    T.schedule?.tatamis?.forEach(t=>t.items.forEach(it=>{if(it.kind==='rep'&&it.branch===ref.branch&&it.category===ref.catKey&&it.rIdx===ref.rIdx&&it.mIdx===ref.mIdx){it.winner=winnerName;it.done=true;}}));
+  }else{
+    const m=cat?.rounds?.[ref.rIdx]?.matches?.[ref.mIdx];if(!m)return;
+    m.winner=winnerName;m.done=true;
+    if(cat.mode==='elimination'&&ref.rIdx+1<cat.rounds.length){const nm=cat.rounds[ref.rIdx+1].matches[Math.floor(ref.mIdx/2)];if(nm){if(ref.mIdx%2===0)nm.aka=winnerName;else nm.ao=winnerName;if(nm.aka==='BYE'&&isRealFighter(nm.ao)){nm.winner=nm.ao;nm.done=true;}if(nm.ao==='BYE'&&isRealFighter(nm.aka)){nm.winner=nm.aka;nm.done=true;}}}
+    if(cat.mode==='elimination')syncRepechageFromMainBracket(cat);
+    T.schedule?.tatamis?.forEach(t=>t.items.forEach(it=>{if((it.kind||'main')==='main'&&it.category===ref.catKey&&it.rIdx===ref.rIdx&&it.mIdx===ref.mIdx){it.winner=winnerName;it.done=true;}}));
+  }
+  saveT();if(role==='brackets')renderBrackets();if(role==='winners')renderWinnersBoard();
 }
-function recordBoutFromScore(){if(!S.win)return toast('Спочатку зафіксуйте перемогу на пульті');recordBoutWinner(String(S.win).startsWith('AO')?'ao':'aka');}
+function autoRecordBoutWinnerFromState(){const ref=S.boutRef;if(!ref||!S.win)return;const side=String(S.win).startsWith('AO')?'ao':'aka';const winnerName=side==='ao'?S.ao.n:S.aka.n;const key=`${ref.kind||'main'}:${ref.catKey}:${ref.branch||''}:${ref.rIdx}:${ref.mIdx}:${winnerName}`;if(lastAutoRecordedBoutKey===key)return;const cat=T.categories?.[ref.catKey];const m=ref.kind==='rep'?cat?.repechage?.[ref.branch]?.rounds?.[ref.rIdx]?.matches?.[ref.mIdx]:cat?.rounds?.[ref.rIdx]?.matches?.[ref.mIdx];if(!m)return;lastAutoRecordedBoutKey=key;recordBoutWinner(side);}
+function recordBoutFromScore(){if(!S.win)return toast('Спочатку зафіксуйте перемогу');recordBoutWinner(String(S.win).startsWith('AO')?'ao':'aka');toast('Записано в сітку');}
+
+function renderMatchCard(catKey,kind,branch,rIdx,mIdx,m,boutNum){
+  const ref=S.boutRef;
+  const isActive=ref&&ref.catKey===catKey&&(ref.kind||'main')===kind&&(ref.branch||'')===(branch||'')&&ref.rIdx===rIdx&&ref.mIdx===mIdx;
+  const clickFn=kind==='rep'?`loadRepechageBoutToSecretary('${escAttr(catKey)}','${branch}',${rIdx},${mIdx})`:`loadBoutToSecretary('${escAttr(catKey)}',${rIdx},${mIdx})`;
+  const akaWin=m.done&&m.winner&&m.winner===m.aka;
+  const aoWin=m.done&&m.winner&&m.winner===m.ao;
+  return `<div class="bracket-slot"><div class="bracket-match ${m.done?'done':''} ${isActive?'active-bout':''} ${kind==='rep'?'rep':''}" onclick="${clickFn}">
+    <div class="bracket-match-top"><span>BOUT #${boutNum}</span><span>${m.done?'DONE':'CLICK → TATAMI'}</span></div>
+    <div class="bracket-fighter aka-row ${akaWin?'win':''}"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escAttr(m.aka)}</span><span class="bracket-side-tag">AKA</span></div>
+    <div class="bracket-fighter ao-row ${aoWin?'win':''}"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escAttr(m.ao)}</span><span class="bracket-side-tag">AO</span></div>
+  </div></div>`;
+}
+
 function renderBrackets(){
   ensureInitialTournament();const curTour=getActiveTournament();
-  if($('b-tour-select'))$('b-tour-select').innerHTML=REG.list.map(x=>`<option value="${x.id}" ${x.id===REG.activeId?'selected':''}>${escAttr(x.name)} (${x.date||''})</option>`).join('');
+  if($('b-tour-select'))$('b-tour-select').innerHTML=REG.list.map(x=>`<option value="${x.id}" ${x.id===REG.activeId?'selected':''}>${escAttr(x.name)}</option>`).join('');
   if($('sched-tatami-count'))$('sched-tatami-count').value=String(Math.max(1,Math.min(8,Number(T.schedule?.tatamiCount||curTour?.tatamiCount||2))));
   if($('sched-view'))$('sched-view').innerHTML=renderScheduleBlocks(T.schedule,true);
   if($('t-18-20'))$('t-18-20').value=T.preferU21?'u21':'seniors';
   $('a-count').textContent=T.athletes.length;
-  $('a-tbody').innerHTML=T.athletes.map(a=>{const meta=catMetaOf(a);return `<tr><td><b>${escAttr(a.name)}</b></td><td>${a.sex}</td><td>${meta.discipline.toUpperCase()}</td><td>${a.age}</td><td>${a.kg}</td><td>${escAttr(a.club)}</td><td><span class="badge">${escAttr(meta.label)}</span></td><td><button class="btn" style="padding:4px 8px;font-size:11px" onclick="delAthlete('${a.id}')">✕</button></td></tr>`;
-  }).join('')||'<tr><td colspan="8" style="color:#94a3b8">Учасників ще немає</td></tr>';
+  $('a-tbody').innerHTML=T.athletes.map(a=>{const m=catMetaOf(a);return `<tr><td><b>${escAttr(a.name)}</b></td><td>${a.sex}</td><td>${m.discipline.toUpperCase()}</td><td>${a.age}</td><td>${a.kg}</td><td>${escAttr(a.club)}</td><td><span class="badge">${escAttr(m.label)}</span></td><td><button class="btn" style="padding:4px 8px;font-size:11px" onclick="delAthlete('${a.id}')">✕</button></td></tr>`;}).join('')||'<tr><td colspan="8" style="color:#94a3b8">Учасників ще немає</td></tr>';
   const ref=S.boutRef,bar=$('b-active-bar');
-  if(ref&&T.categories?.[ref.catKey]){bar.classList.remove('hidden');$('b-active-txt').textContent=`${ref.catKey} · ${S.aka.n} VS ${S.ao.n}`;}else bar.classList.add('hidden');
-  const filterDisc=$('cat-filter-disc')?.value||'all';
-  const allKeys=Object.keys(T.categories||{});
-  const keys=allKeys.filter(k=>filterDisc==='all'||(T.categories[k]?.discipline||'kumite')===filterDisc);
+  if(ref&&T.categories?.[ref.catKey]){bar.classList.remove('hidden');$('b-active-txt').textContent=`${ref.kind==='rep'?'REP '+ref.branch.toUpperCase()+' · ':''}${ref.catKey} · ${S.aka.n} VS ${S.ao.n}`;}else bar.classList.add('hidden');
+  const fd=$('cat-filter-disc')?.value||'all',allKeys=Object.keys(T.categories||{}),keys=allKeys.filter(k=>fd==='all'||(T.categories[k]?.discipline||'kumite')===fd);
   if($('cat-summary'))$('cat-summary').textContent=`${keys.length} / ${allKeys.length} кат.`;
   if(keys.length&&!keys.includes(T.activeCat))T.activeCat=keys[0];
-  if($('cat-select'))$('cat-select').innerHTML=keys.length?keys.map(k=>`<option value="${escAttr(k)}" ${T.activeCat===k?'selected':''}>${escAttr(k)} (${(T.categories[k]?.athletes||[]).length})</option>`).join(''):'<option value="">Немає категорій</option>';
-  const tabsEl=$('cat-tabs');
-  tabsEl.innerHTML='';
-  keys.forEach(k=>{
-    const el=document.createElement('button');
-    el.className='btn '+(T.activeCat===k?'btn-p':'');
-    el.style.cssText='padding:6px 10px;font-size:11px';
-    el.textContent=`${k} (${(T.categories[k]?.athletes||[]).length})`;
-    el.onclick=()=>{T.activeCat=k;saveT();renderBrackets();};
-    tabsEl.appendChild(el);
-  });
+  if($('cat-select'))$('cat-select').innerHTML=keys.length?keys.map(k=>`<option value="${escAttr(k)}" ${T.activeCat===k?'selected':''}>${escAttr(k)}</option>`).join(''):'<option value="">Немає</option>';
+  const tabs=$('cat-tabs');tabs.innerHTML='';
+  keys.forEach(k=>{const b=document.createElement('button');b.className='btn '+(T.activeCat===k?'btn-p':'');b.style.cssText='padding:6px 10px;font-size:11px';b.textContent=k;b.onclick=()=>{T.activeCat=k;saveT();renderBrackets();};tabs.appendChild(b);});
   const cat=keys.length?T.categories[T.activeCat]:null;
-  if(!cat){$('cat-view').innerHTML='<div style="color:#94a3b8;font-size:13px">Додайте учасників і натисніть «Сітка (Elimination)» або «Round-Robin (Колова)».</div>';return;}
-  let html=`<div class="row" style="margin-bottom:10px"><span class="badge">${escAttr(cat.key)}</span><span class="badge">Учасників: ${(cat.athletes||[]).length}</span><span class="badge">Дисципліна: ${(cat.discipline||'kumite').toUpperCase()}</span><span class="badge">Формат: ${cat.mode==='round-robin'?'Round-Robin (колова)':'Олімпійська сітка'}</span></div>`;
+  if(!cat){$('cat-view').innerHTML='<div style="color:#94a3b8;font-size:13px">Додайте учасників і натисніть «Сітка + Репешаж».</div>';return;}
+  if(cat.mode==='elimination')syncRepechageFromMainBracket(cat);
+
+  let html=`<div class="row" style="margin-bottom:10px"><span class="badge">${escAttr(cat.key)}</span><span class="badge">${cat.mode==='round-robin'?'Round-Robin':'Elimination + Repechage WKF'}</span></div>`;
   if(cat.mode==='round-robin'){
     const stats={};cat.athletes.forEach(a=>stats[a.name]={name:a.name,w:0,m:0});
     cat.rounds.forEach(r=>r.matches.forEach(m=>{if(!m.done||!m.winner)return;if(stats[m.aka])stats[m.aka].m++;if(stats[m.ao])stats[m.ao].m++;if(stats[m.winner])stats[m.winner].w++;}));
     const rows=Object.values(stats).sort((a,b)=>b.w-a.w);
     html+=`<table class="tbl" style="margin-bottom:12px"><thead><tr><th>#</th><th>Учасник</th><th>Боїв</th><th>Перемог</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td><b>${escAttr(r.name)}</b></td><td>${r.m}</td><td>${r.w}</td></tr>`).join('')}</tbody></table>`;
+    html+=`<div class="bracket-scroll"><div class="bracket-tree">${cat.rounds.map((r,ri)=>`<div class="bracket-col"><div class="bracket-col-title">${escAttr(r.title)}</div><div class="bracket-col-matches">${r.matches.map((m,mi)=>renderMatchCard(cat.key,'main','',ri,mi,m,ri*20+mi+1)).join('')}</div></div>`).join('')}</div></div>`;
+  }else{
+    const preRounds=cat.rounds.slice(0,-1);
+    const finalRound=cat.rounds[cat.rounds.length-1];
+    let bNum=1;
+    html+=`<div class="bracket-scroll"><div class="bracket-tree">${preRounds.map((r,ri)=>`<div class="bracket-col"><div class="bracket-col-title">${escAttr(r.title)}</div><div class="bracket-col-matches">${r.matches.map((m,mi)=>renderMatchCard(cat.key,'main','',ri,mi,m,bNum++)).join('')}</div></div>`).join('')}</div></div>`;
+
+    const rep=cat.repechage;
+    if(rep){
+      html+=`<div class="rep-stage-box"><div class="row" style="justify-content:space-between;margin-bottom:10px"><div style="font-weight:900;font-size:15px;color:#fde047">Репешаж WKF (проходить ДО фіналу)</div><span class="badge">Фіналісти: ${escAttr(rep.finalists.aka)} / ${escAttr(rep.finalists.ao)}</span></div><div class="grid2 grid2-m">`;
+      ['aka','ao'].forEach(br=>{
+        const brObj=rep[br];
+        html+=`<div class="glass" style="padding:10px"><div style="font-weight:900;font-size:12px;color:${br==='aka'?'#f87171':'#60a5fa'};margin-bottom:8px">РЕПЕШАЖ ${br.toUpperCase()}</div>`;
+        if(!brObj){html+=`<div style="color:#94a3b8;font-size:12px">Очікується фіналіст ${br.toUpperCase()}</div>`;}
+        else{html+=`<div class="bracket-scroll" style="padding:4px 0"><div class="bracket-tree" style="gap:16px">${(brObj.rounds||[]).map((r,ri)=>`<div class="bracket-col" style="min-width:205px"><div class="bracket-col-title">${escAttr(r.title)}</div><div class="bracket-col-matches">${(r.matches||[]).map((m,mi)=>renderMatchCard(cat.key,'rep',br,ri,mi,m,bNum++)).join('')}</div></div>`).join('')}</div></div>`;}
+        html+=`</div>`;
+      });
+      html+=`</div></div>`;
+    }
+
+    if(finalRound){
+      html+=`<div class="final-stage-box"><div style="font-weight:900;font-size:15px;color:#fde047;margin-bottom:10px">🏆 Фінал категорії (після репешажів)</div><div class="bracket-tree">${finalRound.matches.map((m,mi)=>renderMatchCard(cat.key,'main','',cat.rounds.length-1,mi,m,bNum++)).join('')}</div></div>`;
+    }
   }
-  html+=cat.rounds.map((r,ri)=>`<div style="margin-bottom:12px"><div style="font-weight:900;font-size:13px;color:#cbd5e1;margin-bottom:6px">${escAttr(r.title)}</div><div style="display:flex;flex-direction:column;gap:6px">${r.matches.map((m,mi)=>`<div class="bout-card ${m.done?'done':''}"><div><span style="color:#f87171;font-weight:800">${escAttr(m.aka)}</span> <span style="color:#64748b">vs</span> <span style="color:#60a5fa;font-weight:800">${escAttr(m.ao)}</span>${m.winner?` · <span style="color:#34d399;font-weight:900">Переможець: ${escAttr(m.winner)}</span>`:''}</div><button class="btn btn-p" style="padding:6px 10px;font-size:11px" data-cat="${escAttr(cat.key)}" data-r="${ri}" data-m="${mi}" onclick="loadBoutFromEl(this)">▶ На татамі</button></div>`).join('')}</div></div>`).join('');
   $('cat-view').innerHTML=html;
 }
 
-function vote(side,pts){
-  const j=role.toUpperCase(),now=Date.now();S.v=S.v||{};
-  const existing=S.v[j],clearTs=S.clearTs||0;
-  if(existing&&(!clearTs||(existing.ts||0)>clearTs)&&existing.side!==side){beep(320,.14);toast(`Ви вже обрали ${existing.side.toUpperCase()}. Натисніть «Скинути мій голос»`);return;}
-  const entry={side,pts,ts:now};S.v[j]=entry;beep(980,.16);
-  if($('j-last'))$('j-last').textContent=`Надіслано: ${side.toUpperCase()} · ${SL[pts]}`;
-  pubJudgeVote(j,entry);
-}
+/* SCOREBOARD & CONTROLS */
+function vote(side,pts){const j=role.toUpperCase(),now=Date.now();S.v=S.v||{};const ex=S.v[j],cl=S.clearTs||0;if(ex&&(!cl||(ex.ts||0)>cl)&&ex.side!==side){beep(320,.14);toast(`Вже обрано ${ex.side.toUpperCase()}`);return;}const entry={side,pts,ts:now};S.v[j]=entry;beep(980,.16);if($('j-last'))$('j-last').textContent=`Надіслано: ${side.toUpperCase()} · ${SL[pts]}`;pubJudgeVote(j,entry);}
 function cancelVote(){const j=role.toUpperCase();if($('j-last'))$('j-last').textContent='Голос скинуто';beep(440,.12);pubJudgeVote(j,null);}
-function okPend(onlySide){
-  if(!S.pend)return;const now=Date.now(),awardUntil=now+2600;let award=null;
-  if(S.pend.mode==='split'){
-    const akaPts=resolveSidePts(sideEntries('aka',now),S.pend.aka?.pts),aoPts=resolveSidePts(sideEntries('ao',now),S.pend.ao?.pts);
-    const addAka=!onlySide||onlySide==='aka',addAo=!onlySide||onlySide==='ao';
-    if(addAka)S.aka.s=Math.max(0,S.aka.s+akaPts);if(addAo)S.ao.s=Math.max(0,S.ao.s+aoPts);
-    if(addAka&&addAo)award={mode:'split',aka:{pts:akaPts},ao:{pts:aoPts},until:awardUntil};
-    else if(addAka)award={mode:'single',side:'aka',pts:akaPts,until:awardUntil};
-    else if(addAo)award={mode:'single',side:'ao',pts:aoPts,until:awardUntil};
-  }else{
-    const pts=resolveSidePts(sideEntries(S.pend.side,now),S.pend.pts);
-    S[S.pend.side].s=Math.max(0,S[S.pend.side].s+pts);award={mode:'single',side:S.pend.side,pts,until:awardUntil};
-  }
-  S.award=award;checkGapWin(awardUntil);clearAllVotesRemote();beep(1200,.15);pubState();
-}
+function okPend(onlySide){if(!S.pend)return;const now=Date.now(),until=now+2600;let award=null;if(S.pend.mode==='split'){const aPts=resolveSidePts(sideEntries('aka',now),S.pend.aka?.pts),bPts=resolveSidePts(sideEntries('ao',now),S.pend.ao?.pts);const addA=!onlySide||onlySide==='aka',addB=!onlySide||onlySide==='ao';if(addA)S.aka.s+=aPts;if(addB)S.ao.s+=bPts;if(addA&&addB)award={mode:'split',aka:{pts:aPts},ao:{pts:bPts},until};else if(addA)award={mode:'single',side:'aka',pts:aPts,until};else if(addB)award={mode:'single',side:'ao',pts:bPts,until};}else{const pts=resolveSidePts(sideEntries(S.pend.side,now),S.pend.pts);S[S.pend.side].s+=pts;award={mode:'single',side:S.pend.side,pts,until};}S.award=award;checkGapWin(until);clearAllVotesRemote();beep(1200,.15);pubState();}
 function noPend(){clearAllVotesRemote();pubState();}
-function addS(side,d){S[side].s=Math.max(0,S[side].s+d);let awardUntil=0;if(d>0&&!S.win){awardUntil=Date.now()+2600;S.award={mode:'single',side,pts:Math.min(3,Math.max(1,d)),until:awardUntil};}else if(d<0)S.award=null;checkGapWin(awardUntil);pubState();}
+function addS(side,d){S[side].s=Math.max(0,S[side].s+d);let until=0;if(d>0&&!S.win){until=Date.now()+2600;S.award={mode:'single',side,pts:Math.min(3,Math.max(1,d)),until};}else if(d<0)S.award=null;checkGapWin(until);pubState();}
 function togSen(side){const n=!S[side].sn;S.aka.sn=S.ao.sn=false;S[side].sn=n;if(n){senSeq++;S.senAlert={side,label:`${side.toUpperCase()} SENSHU`,until:Date.now()+1000,seq:senSeq};beep(1040,.18);}else S.senAlert=null;pubState();}
-function setP(side,i){
-  const nextP=S[side].p===i+1?i:i+1,raised=nextP>S[side].p;S[side].p=nextP;
-  if(raised&&nextP>=1){const code=PEN[Math.min(PEN.length-1,nextP-1)];penSeq++;S.penAlert={side,code,label:`${side.toUpperCase()} ${PEN_LABEL[code]||code}`,until:Date.now()+3000,seq:penSeq};beep(560,.2);}else if(!raised)S.penAlert=null;
-  if(S[side].p>=5){S.win=side==='aka'?'AO (HANSOKU)':'AKA (HANSOKU)';S.pendingWin=null;S.t.run=false;S.t.endAt=null;}
-  else if(String(S.win||'').includes('HANSOKU'))S.win=null;
-  checkGapWin();pubState();
-}
-function setWin(side){const sd=side==='ao'?'ao':'aka';S.t.sec=curSec();S.t.run=false;S.t.endAt=null;S.award=null;S.penAlert=null;S.senAlert=null;S.pendingWin=null;S.han={on:false,fin:false,v:{},round:(S.han?.round||0)+1};clearAllVotesRemote();S.win=`${sd.toUpperCase()} (WINNER)`;beep(1150,.28);pubState();toast(`${sd.toUpperCase()} WINNER`);}
-function setDQ(side,type){const opp=side==='aka'?'ao':'aka';S.t.sec=curSec();S.t.run=false;S.t.endAt=null;S.award=null;S.senAlert=null;S.pendingWin=null;S.han={on:false,fin:false,v:{},round:(S.han?.round||0)+1};clearAllVotesRemote();penSeq++;S.penAlert={side,code:type,label:`${side.toUpperCase()} ${type}`,until:Date.now()+2500,seq:penSeq};S.win=`${opp.toUpperCase()} (${type} ${side.toUpperCase()})`;beep(420,.32);pubState();toast(`${side.toUpperCase()} ${type} — перемога ${opp.toUpperCase()}`);}
+function setP(side,i){const nextP=S[side].p===i+1?i:i+1,raised=nextP>S[side].p;S[side].p=nextP;if(raised&&nextP>=1){const code=PEN[Math.min(PEN.length-1,nextP-1)];penSeq++;S.penAlert={side,code,label:`${side.toUpperCase()} ${PEN_LABEL[code]||code}`,until:Date.now()+3000,seq:penSeq};beep(560,.2);}if(S[side].p>=5){S.win=side==='aka'?'AO (HANSOKU)':'AKA (HANSOKU)';S.pendingWin=null;S.t.run=false;S.t.endAt=null;}checkGapWin();pubState();}
+function setWin(side){const sd=side==='ao'?'ao':'aka';S.t.sec=curSec();S.t.run=false;S.t.endAt=null;S.award=null;S.penAlert=null;S.senAlert=null;S.pendingWin=null;S.han={on:false,fin:false,v:{},round:(S.han?.round||0)+1};clearAllVotesRemote();S.win=`${sd.toUpperCase()} (WINNER)`;beep(1150,.28);pubState();toast(`${sd.toUpperCase()} WINNER · автозаписано`);}
+function setDQ(side,type){const opp=side==='aka'?'ao':'aka';S.t.sec=curSec();S.t.run=false;S.t.endAt=null;S.award=null;S.senAlert=null;S.pendingWin=null;clearAllVotesRemote();penSeq++;S.penAlert={side,code:type,label:`${side.toUpperCase()} ${type}`,until:Date.now()+2500,seq:penSeq};S.win=`${opp.toUpperCase()} (${type} ${side.toUpperCase()})`;beep(420,.32);pubState();}
 function updN(){S.aka.n=$('s-aka-n').value||'AKA';S.ao.n=$('s-ao-n').value||'AO';pubState();}
 function setDur(sec){S.t.run=false;S.t.endAt=null;S.t.def=sec;S.t.sec=sec;S.win=null;S.pendingWin=null;lastBeep='';pubState();}
 function adjT(d){const rem=Math.max(0,curSec()+d);S.t.sec=rem;S.t.endAt=S.t.run&&rem>0?Date.now()+rem*1000:null;if(rem>0){S.win=null;S.pendingWin=null;lastBeep='';}pubState();}
-function setCustomT(){const m=Math.max(0,parseInt($('e-m').value,10)||0),s=Math.max(0,Math.min(59,parseInt($('e-s').value,10)||0)),tot=m*60+s;S.t.run=false;S.t.endAt=null;S.t.sec=tot;if(tot>0){S.t.def=tot;S.win=null;S.pendingWin=null;lastBeep='';}$('e-m').value='';$('e-s').value='';pubState();toast('Час: '+fmt(tot));}
+function setCustomT(){const m=Math.max(0,parseInt($('e-m').value,10)||0),s=Math.max(0,Math.min(59,parseInt($('e-s').value,10)||0)),tot=m*60+s;S.t.run=false;S.t.endAt=null;S.t.sec=tot;if(tot>0){S.t.def=tot;S.win=null;S.pendingWin=null;lastBeep='';}$('e-m').value='';$('e-s').value='';pubState();}
 function togT(){if(S.t.run){S.t.sec=curSec();S.t.run=false;S.t.endAt=null;}else{const rem=curSec();if(rem<=0)return;S.t.sec=rem;S.t.run=true;S.t.endAt=Date.now()+rem*1000;lastBeep='';}pubState();}
-function rst(){S.aka.s=S.aka.p=S.ao.s=S.ao.p=0;S.aka.sn=S.ao.sn=false;S.t.sec=S.t.def;S.t.run=false;S.t.endAt=null;S.win=null;S.pendingWin=null;S.award=null;S.penAlert=null;S.senAlert=null;S.han={on:false,fin:false,v:{},round:(S.han?.round||0)+1};clearAllVotesRemote();lastBeep='';pubState();}
+function rst(){S.aka.s=S.aka.p=S.ao.s=S.ao.p=0;S.aka.sn=S.ao.sn=false;S.t.sec=S.t.def;S.t.run=false;S.t.endAt=null;S.win=null;S.pendingWin=null;S.award=null;S.penAlert=null;S.senAlert=null;S.han={on:false,fin:false,v:{},round:(S.han?.round||0)+1};lastAutoRecordedBoutKey='';clearAllVotesRemote();lastBeep='';pubState();}
 function startHan(){S.t.sec=curSec();S.t.run=false;S.t.endAt=null;S.pend=null;S.win=null;S.pendingWin=null;S.han={on:true,fin:false,v:{},round:(S.han?.round||0)+1};beep(740,.22);pubState();}
 function cancelHan(){S.han={on:false,fin:false,v:{},round:(S.han?.round||0)+1};pubState();}
 function trigFin(){S.han.on=true;S.han.fin=true;pubState();}
-function finWin(side){S.win=side.toUpperCase()+' (FINAL DECISION)';S.pendingWin=null;S.han={on:false,fin:false,v:{},round:(S.han?.round||0)+1};beep(1100,.22);pubState();}
+function finWin(side){S.win=side.toUpperCase()+' (FINAL DECISION)';S.pendingWin=null;S.han={on:false,fin:false,v:{},round:(S.han?.round||0)+1};pubState();}
+function hVote(side){if(!role.startsWith('j'))return;const j=role.toUpperCase(),now=Date.now();if(now-hanVoteTs<120)return;hanVoteTs=now;if(!S.han?.on)S.han={on:true,fin:false,v:{},round:Number(S.han?.round)||0};if(S.han.fin)return;S.han.v=cleanHanVotes(S.han.v);S.han.v[j]=side;beep(980,.14);pubHantaiVote(j,side);evaluateHantaiVotes();render();}
 
-function hVote(side){
-  if(!role.startsWith('j'))return;const j=role.toUpperCase(),now=Date.now();if(now-hanVoteTs<120)return;hanVoteTs=now;
-  if(!S.han||!S.han.on)S.han={on:true,fin:false,v:{},round:Number(S.han?.round)||0};
-  if(S.han.fin)return;
-  S.han.v=cleanHanVotes(S.han.v);S.han.v[j]=side;beep(980,.14);
-  if($('j-han-st'))$('j-han-st').textContent=`Ваш голос: ${side.toUpperCase()} (надсилається...)`;
-  pubHantaiVote(j,side);evaluateHantaiVotes();render();
-}
+function renderSenOverlay(){const el=$('tv-sen');if(!el)return;const s=normSenAlert(S.senAlert);if(!s||S.pend||S.han?.on||S.win){el.className='sen-overlay hidden';return;}el.className='sen-overlay '+(s.side==='ao'?'ao':'aka');$('ts-text').textContent=`${s.side.toUpperCase()} SENSHU`;}
+function renderPenOverlay(){const el=$('tv-pen'),txt=$('tp-text');if(!el||!txt)return;const p=normPenAlert(S.penAlert);if(!p||S.pend||S.han?.on){el.className='pen-overlay hidden';return;}const sd=p.side==='ao'?'ao':'aka';el.className='pen-overlay '+sd;txt.className='pen-text'+((p.code==='SHIKAKU'||p.code==='KIKEN')?' dq':'');txt.textContent=p.label;}
+function renderAwardBanner(){const el=$('tv-award');if(!el)return;const a=normAward(S.award);if(!a||S.pend||S.han?.on||S.win||normPenAlert(S.penAlert)||normSenAlert(S.senAlert)){el.className='award-banner hidden';return;}if(a.mode==='split'){el.className='award-banner split'+(S.swap?' swapped':'');el.innerHTML=(a.aka?`<span class="award-chip aka">AKA ${SN[a.aka.pts]||''}</span>`:'')+(a.ao?`<span class="award-chip ao">AO ${SN[a.ao.pts]||''}</span>`:'');}else{const sd=a.side==='ao'?'ao':'aka';el.className='award-banner '+sd;el.textContent=`${sd.toUpperCase()} ${SN[a.pts]||''}`;}}
 
-function renderSenOverlay(){const el=$('tv-sen');if(!el)return;const s=normSenAlert(S.senAlert);if(!s||S.pend||(S.han&&S.han.on)||S.win){S.senAlert=null;el.className='sen-overlay hidden';return;}const sd=s.side==='ao'?'ao':'aka';el.className='sen-overlay '+sd;$('ts-text').textContent=`${sd.toUpperCase()} SENSHU`;}
-function renderPenOverlay(){const el=$('tv-pen'),txt=$('tp-text');if(!el||!txt)return;const p=normPenAlert(S.penAlert);if(!p||S.pend||(S.han&&S.han.on)){S.penAlert=null;el.className='pen-overlay hidden';txt.className='pen-text';return;}const sd=p.side==='ao'?'ao':'aka',isDQ=p.code==='SHIKAKU'||p.code==='KIKEN';el.className='pen-overlay '+sd;txt.className='pen-text'+(isDQ?' dq':'');txt.textContent=p.label||`${sd.toUpperCase()} ${PEN_LABEL[p.code]||p.code}`;}
-function renderAwardBanner(){const el=$('tv-award');if(!el)return;const a=normAward(S.award);if(!a||S.pend||(S.han&&S.han.on)||S.win||normPenAlert(S.penAlert)||normSenAlert(S.senAlert)){S.award=null;el.className='award-banner hidden';el.innerHTML='';return;}if(a.mode==='split'){el.className='award-banner split'+(S.swap?' swapped':'');const parts=[];if(a.aka)parts.push(`<span class="award-chip aka">AKA ${SN[a.aka.pts]||''}</span>`);if(a.ao)parts.push(`<span class="award-chip ao">AO ${SN[a.ao.pts]||''}</span>`);el.innerHTML=parts.join('');}else{const sd=a.side==='ao'?'ao':'aka';el.className='award-banner '+sd;el.textContent=`${sd.toUpperCase()} ${SN[a.pts]||''}`;}}
 function render(){
   renderJudgePresence();renderSenOverlay();renderPenOverlay();renderAwardBanner();
-  const tvGrid=$('tv-grid');if(tvGrid)tvGrid.classList.toggle('swapped',Boolean(S.swap));
-  const swapBtn=$('s-swap');if(swapBtn)swapBtn.textContent=S.swap?'⇄ Сторони: AO | AKA':'⇄ Поміняти сторони';
+  $('tv-grid')?.classList.toggle('swapped',Boolean(S.swap));
+  if($('s-swap'))$('s-swap').textContent=S.swap?'⇄ Сторони: AO | AKA':'⇄ Поміняти сторони';
   const rem=curSec(),remInt=Math.ceil(rem);
   $('tv-aka-n').textContent=S.aka.n;$('tv-ao-n').textContent=S.ao.n;$('tv-aka-sc').textContent=S.aka.s;$('tv-ao-sc').textContent=S.ao.s;
-  $('tv-aka-s').textContent='SENSHU';$('tv-ao-s').textContent='SENSHU';
   $('tv-aka-s').classList.toggle('hidden',!S.aka.sn);$('tv-ao-s').classList.toggle('hidden',!S.ao.sn);
-  const akaSenBtn=$('s-aka-sen'),aoSenBtn=$('s-ao-sen');
-  if(akaSenBtn){akaSenBtn.className='btn '+(S.aka.sn?'btn-g':'btn-a');akaSenBtn.textContent=S.aka.sn?'✓ SENSHU':'★ SENSHU';}
-  if(aoSenBtn){aoSenBtn.className='btn '+(S.ao.sn?'btn-g':'btn-a');aoSenBtn.textContent=S.ao.sn?'✓ SENSHU':'★ SENSHU';}
   $('tv-t').textContent=fmt(rem);$('tv-t').classList.toggle('tv-warn',rem>0&&remInt<=15);
   const w=$('tv-win');if(S.win){w.textContent='WINNER: '+S.win;w.classList.remove('hidden');}else w.classList.add('hidden');
-  const wo=$('tv-win-ov'),showWin=!!S.win&&!(S.han&&S.han.on)&&!normPenAlert(S.penAlert)&&!normSenAlert(S.senAlert);
-  if(showWin){const isAka=String(S.win).startsWith('AKA'),reason=String(S.win).includes('(')?String(S.win).slice(String(S.win).indexOf('(')+1,String(S.win).lastIndexOf(')')):'';wo.className='overlay';wo.style.background=isAka?'radial-gradient(circle at 50% 35%,rgba(239,68,68,.97),rgba(127,29,29,.98))':'radial-gradient(circle at 50% 35%,rgba(59,130,246,.97),rgba(23,37,84,.98))';$('wo-side').textContent=isAka?'AKA':'AO';$('wo-sub').textContent=reason||'WINNER';}else wo.className='overlay hidden';
+  const wo=$('tv-win-ov'),showWin=!!S.win&&!S.han?.on&&!normPenAlert(S.penAlert)&&!normSenAlert(S.senAlert);
+  if(showWin){const isAka=String(S.win).startsWith('AKA');wo.className='overlay';wo.style.background=isAka?'radial-gradient(circle at 50% 35%,rgba(239,68,68,.97),rgba(127,29,29,.98))':'radial-gradient(circle at 50% 35%,rgba(59,130,246,.97),rgba(23,37,84,.98))';$('wo-side').textContent=isAka?'AKA':'AO';$('wo-sub').textContent=S.win;}else wo.className='overlay hidden';
   ['aka','ao'].forEach(sd=>{$(`tv-${sd}-p`).innerHTML=PEN.map((l,i)=>`<span class="pen ${i<S[sd].p?'on':''}">${l}</span>`).join('');$(`s-${sd}-p`).innerHTML=PEN.map((l,i)=>`<button class="btn ${i<S[sd].p?'btn-a':''}" style="padding:7px 2px;font-size:11px" onclick="setP('${sd}',${i})">${l}</button>`).join('');});
   const fl=$('tv-flash');
   if(S.pend){
-    const now=Date.now();fl.classList.remove('hidden');let soundKey='';
-    if(S.pend.mode==='split'){
-      fl.classList.add('split');$('fl-single').classList.add('hidden');$('fl-split').classList.remove('hidden');$('fl-split').classList.toggle('swapped',Boolean(S.swap));
-      const akaPts=resolveSidePts(sideEntries('aka',now),S.pend.aka?.pts),aoPts=resolveSidePts(sideEntries('ao',now),S.pend.ao?.pts);
-      const akaJ=(S.pend.aka?.j||[]).join(', ')||'J',aoJ=(S.pend.ao?.j||[]).join(', ')||'J';
-      $('fl-aka-sc').textContent=SL[akaPts]||'+1';$('fl-aka-j').textContent=akaJ;$('fl-ao-sc').textContent=SL[aoPts]||'+1';$('fl-ao-j').textContent=aoJ;
-      soundKey=`split:${akaPts}:${akaJ}|${aoPts}:${aoJ}`;
-    }else{
-      fl.classList.remove('split');fl.style.background=S.pend.side==='aka'?'rgba(185,28,28,.96)':'rgba(29,78,216,.96)';
-      $('fl-split').classList.add('hidden');$('fl-single').classList.remove('hidden');
-      const pts=resolveSidePts(sideEntries(S.pend.side,now),S.pend.pts),jStr=(S.pend.j||[]).join(', ');
-      $('fl-side').textContent=S.pend.side.toUpperCase();$('fl-sc').textContent=SL[pts];$('fl-j').textContent=jStr;
-      soundKey=`single:${S.pend.side}:${pts}:${jStr}`;
-    }
-    if(role==='tv'&&soundKey&&soundKey!==lastFlashSoundKey){lastFlashSoundKey=soundKey;buzzMatch();}
-  }else{lastFlashSoundKey='';fl.className='overlay hidden';$('fl-split').classList.add('hidden');$('fl-single').classList.remove('hidden');}
+    const now=Date.now();fl.classList.remove('hidden');let sk='';
+    if(S.pend.mode==='split'){fl.classList.add('split');$('fl-single').classList.add('hidden');$('fl-split').classList.remove('hidden');$('fl-split').classList.toggle('swapped',Boolean(S.swap));const aP=resolveSidePts(sideEntries('aka',now),S.pend.aka?.pts),bP=resolveSidePts(sideEntries('ao',now),S.pend.ao?.pts);$('fl-aka-sc').textContent=SL[aP]||'+1';$('fl-aka-j').textContent=(S.pend.aka?.j||[]).join(', ');$('fl-ao-sc').textContent=SL[bP]||'+1';$('fl-ao-j').textContent=(S.pend.ao?.j||[]).join(', ');sk=`split:${aP}:${bP}`;}
+    else{fl.classList.remove('split');fl.style.background=S.pend.side==='aka'?'rgba(185,28,28,.96)':'rgba(29,78,216,.96)';$('fl-split').classList.add('hidden');$('fl-single').classList.remove('hidden');const p=resolveSidePts(sideEntries(S.pend.side,now),S.pend.pts);$('fl-side').textContent=S.pend.side.toUpperCase();$('fl-sc').textContent=SL[p];$('fl-j').textContent=(S.pend.j||[]).join(', ');sk=`single:${S.pend.side}:${p}`;}
+    if(role==='tv'&&sk&&sk!==lastFlashSoundKey){lastFlashSoundKey=sk;buzzMatch();}
+  }else{lastFlashSoundKey='';fl.className='overlay hidden';}
   $('s-aka-sc').textContent=S.aka.s;$('s-ao-sc').textContent=S.ao.s;$('s-t').textContent=fmt(rem);$('s-tbtn').textContent=S.t.run?'⏸ Пауза':'▶ Старт';
   $('s-pend').classList.toggle('hidden',!S.pend);
-  if(S.pend){
-    const now=Date.now();
-    if(S.pend.mode==='split'){
-      const akaPts=resolveSidePts(sideEntries('aka',now),S.pend.aka?.pts),aoPts=resolveSidePts(sideEntries('ao',now),S.pend.ao?.pts);
-      $('s-pend-txt').textContent=`AKA: ${SL[akaPts]} (${(S.pend.aka?.j||[]).join(', ')})  |  AO: ${SL[aoPts]} (${(S.pend.ao?.j||[]).join(', ')})`;
-      $('s-pend-btns').innerHTML=`<button class="btn btn-g" onclick="okPend()">✓ Зарахувати обидва</button><button class="btn btn-r" onclick="okPend('aka')">+ AKA</button><button class="btn btn-b" onclick="okPend('ao')">+ AO</button><button class="btn" onclick="noPend()">✕ Відхилити</button>`;
-    }else{
-      const pts=resolveSidePts(sideEntries(S.pend.side,now),S.pend.pts);
-      $('s-pend-txt').textContent=`${S.pend.side.toUpperCase()} · ${SL[pts]} (${(S.pend.j||[]).join(', ')})`;
-      $('s-pend-btns').innerHTML=`<button class="btn btn-g" onclick="okPend()">✓ Зарахувати</button><button class="btn" onclick="noPend()">✕ Відхилити</button>`;
-    }
-  }
-  const h=S.han||{on:false,fin:false,v:{},round:0},hv=cleanHanVotes(h.v);
-  const vs=JUDGES.map(k=>hv[k]).filter(x=>x==='aka'||x==='ao'),ak=vs.filter(x=>x==='aka').length,ao=vs.filter(x=>x==='ao').length;
+  if(S.pend){const now=Date.now();if(S.pend.mode==='split'){$('s-pend-txt').textContent=`AKA ${SL[resolveSidePts(sideEntries('aka',now),S.pend.aka?.pts)]} | AO ${SL[resolveSidePts(sideEntries('ao',now),S.pend.ao?.pts)]}`;$('s-pend-btns').innerHTML=`<button class="btn btn-g" onclick="okPend()">✓ Обидва</button><button class="btn btn-r" onclick="okPend('aka')">+ AKA</button><button class="btn btn-b" onclick="okPend('ao')">+ AO</button><button class="btn" onclick="noPend()">✕</button>`;}else{$('s-pend-txt').textContent=`${S.pend.side.toUpperCase()} · ${SL[resolveSidePts(sideEntries(S.pend.side,now),S.pend.pts)]}`;$('s-pend-btns').innerHTML=`<button class="btn btn-g" onclick="okPend()">✓ Зарахувати</button><button class="btn" onclick="noPend()">✕</button>`;}}
+  const h=S.han||{on:false,fin:false,v:{},round:0},hv=cleanHanVotes(h.v),vs=JUDGES.map(k=>hv[k]).filter(x=>x==='aka'||x==='ao'),ak=vs.filter(x=>x==='aka').length,ao=vs.filter(x=>x==='ao').length;
   const tie=remInt===0&&!S.t.run&&S.aka.s===S.ao.s&&!S.aka.sn&&!S.ao.sn&&!S.win,two=h.on&&vs.length>=4&&ak===2&&ao===2;
-  $('tv-han').classList.toggle('hidden',!h.on);
-  if(h.on){$('th-aka').textContent=ak;$('th-ao').textContent=ao;$('th-title').textContent=h.fin?'FINAL DECISION':'HANTAI';$('th-sub').textContent=h.fin?'Рішення рефері (2 : 2)':two?'Нічия 2:2 — FINAL DECISION':`Голосів: ${vs.length} / 4 (очікуємо всіх 4 суддів)`;}
-  const showSH=tie||h.on;$('s-han').classList.toggle('hidden',!showSH);
-  if(showSH){$('b-han').classList.toggle('hidden',h.on);$('s-han-x').classList.toggle('hidden',!h.on);$('b-fin').classList.toggle('hidden',!(two&&!h.fin));$('s-fin-pick').classList.toggle('hidden',!h.fin);$('s-han-st').textContent=h.fin?'Оберіть WINNER:':two?'Рахунок 2–2! Натисніть FINAL DECISION':h.on?`HANTAI · AKA ${ak} : ${ao} AO (${vs.length}/4)`:'Нічия без SENSHU — запустіть HANTAI';}
-  const jh=h.on&&!h.fin;
-  $('j-han').classList.toggle('hidden',!jh);$('j-norm').classList.toggle('hidden',jh);$('j-last').classList.toggle('hidden',jh);$('j-rst').classList.toggle('hidden',jh);
-  if(role.startsWith('j')&&!jh){const j=role.toUpperCase(),myVote=(S.v&&S.v[j])?S.v[j]:null;document.querySelectorAll('#j-norm .jbtn').forEach(b=>b.classList.remove('active-vote'));if(myVote){const btn=$('jb-'+myVote.side+'-'+myVote.pts);if(btn)btn.classList.add('active-vote');if($('j-last'))$('j-last').textContent=`Надіслано: ${myVote.side.toUpperCase()} · ${SL[myVote.pts]}`;}else if($('j-last'))$('j-last').textContent='Очікування натискання...';}
-  if(jh){const mv=hv[role.toUpperCase()];$('jh-aka')?.classList.toggle('active-vote',mv==='aka');$('jh-ao')?.classList.toggle('active-vote',mv==='ao');$('j-han-st').textContent=mv?`Ваш голос: ${mv.toUpperCase()} (${vs.length}/4)`:`Очікування вашого голосу... (${vs.length}/4)`;}
+  $('tv-han').classList.toggle('hidden',!h.on);if(h.on){$('th-aka').textContent=ak;$('th-ao').textContent=ao;$('th-title').textContent=h.fin?'FINAL DECISION':'HANTAI';}
+  const showSH=tie||h.on;$('s-han').classList.toggle('hidden',!showSH);if(showSH){$('b-han').classList.toggle('hidden',h.on);$('s-han-x').classList.toggle('hidden',!h.on);$('b-fin').classList.toggle('hidden',!(two&&!h.fin));$('s-fin-pick').classList.toggle('hidden',!h.fin);$('s-han-st').textContent=h.fin?'Оберіть WINNER:':two?'2–2! FINAL DECISION':h.on?`HANTAI · ${ak}:${ao} (${vs.length}/4)`:'Нічия без SENSHU';}
+  const jh=h.on&&!h.fin;$('j-han').classList.toggle('hidden',!jh);$('j-norm').classList.toggle('hidden',jh);$('j-last').classList.toggle('hidden',jh);$('j-rst').classList.toggle('hidden',jh);
+  if(role.startsWith('j')&&!jh){const my=S.v?.[role.toUpperCase()];document.querySelectorAll('#j-norm .jbtn').forEach(b=>b.classList.remove('active-vote'));if(my)$('jb-'+my.side+'-'+my.pts)?.classList.add('active-vote');}
+  if(jh){const mv=hv[role.toUpperCase()];$('jh-aka')?.classList.toggle('active-vote',mv==='aka');$('jh-ao')?.classList.toggle('active-vote',mv==='ao');}
 }
-function startT(){
-  clearInterval(ti);
-  ti=setInterval(()=>{
-    renderJudgePresence();renderSenOverlay();renderPenOverlay();renderAwardBanner();
-    if(flushPendingWinIfReady()){if(role==='secretary'||role==='tv')pubState();else render();return;}
-    if(!S.t.run)return;
-    const rem=curSec(),remInt=Math.ceil(rem);
-    if(remInt===15&&lastBeep!=='15'){lastBeep='15';beep15();}
-    if(rem<=0){S.t.sec=0;S.t.run=false;S.t.endAt=null;if(!S.win){if(S.aka.s>S.ao.s)S.win=`AKA (${S.aka.s}:${S.ao.s})`;else if(S.ao.s>S.aka.s)S.win=`AO (${S.ao.s}:${S.ao.s})`;else if(S.aka.sn)S.win='AKA (SENSHU)';else if(S.ao.sn)S.win='AO (SENSHU)';}if(lastBeep!=='0'){lastBeep='0';beepEnd();}pubState();return;}
-    render();
-  },150);
-}
-window.addEventListener('keydown',e=>{
-  if(role!=='secretary')return;if(e.code!=='Space'&&e.key!==' ')return;if(e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;
-  const tag=(e.target?.tagName||'').toLowerCase();if(tag==='input'||tag==='textarea'||tag==='select'||e.target?.isContentEditable)return;
-  e.preventDefault();if(document.activeElement instanceof HTMLElement)document.activeElement.blur();togT();
-});
+function startT(){clearInterval(ti);ti=setInterval(()=>{renderJudgePresence();renderSenOverlay();renderPenOverlay();renderAwardBanner();if(flushPendingWinIfReady()){pubState();return;}if(!S.t.run)return;const rem=curSec(),remInt=Math.ceil(rem);if(remInt===15&&lastBeep!=='15'){lastBeep='15';beep15();}if(rem<=0){S.t.sec=0;S.t.run=false;S.t.endAt=null;if(!S.win){if(S.aka.s>S.ao.s)S.win=`AKA (${S.aka.s}:${S.ao.s})`;else if(S.ao.s>S.aka.s)S.win=`AO (${S.ao.s}:${S.ao.s})`;else if(S.aka.sn)S.win='AKA (SENSHU)';else if(S.ao.sn)S.win='AO (SENSHU)';}if(lastBeep!=='0'){lastBeep='0';beepEnd();}pubState();return;}render();},150);}
+window.addEventListener('keydown',e=>{if(role!=='secretary'||(e.code!=='Space'&&e.key!==' ')||e.repeat)return;const tag=(e.target?.tagName||'').toLowerCase();if(tag==='input'||tag==='textarea'||tag==='select')return;e.preventDefault();togT();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync();});
 window.addEventListener('DOMContentLoaded',()=>{
-  document.addEventListener('pointerdown',ensureAudio,{passive:true});
-  ensureInitialTournament();updateActiveTourPill();
+  document.addEventListener('pointerdown',ensureAudio,{passive:true});ensureInitialTournament();updateActiveTourPill();
   $('c-tatami').value=tid;$('c-url').value=burl;$('c-fb').value=fb;
   const qp=new URLSearchParams(location.search),qt=qp.get('tatami');if(qt){tid=qt;$('c-tatami').value=tid;}
-  sync();hub();render();startT();
-  clearInterval(hbT);hbT=setInterval(()=>{if(role.startsWith('j'))sendPresence();},2000);
-  const r=qp.get('role');
-  if(r&&['tv','secretary','brackets','tournaments','event','j1','j2','j3','j4'].includes(r))go(r);
+  sync();hub();render();startT();clearInterval(hbT);hbT=setInterval(()=>{if(role.startsWith('j'))sendPresence();},2000);
+  const r=qp.get('role');if(r&&['tv','secretary','brackets','winners','tournaments','event','j1','j2','j3','j4'].includes(r))go(r);
 });
 </script>
 </body>
