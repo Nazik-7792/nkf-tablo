@@ -90,15 +90,9 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 .qr{background:#fff;padding:8px;border-radius:14px;width:148px;height:148px;display:flex;align-items:center;justify-content:center}
 .bout-card{padding:10px 12px;border-radius:12px;background:rgba(2,6,23,.7);border:1px solid #334155;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
 .bout-card.done{border-color:#10b981;background:rgba(6,78,59,.25)}
-.bout-card.rep{border-color:rgba(251,191,36,.45);background:rgba(120,53,15,.18)}
-.bout-card.rep.done{border-color:#10b981;background:rgba(6,78,59,.28)}
 .tour-card{padding:14px;border-radius:16px;background:rgba(2,6,23,.72);border:1px solid #334155;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;transition:border-color .15s,background .15s}
 .tour-card:hover{border-color:#6366f1}
 .tour-card.active{border-color:#10b981;background:rgba(6,78,59,.22)}
-.winner-card{padding:14px;border-radius:16px;background:rgba(2,6,23,.78);border:1px solid rgba(250,204,21,.35);display:flex;flex-direction:column;gap:8px}
-.medal-1{color:#fde047;font-weight:900}
-.medal-2{color:#cbd5e1;font-weight:900}
-.medal-3{color:#fb923c;font-weight:900}
 .tbl{width:100%;border-collapse:collapse;font-size:12px}
 .tbl th,.tbl td{padding:7px 8px;border-bottom:1px solid rgba(148,163,184,.18);text-align:left}
 .tbl th{color:#94a3b8;text-transform:uppercase;font-size:10px}
@@ -129,7 +123,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
     <h1 style="font-size:clamp(1.8rem,5vw,3rem);font-weight:900">
       <span style="color:#ef4444">AKA</span> <span style="color:#64748b">VS</span> <span style="color:#3b82f6">AO</span>
     </h1>
-    <p style="color:#94a3b8;font-size:13px;margin-top:4px">Скануйте QR-код з 4 телефонів суддів, пульта секретаря, сіток, репешажу, переможців та ТВ</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:4px">Скануйте QR-код з 4 телефонів суддів, пульта секретаря, сіток, турнірів та ТВ</p>
   </div>
 
   <div class="glass grid3" style="padding:14px;margin-bottom:16px">
@@ -139,29 +133,6 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
   </div>
 
   <div id="hub-cards" class="grid3"></div>
-</main>
-
-<!-- WINNERS BOARD -->
-<main id="v-winners" class="hidden wrap" style="display:flex;flex-direction:column;gap:14px">
-  <div class="glass" style="padding:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
-    <div>
-      <div style="font-size:11px;font-weight:900;color:#fde047;text-transform:uppercase">Офіційний протокол WKF · Автооновлення</div>
-      <h2 style="font-size:20px;font-weight:900">Переможці категорій</h2>
-      <div id="w-meta" style="font-size:12px;color:#94a3b8;margin-top:2px">Татамі: tatami1</div>
-    </div>
-    <div class="row">
-      <select id="w-filter-disc" onchange="renderWinnersBoard()" style="width:auto;padding:8px 10px;font-size:12px">
-        <option value="all">Усі дисципліни</option>
-        <option value="kumite">KUMITE</option>
-        <option value="kata">KATA</option>
-        <option value="phantom">PHANTOM</option>
-      </select>
-      <button class="btn btn-p" onclick="sync();renderWinnersBoard();toast('Оновлено')">↻ Оновити</button>
-      <button class="btn btn-g" onclick="copyWinnersText()">📋 Копіювати протокол</button>
-    </div>
-  </div>
-
-  <div id="w-cards" class="grid3"></div>
 </main>
 
 <!-- TOURNAMENT EVENT -->
@@ -192,7 +163,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
     <div class="grid2 grid2-m">
       <div><label>Формат за замовчуванням</label>
         <select id="ev-mode">
-          <option value="elimination">Олімпійська сітка + Репешаж WKF</option>
+          <option value="elimination">Олімпійська сітка (Elimination)</option>
           <option value="round-robin">Round-Robin (Колова)</option>
         </select>
       </div>
@@ -247,18 +218,17 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 <main id="v-brackets" class="hidden wrap" style="display:flex;flex-direction:column;gap:14px">
   <div class="glass" style="padding:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
     <div>
-      <div style="font-size:11px;font-weight:900;color:#a5b4fc;text-transform:uppercase">Турнірний модуль WKF · Авторепешаж + Автозапис</div>
-      <h2 style="font-size:20px;font-weight:900">Учасники, категорії, сітки, репешаж та round-robin</h2>
+      <div style="font-size:11px;font-weight:900;color:#a5b4fc;text-transform:uppercase">Турнірний модуль</div>
+      <h2 style="font-size:20px;font-weight:900">Учасники, категорії, сітки та round-robin</h2>
     </div>
     <div class="row">
       <select id="b-tour-select" onchange="switchTournamentFromBrackets(this.value)" style="width:auto;min-width:210px"></select>
       <button class="btn" onclick="go('event')">📝 Даний турнір</button>
-      <button class="btn btn-a" onclick="go('winners')">🏆 Переможці</button>
       <select id="t-18-20" onchange="T.preferU21=(this.value==='u21');saveT();renderBrackets()" style="width:auto">
         <option value="seniors">18–20 років: Дорослі (Seniors)</option>
         <option value="u21">18–20 років: Молодь (U21)</option>
       </select>
-      <button class="btn btn-g" onclick="buildAllCategories('elimination')">⚡ Сітка + Репешаж</button>
+      <button class="btn btn-g" onclick="buildAllCategories('elimination')">⚡ Сітка (Elimination)</button>
       <button class="btn btn-a" onclick="buildAllCategories('round-robin')">🔁 Round-Robin (Колова)</button>
       <button class="btn btn-p" onclick="go('secretary')">🎛 До пульта секретаря</button>
       <button class="btn" onclick="clearTournament()">🗑 Очистити турнір</button>
@@ -269,7 +239,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
     <div class="row" style="justify-content:space-between">
       <div>
         <div style="font-size:11px;font-weight:900;color:#34d399;text-transform:uppercase">Авторозклад турніру</div>
-        <div style="font-size:16px;font-weight:900">Розподіл сіток, репешажу та категорій по татамі</div>
+        <div style="font-size:16px;font-weight:900">Розподіл сіток та категорій по татамі</div>
       </div>
       <div class="row">
         <label style="margin:0;align-self:center">К-сть татамі:</label>
@@ -292,7 +262,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 
   <div id="b-active-bar" class="hidden glass" style="padding:12px 14px;border:2px solid #10b981;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
     <div>
-      <div style="font-size:11px;font-weight:900;color:#34d399">Активний бій на татамі (автозапис + репешаж увімкнено)</div>
+      <div style="font-size:11px;font-weight:900;color:#34d399">Активний бій на татамі</div>
       <div id="b-active-txt" style="font-size:15px;font-weight:900"></div>
     </div>
     <div class="row">
@@ -341,7 +311,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 
   <div id="cat-section" class="glass" style="padding:14px">
     <div class="row" style="justify-content:space-between;margin-bottom:10px">
-      <div style="font-weight:900;font-size:16px">Категорії, сітки, репешаж та round-robin <span id="cat-summary" class="badge">0 кат.</span></div>
+      <div style="font-weight:900;font-size:16px">Категорії, сітки та round-robin <span id="cat-summary" class="badge">0 кат.</span></div>
       <div class="row" style="gap:6px">
         <select id="cat-filter-disc" onchange="renderBrackets()" style="width:auto;padding:6px 10px;font-size:11px">
           <option value="all">Усі дисципліни</option>
@@ -486,7 +456,6 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
       <button class="btn" onclick="rst()">↺ Скинути</button>
       <button id="s-swap" class="btn btn-a" onclick="swapSides()">⇄ Поміняти сторони</button>
       <button class="btn" onclick="go('brackets')">🥋 Сітки</button>
-      <button class="btn btn-a" onclick="go('winners')">🏆 Переможці</button>
     </div>
     <div class="row">
       <button class="btn" onclick="adjT(-10)">-10с</button>
@@ -592,8 +561,7 @@ label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:
 const ROLES=[
   ['tv','Головне табло (TV)','Екран арени'],
   ['secretary','Пульт секретаря','Таймер і рішення'],
-  ['brackets','Сітки та репешаж','WKF автозапис з табло'],
-  ['winners','Переможці категорій','Окремий протокол / QR'],
+  ['brackets','Сітки та учасники','Категорії й round-robin'],
   ['tournaments','Історія всіх турнірів','Архів, сітки й розклади'],
   ['event','Даний турнір','Реєстрація та налаштування'],
   ['j1','Суддя 1 (J1)','Пульт телефону'],
@@ -719,7 +687,7 @@ const TOURNAMENT_CATEGORIES={
   }
 };
 
-let role='hub',tid='tatami1',burl=location.href.split('?')[0].split('#')[0],fb='',bc=null,ti=null,fbT=null,hbT=null,ac=null,lastBeep='',lastFlashSoundKey='',lastClearTs=0,pubSeq=0,penSeq=0,senSeq=0,selectedTourId='',hanVoteTs=0,storageWarned=false,lastAutoRecordedBoutKey='';
+let role='hub',tid='tatami1',burl=location.href.split('?')[0].split('#')[0],fb='',bc=null,ti=null,fbT=null,hbT=null,ac=null,lastBeep='',lastFlashSoundKey='',lastClearTs=0,pubSeq=0,penSeq=0,senSeq=0,selectedTourId='',hanVoteTs=0,storageWarned=false;
 try{tid=localStorage.getItem('wkf_tid')||tid;burl=localStorage.getItem('wkf_url')||burl;fb=localStorage.getItem('wkf_fb')||'';}catch(e){}
 let S={aka:{n:'AKA',s:0,sn:false,p:0},ao:{n:'AO',s:0,sn:false,p:0},swap:false,t:{sec:120,def:120,run:false,endAt:null},v:{},pend:null,award:null,penAlert:null,senAlert:null,pendingWin:null,win:null,han:{on:false,fin:false,v:{},round:0},online:{},upd:0,clearTs:0,boutRef:null};
 let T={athletes:[],categories:{},activeCat:'',preferU21:false,schedule:null};
@@ -894,13 +862,6 @@ function acceptRemoteHanVotes(hanObj){
   if(role==='secretary'||role==='tv'){const prevWin=S.win;evaluateHantaiVotes();if(S.win&&S.win!==prevWin)pubState();}
   render();
 }
-function acceptRemoteBrackets(data){
-  if(!data||typeof data!=='object'||!data.categories)return;
-  T=Object.assign({athletes:[],categories:{},activeCat:'',preferU21:false,schedule:null},data);
-  try{localStorage.setItem('wkf_t_'+tid,JSON.stringify(T));}catch(e){}
-  if(role==='brackets')renderBrackets();
-  if(role==='winners')renderWinnersBoard();
-}
 function acceptRemoteState(d){
   if(!d||!d.aka)return;const r=normState(d),prevClear=S.clearTs||0;
   const keepPend=S.pend&&!r.pend&&(!r.clearTs||r.clearTs<=prevClear)?normPend(S.pend):r.pend;
@@ -917,7 +878,6 @@ function acceptRemoteState(d){
   }
   if((S.clearTs||0)!==prevClear||(S.clearTs&&S.clearTs!==lastClearTs)){lastClearTs=S.clearTs||0;S.v={};S.pend=null;if($('j-last'))$('j-last').textContent='Очікування натискання...';}
   if(role==='secretary'||role==='tv')evaluateHantaiVotes();
-  autoRecordBoutWinnerFromState();
   render();
 }
 function acceptRemoteVotes(votesObj){
@@ -930,7 +890,7 @@ function acceptRemoteVotes(votesObj){
   render();
 }
 function sync(){
-  try{if(bc)bc.close();if(window.BroadcastChannel){bc=new BroadcastChannel('wkf_'+tid);bc.onmessage=e=>{if(!e.data)return;if(e.data.kind==='votes')acceptRemoteVotes(e.data.votes);else if(e.data.kind==='han_vote')acceptRemoteHanVotes({round:e.data.round,v:{[e.data.judge]:e.data.side}});else if(e.data.kind==='presence')acceptRemotePresence({[e.data.judge]:e.data.ts});else if(e.data.kind==='brackets')acceptRemoteBrackets(e.data.data);else acceptRemoteState(e.data);};}}catch(e){bc=null;}
+  try{if(bc)bc.close();if(window.BroadcastChannel){bc=new BroadcastChannel('wkf_'+tid);bc.onmessage=e=>{if(!e.data)return;if(e.data.kind==='votes')acceptRemoteVotes(e.data.votes);else if(e.data.kind==='han_vote')acceptRemoteHanVotes({round:e.data.round,v:{[e.data.judge]:e.data.side}});else if(e.data.kind==='presence')acceptRemotePresence({[e.data.judge]:e.data.ts});else acceptRemoteState(e.data);};}}catch(e){bc=null;}
   try{const x=localStorage.getItem('wkf_s_'+tid);if(x)acceptRemoteState(JSON.parse(x));}catch(e){}
   try{const tx=localStorage.getItem('wkf_t_'+tid);if(tx)T=Object.assign({athletes:[],categories:{},activeCat:'',preferU21:false,schedule:null},JSON.parse(tx));}catch(e){}
   $('sync-badge').textContent=fb?'● Хмара':'● Локально';
@@ -942,21 +902,11 @@ function sync(){
       fetch(`${c}/wkf/${tid}/votes.json?t=${Date.now()}`,{cache:'no-store'}).then(r=>r.json()).then(d=>acceptRemoteVotes(d)).catch(()=>{});
       fetch(`${c}/wkf/${tid}/han.json?t=${Date.now()}`,{cache:'no-store'}).then(r=>r.json()).then(d=>acceptRemoteHanVotes(d)).catch(()=>{});
       fetch(`${c}/wkf/${tid}/presence.json?t=${Date.now()}`,{cache:'no-store'}).then(r=>r.json()).then(d=>acceptRemotePresence(d)).catch(()=>{});
-      fetch(`${c}/wkf/${tid}/brackets.json?t=${Date.now()}`,{cache:'no-store'}).then(r=>r.json()).then(d=>acceptRemoteBrackets(d)).catch(()=>{});
     };
-    pullOnce();fbT=setInterval(pullOnce,350);
-  }
-}
-function pubBrackets(){
-  try{if(bc)bc.postMessage({kind:'brackets',data:T});}catch(e){}
-  if(fb){
-    const c=fbBase();
-    fetch(`${c}/wkf/${tid}/brackets.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(T)}).catch(()=>{});
-    fetch(`${c}/wkf/${tid}/winners.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(computeCategoryWinners())}).catch(()=>{});
+    pullOnce();fbT=setInterval(pullOnce,250);
   }
 }
 function pubState(){
-  autoRecordBoutWinnerFromState();
   const seq=++pubSeq;S.upd=Date.now()+seq*0.001;
   try{localStorage.setItem('wkf_s_'+tid,JSON.stringify(S));}catch(e){}
   try{if(bc)bc.postMessage(S);}catch(e){}
@@ -999,11 +949,10 @@ function saveCfg(){
   sync();hub();render();toast('Збережено');
 }
 function go(r){
-  role=r;['v-hub','v-tv','v-sec','v-j','v-brackets','v-winners','v-tournaments','v-event'].forEach(i=>$(i).classList.add('hidden'));
+  role=r;['v-hub','v-tv','v-sec','v-j','v-brackets','v-tournaments','v-event'].forEach(i=>$(i).classList.add('hidden'));
   if(r.startsWith('j')){$('v-j').classList.remove('hidden');$('j-title').textContent='Суддя '+r.toUpperCase();sendPresence();}
   else if(r==='secretary')$('v-sec').classList.remove('hidden');
   else if(r==='brackets'){$('v-brackets').classList.remove('hidden');renderBrackets();}
-  else if(r==='winners'){$('v-winners').classList.remove('hidden');renderWinnersBoard();}
   else if(r==='tournaments'){$('v-tournaments').classList.remove('hidden');renderTournaments();}
   else if(r==='event'){$('v-event').classList.remove('hidden');fillEventForm();}
   else $('v-'+r).classList.remove('hidden');
@@ -1024,184 +973,6 @@ function hub(){
 }
 function cp(t){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('✓ Скопійовано');}catch(e){}document.body.removeChild(a);}
 function fs(){document.fullscreenElement?document.exitFullscreen?.():document.documentElement.requestFullscreen?.().catch(()=>{});}
-
-/* WKF REPECHAGE ENGINE */
-function pairMatches(pool,prefix,title){
-  const list=(pool||[]).filter(Boolean);
-  if(!list.length)return{title,matches:[]};
-  if(list.length===1)return{title,matches:[{id:`${prefix}_0`,aka:list[0],ao:'BYE',winner:list[0],done:true}]};
-  const matches=[];
-  for(let i=0;i<list.length;i+=2){
-    const a=list[i],b=list[i+1]||'BYE';
-    const done=a==='BYE'||b==='BYE',winner=a==='BYE'?b:(b==='BYE'?a:null);
-    matches.push({id:`${prefix}_${i/2}`,aka:a,ao:b,winner,done});
-  }
-  return{title,matches};
-}
-function buildRepechageBranch(losersByStage,sideTag,prevBranch){
-  const stages=losersByStage.slice().reverse();
-  const prevDoneMap=new Map();
-  (prevBranch?.rounds||[]).forEach(r=>(r.matches||[]).forEach(m=>{if(m.done&&m.winner)prevDoneMap.set(m.id,{winner:m.winner,done:true});}));
-  const rounds=[];
-  let carry=null;
-  stages.forEach((stLosers,idx)=>{
-    const pool=[];
-    if(carry)pool.push(carry);
-    stLosers.forEach(x=>{if(x&&x!=='BYE'&&x!=='TBD')pool.push(x);});
-    const roundTitle=idx===stages.length-1?`Репешаж ${sideTag} · Фінал за бронзу`:`Репешаж ${sideTag} · Раунд ${idx+1}`;
-    const r=pairMatches(pool,`rep_${sideTag.toLowerCase()}_r${idx}`,roundTitle);
-    r.matches.forEach(m=>{
-      const saved=prevDoneMap.get(m.id);
-      if(saved&&[m.aka,m.ao].includes(saved.winner)){m.winner=saved.winner;m.done=true;}
-    });
-    rounds.push(r);
-    const winners=r.matches.map(m=>m.winner||(m.aka!=='BYE'&&m.ao==='BYE'?m.aka:null)).filter(Boolean);
-    carry=winners.length===1?winners[0]:(winners[0]||null);
-  });
-  return{side:sideTag,rounds};
-}
-function syncRepechageFromMainBracket(cat){
-  if(!cat||cat.mode==='round-robin')return;
-  const rounds=cat.rounds||[];
-  if(!rounds.length)return;
-  const finalMatch=rounds[rounds.length-1]?.matches?.[0];
-  if(!finalMatch||!finalMatch.done||!finalMatch.winner){
-    cat.repechage=null;
-    return;
-  }
-  const finalistA=finalMatch.aka;
-  const finalistB=finalMatch.ao;
-  const losersA=[];
-  const losersB=[];
-  for(let rIdx=0;rIdx<rounds.length-1;rIdx++){
-    const stageA=[],stageB=[];
-    (rounds[rIdx].matches||[]).forEach((m,mIdx)=>{
-      if(!m.done||!m.winner)return;
-      const loser=m.winner===m.aka?m.ao:m.aka;
-      if(!loser||loser==='BYE'||loser==='TBD')return;
-      const halfCount=(rounds[rIdx].matches.length)/2;
-      if(mIdx<halfCount)stageA.push(loser);
-      else stageB.push(loser);
-    });
-    losersA.push(stageA);
-    losersB.push(stageB);
-  }
-  const prev=cat.repechage||{};
-  const akaBranch=buildRepechageBranch(losersA,'AKA',prev.aka);
-  const aoBranch=buildRepechageBranch(losersB,'AO',prev.ao);
-  const akaBronzeCand=akaBranch.rounds[akaBranch.rounds.length-1]?.matches?.[0];
-  const aoBronzeCand=aoBranch.rounds[aoBranch.rounds.length-1]?.matches?.[0];
-  const prevBronze=prev.bronze||{};
-  const bronzeMatches=[];
-  if(akaBronzeCand){
-    const w=akaBronzeCand.winner||(akaBronzeCand.ao==='BYE'?akaBronzeCand.aka:null);
-    const saved=prevBronze.aka;
-    bronzeMatches.push({
-      id:'bronze_aka',
-      tag:'BRONZE AKA',
-      aka:akaBronzeCand.aka,
-      ao:akaBronzeCand.ao,
-      winner:(saved&&[akaBronzeCand.aka,akaBronzeCand.ao].includes(saved.winner))?saved.winner:w,
-      done:Boolean((saved&&[akaBronzeCand.aka,akaBronzeCand.ao].includes(saved.winner))||w)
-    });
-  }
-  if(aoBronzeCand){
-    const w=aoBronzeCand.winner||(aoBronzeCand.ao==='BYE'?aoBronzeCand.aka:null);
-    const saved=prevBronze.ao;
-    bronzeMatches.push({
-      id:'bronze_ao',
-      tag:'BRONZE AO',
-      aka:aoBronzeCand.aka,
-      ao:aoBronzeCand.ao,
-      winner:(saved&&[aoBronzeCand.aka,aoBronzeCand.ao].includes(saved.winner))?saved.winner:w,
-      done:Boolean((saved&&[aoBronzeCand.aka,aoBronzeCand.ao].includes(saved.winner))||w)
-    });
-  }
-  cat.repechage={
-    finalists:{aka:finalistA,ao:finalistB},
-    aka:akaBranch,
-    ao:aoBranch,
-    bronze:{
-      aka:bronzeMatches[0]||null,
-      ao:bronzeMatches[1]||null,
-      matches:bronzeMatches
-    }
-  };
-}
-
-/* WINNERS PROTOCOL */
-function computeCategoryWinners(){
-  const out=[];
-  Object.entries(T.categories||{}).forEach(([key,cat])=>{
-    const rounds=cat.rounds||[];
-    if(!rounds.length)return;
-    let gold='',silver='',bronze=[];
-    if(cat.mode==='round-robin'){
-      const stats={};
-      (cat.athletes||[]).forEach(a=>stats[a.name]={name:a.name,w:0,m:0});
-      rounds.forEach(r=>r.matches.forEach(m=>{
-        if(!m.done||!m.winner)return;
-        if(stats[m.aka])stats[m.aka].m++;if(stats[m.ao])stats[m.ao].m++;
-        if(stats[m.winner])stats[m.winner].w++;
-      }));
-      const ranked=Object.values(stats).sort((a,b)=>b.w-a.w);
-      const finishedAll=rounds.every(r=>r.matches.every(m=>m.done));
-      gold=finishedAll&&ranked[0]?ranked[0].name:'';
-      silver=finishedAll&&ranked[1]?ranked[1].name:'';
-      if(finishedAll&&ranked[2])bronze=[ranked[2].name];
-    }else{
-      const finalRound=rounds[rounds.length-1];
-      const finalMatch=finalRound?.matches?.[0];
-      if(finalMatch&&finalMatch.done&&finalMatch.winner){
-        gold=finalMatch.winner;
-        silver=finalMatch.winner===finalMatch.aka?finalMatch.ao:finalMatch.aka;
-        if(silver==='BYE')silver='';
-      }
-      const repMatches=cat.repechage?.bronze?.matches||[];
-      if(repMatches.length){
-        repMatches.forEach(m=>{if(m.done&&m.winner&&m.winner!=='BYE')bronze.push(m.winner);});
-      }else if(rounds.length>=2){
-        const sfRound=rounds[rounds.length-2];
-        (sfRound.matches||[]).forEach(m=>{
-          if(m.done&&m.winner){
-            const loser=m.winner===m.aka?m.ao:m.aka;
-            if(loser&&loser!=='BYE'&&loser!=='TBD')bronze.push(loser);
-          }
-        });
-      }
-    }
-    out.push({key,discipline:cat.discipline||'kumite',mode:cat.mode||'elimination',gold,silver,bronze});
-  });
-  return out;
-}
-function renderWinnersBoard(){
-  const meta=$('w-meta'),cards=$('w-cards');
-  if(!meta||!cards)return;
-  const curTour=getActiveTournament();
-  meta.textContent=`Турнір: ${curTour?curTour.name:'—'} · Татамі: ${tid}`;
-  const filterDisc=$('w-filter-disc')?.value||'all';
-  const rows=computeCategoryWinners().filter(r=>filterDisc==='all'||r.discipline===filterDisc);
-  if(!rows.length){
-    cards.innerHTML='<div class="glass" style="padding:16px;color:#94a3b8">Категорій ще немає або сітки не згенеровані.</div>';
-    return;
-  }
-  cards.innerHTML=rows.map(r=>`
-    <div class="winner-card">
-      <div class="row" style="justify-content:space-between">
-        <div style="font-weight:900;font-size:14px">${escAttr(r.key)}</div>
-        <span class="badge">${r.discipline.toUpperCase()}</span>
-      </div>
-      <div style="font-size:13px"><span class="medal-1">🥇 1 місце:</span> ${r.gold?`<b>${escAttr(r.gold)}</b>`:'<span style="color:#64748b">Очікується</span>'}</div>
-      <div style="font-size:13px"><span class="medal-2">🥈 2 місце:</span> ${r.silver?`<b>${escAttr(r.silver)}</b>`:'<span style="color:#64748b">—</span>'}</div>
-      <div style="font-size:13px"><span class="medal-3">🥉 3 місце (WKF):</span> ${r.bronze.length?`<b>${escAttr(r.bronze.join(', '))}</b>`:'<span style="color:#64748b">Очікується</span>'}</div>
-    </div>
-  `).join('');
-}
-function copyWinnersText(){
-  const rows=computeCategoryWinners();
-  const lines=rows.map(r=>`${r.key}: 1) ${r.gold||'—'} | 2) ${r.silver||'—'} | 3) ${r.bronze.join(', ')||'—'}`);
-  cp(lines.join('\n')||'Немає переможців');
-}
 
 /* TOURNAMENTS REGISTRY & EVENT */
 function saveReg(){
@@ -1261,36 +1032,28 @@ function renderScheduleBlocks(sched,allowLoad){
     <div class="glass" style="padding:12px;display:flex;flex-direction:column;gap:8px">
       <div class="row" style="justify-content:space-between"><div style="font-weight:900;font-size:15px;color:#34d399">Татамі ${t.tatamiNo}</div><span class="badge">${t.items.length} боїв</span></div>
       ${t.items.map((it,idx)=>`
-        <div class="bout-card ${it.done?'done':''} ${it.kind==='rep'?'rep':''}">
-          <div><span class="badge" style="margin-right:6px">#${idx+1}${it.kind==='rep'?' · REP':''}</span><span style="font-weight:800">${escAttr(it.category)}</span><div style="font-size:12px;margin-top:3px"><span style="color:#f87171;font-weight:800">${escAttr(it.aka)}</span> vs <span style="color:#60a5fa;font-weight:800">${escAttr(it.ao)}</span>${it.winner?` · <span style="color:#34d399;font-weight:900">${escAttr(it.winner)}</span>`:''}</div></div>
-          ${allowLoad?`<button class="btn btn-p" style="padding:6px 10px;font-size:11px" data-cat="${escAttr(it.category)}" data-kind="${escAttr(it.kind||'main')}" data-branch="${escAttr(it.branch||'')}" data-r="${it.rIdx}" data-m="${it.mIdx}" onclick="loadSchedBoutFromEl(this)">▶ На татамі</button>`:''}
+        <div class="bout-card ${it.done?'done':''}">
+          <div><span class="badge" style="margin-right:6px">#${idx+1}</span><span style="font-weight:800">${escAttr(it.category)}</span><div style="font-size:12px;margin-top:3px"><span style="color:#f87171;font-weight:800">${escAttr(it.aka)}</span> vs <span style="color:#60a5fa;font-weight:800">${escAttr(it.ao)}</span>${it.winner?` · <span style="color:#34d399;font-weight:900">${escAttr(it.winner)}</span>`:''}</div></div>
+          ${allowLoad?`<button class="btn btn-p" style="padding:6px 10px;font-size:11px" data-cat="${escAttr(it.category)}" data-r="${it.rIdx}" data-m="${it.mIdx}" onclick="loadBoutFromEl(this)">▶ На татамі</button>`:''}
         </div>
       `).join('')}
     </div>
   `).join('')}</div>`;
 }
-function loadSchedBoutFromEl(el){
-  const kind=el.dataset.kind||'main',cat=el.dataset.cat,r=Number(el.dataset.r),m=Number(el.dataset.m);
-  if(kind==='rep')loadRepechageBoutToSecretary(cat,el.dataset.branch||'aka',r,m);
-  else loadBoutToSecretary(cat,r,m);
-}
+function loadBoutFromEl(el){loadBoutToSecretary(el.dataset.cat,Number(el.dataset.r),Number(el.dataset.m));}
 function generateTatamiSchedule(){
   const count=Math.max(1,Math.min(8,parseInt($('sched-tatami-count')?.value,10)||2));
   const catKeys=Object.keys(T.categories||{});if(!catKeys.length)return toast('Спочатку згенеруйте сітки або round-robin');
   const buckets=Array.from({length:count},(_,i)=>({tatamiNo:i+1,items:[]}));
   const catLoad=catKeys.map(k=>{
     const cat=T.categories[k],matches=[];
-    (cat.rounds||[]).forEach((r,rIdx)=>(r.matches||[]).forEach((m,mIdx)=>{if(m.aka!=='BYE'&&m.ao!=='BYE')matches.push({kind:'main',category:k,round:r.title,rIdx,mIdx,aka:m.aka,ao:m.ao,winner:m.winner||null,done:Boolean(m.done)});}));
-    ['aka','ao'].forEach(br=>{
-      const branch=cat.repechage?.[br];
-      (branch?.rounds||[]).forEach((r,rIdx)=>(r.matches||[]).forEach((m,mIdx)=>{if(m.aka!=='BYE'&&m.ao!=='BYE')matches.push({kind:'rep',branch:br,category:k,round:r.title,rIdx,mIdx,aka:m.aka,ao:m.ao,winner:m.winner||null,done:Boolean(m.done)});}));
-    });
+    (cat.rounds||[]).forEach((r,rIdx)=>(r.matches||[]).forEach((m,mIdx)=>{if(m.aka!=='BYE'&&m.ao!=='BYE')matches.push({category:k,round:r.title,rIdx,mIdx,aka:m.aka,ao:m.ao,winner:m.winner||null,done:Boolean(m.done)});}));
     return{key:k,matches};
   }).sort((a,b)=>b.matches.length-a.matches.length);
   catLoad.forEach(grp=>{let target=buckets[0];for(let i=1;i<buckets.length;i++)if(buckets[i].items.length<target.items.length)target=buckets[i];grp.matches.forEach(m=>target.items.push(Object.assign({tatamiNo:target.tatamiNo},m)));});
   T.schedule={tatamiCount:count,generatedAt:Date.now(),tatamis:buckets};
   const cur=getActiveTournament();if(cur)cur.tatamiCount=count;
-  saveT();renderBrackets();toast(`Розклад сформовано на ${count} татамі (включно з репешажем)`);
+  saveT();renderBrackets();toast(`Розклад сформовано на ${count} татамі`);
 }
 function clearTatamiSchedule(){T.schedule=null;saveT();renderBrackets();toast('Розклад очищено');}
 function openTourDetail(id){
@@ -1298,7 +1061,7 @@ function openTourDetail(id){
   if(!item||!box){box?.classList.add('hidden');return;}
   box.classList.remove('hidden');
   $('td-title').textContent=item.name;
-  $('td-meta').textContent=`Дата: ${item.date||'—'} · Місто: ${item.city||'—'} · Татамі: ${item.tatami||'—'} · К-сть татамі: ${item.tatamiCount||item.data?.schedule?.tatamiCount||2} · Формат: ${item.mode==='round-robin'?'Round-Robin':'Elimination + Repechage'}`;
+  $('td-meta').textContent=`Дата: ${item.date||'—'} · Місто: ${item.city||'—'} · Татамі: ${item.tatami||'—'} · К-сть татамі: ${item.tatamiCount||item.data?.schedule?.tatamiCount||2} · Формат: ${item.mode==='round-robin'?'Round-Robin':'Elimination'}`;
   $('td-notes').textContent=item.notes||'Розклад та примітки не вказані.';
   const d=item.data||(item.id===REG.activeId?T:{athletes:[],categories:{},schedule:null});
   $('td-schedule').innerHTML=`<div style="font-weight:900;font-size:14px;margin-bottom:6px">Розклад по татамі</div>`+renderScheduleBlocks(d.schedule,false);
@@ -1356,7 +1119,6 @@ function saveT(){
   try{localStorage.setItem('wkf_t_'+tid,JSON.stringify(T));}
   catch(e){if(!storageWarned){storageWarned=true;toast('Увага: пам’ять браузера заповнена, сітка працює в оперативній пам’яті.');}}
   syncActiveTournamentData();
-  pubBrackets();
 }
 function normDisc(raw){const s=String(raw||'kumite').toLowerCase().trim();if(s.includes('kata'))return 'kata';if(s.includes('phantom')||s.includes('фантом'))return 'phantom';return 'kumite';}
 function catMetaOf(a){
@@ -1385,7 +1147,7 @@ function importAthletes(){
   $('a-bulk').value='';saveT();renderBrackets();toast(`Імпортовано: ${added}`);
 }
 function delAthlete(id){T.athletes=T.athletes.filter(a=>a.id!==id);saveT();renderBrackets();}
-function clearTournament(){T={athletes:[],categories:{},activeCat:'',preferU21:Boolean(T.preferU21),schedule:null};S.boutRef=null;lastAutoRecordedBoutKey='';saveT();pubState();renderBrackets();toast('Турнір очищено');}
+function clearTournament(){T={athletes:[],categories:{},activeCat:'',preferU21:Boolean(T.preferU21),schedule:null};S.boutRef=null;saveT();pubState();renderBrackets();toast('Турнір очищено');}
 function makeRoundRobinRounds(list){
   const arr=list.slice();
   if(arr.length===1)return[{title:'Фінал',matches:[{id:'rr_0_0',aka:arr[0].name,ao:'BYE',winner:arr[0].name,done:true}]}];
@@ -1404,7 +1166,9 @@ function makeRoundRobinRounds(list){
 }
 function makeEliminationRounds(list){
   if(!list.length)return[];
-  if(list.length===1)return[{title:'Фінал',matches:[{id:'r0_m0',aka:list[0].name,ao:'BYE',winner:list[0].name,done:true}]}];
+  if(list.length===1){
+    return[{title:'Фінал',matches:[{id:'r0_m0',aka:list[0].name,ao:'BYE',winner:list[0].name,done:true}]}];
+  }
   let size=2;while(size<list.length)size*=2;
   const slots=list.slice();while(slots.length<size)slots.push({id:'BYE_'+slots.length,name:'BYE',bye:true});
   const rounds=[],r0=[];
@@ -1419,11 +1183,19 @@ function makeEliminationRounds(list){
   while(curSize>=2){
     const ms=[];
     for(let i=0;i<curSize/2;i++){
-      const prevA=rounds[rIdx-1].matches[i*2],prevB=rounds[rIdx-1].matches[i*2+1];
+      const prevA=rounds[rIdx-1].matches[i*2];
+      const prevB=rounds[rIdx-1].matches[i*2+1];
       const akaName=(prevA?.done&&prevA?.winner)?prevA.winner:'TBD';
       const aoName=(prevB?.done&&prevB?.winner)?prevB.winner:'TBD';
+      const bothReady=akaName!=='TBD'&&aoName!=='TBD';
       const autoWin=(akaName==='BYE'&&aoName!=='BYE')?aoName:((aoName==='BYE'&&akaName!=='BYE')?akaName:null);
-      ms.push({id:`r${rIdx}_m${i}`,aka:akaName,ao:aoName,winner:autoWin,done:Boolean(autoWin)});
+      ms.push({
+        id:`r${rIdx}_m${i}`,
+        aka:akaName,
+        ao:aoName,
+        winner:autoWin,
+        done:Boolean(autoWin)||(bothReady&&akaName==='BYE'&&aoName==='BYE')
+      });
     }
     rounds.push({title:curSize===2?'Фінал':`1/${curSize/2}`,matches:ms});
     curSize/=2;rIdx++;
@@ -1434,91 +1206,36 @@ function buildAllCategories(forcedMode){
   if(!T.athletes.length)return toast('Спочатку додайте учасників');
   const mode=forcedMode==='round-robin'?'round-robin':'elimination',groups={};
   T.athletes.forEach(a=>{const meta=catMetaOf(a),k=meta.label;if(!groups[k])groups[k]={discipline:meta.discipline,list:[]};groups[k].list.push(a);});
-  const cats={};let totalMatches=0;
+  const cats={};
+  let totalMatches=0;
   Object.entries(groups).forEach(([k,grp])=>{
     const rounds=mode==='round-robin'?makeRoundRobinRounds(grp.list):makeEliminationRounds(grp.list);
     rounds.forEach(r=>r.matches.forEach(m=>{if(m.aka!=='BYE'&&m.ao!=='BYE')totalMatches++;}));
-    const catObj={key:k,discipline:grp.discipline,mode,athletes:grp.list,rounds,repechage:null};
-    if(mode==='elimination')syncRepechageFromMainBracket(catObj);
-    cats[k]=catObj;
+    cats[k]={key:k,discipline:grp.discipline,mode,athletes:grp.list,rounds};
   });
   T.categories=cats;T.schedule=null;
   if($('cat-filter-disc'))$('cat-filter-disc').value='all';
-  const keys=Object.keys(cats);T.activeCat=keys[0]||'';
+  const keys=Object.keys(cats);
+  T.activeCat=keys[0]||'';
   saveT();renderBrackets();
-  toast(`${mode==='round-robin'?'Round-Robin':'Сітку + Репешаж'} згенеровано: ${keys.length} кат., ${totalMatches} боїв`);
+  toast(`${mode==='round-robin'?'Round-Robin':'Сітку'} згенеровано: ${keys.length} кат., ${totalMatches} боїв`);
   $('cat-section')?.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function loadBoutToSecretary(catKey,rIdx,mIdx){
   const cat=T.categories?.[catKey],m=cat?.rounds?.[rIdx]?.matches?.[mIdx];if(!m)return;
   S.aka.n=m.aka||'AKA';S.ao.n=m.ao||'AO';S.aka.s=S.ao.s=S.aka.p=S.ao.p=0;S.aka.sn=S.ao.sn=false;
   S.win=null;S.pendingWin=null;S.award=null;S.penAlert=null;S.senAlert=null;S.t.sec=S.t.def;S.t.run=false;S.t.endAt=null;
-  S.boutRef={kind:'main',catKey,rIdx,mIdx};lastAutoRecordedBoutKey='';
-  $('s-aka-n').value=S.aka.n;$('s-ao-n').value=S.ao.n;
+  S.boutRef={catKey,rIdx,mIdx};$('s-aka-n').value=S.aka.n;$('s-ao-n').value=S.ao.n;
   pubState();go('secretary');toast(`Завантажено: ${S.aka.n} vs ${S.ao.n}`);
-}
-function loadRepechageBoutToSecretary(catKey,branch,rIdx,mIdx){
-  const cat=T.categories?.[catKey],m=cat?.repechage?.[branch]?.rounds?.[rIdx]?.matches?.[mIdx];if(!m)return;
-  S.aka.n=m.aka||'AKA';S.ao.n=m.ao||'AO';S.aka.s=S.ao.s=S.aka.p=S.ao.p=0;S.aka.sn=S.ao.sn=false;
-  S.win=null;S.pendingWin=null;S.award=null;S.penAlert=null;S.senAlert=null;S.t.sec=S.t.def;S.t.run=false;S.t.endAt=null;
-  S.boutRef={kind:'rep',catKey,branch,rIdx,mIdx};lastAutoRecordedBoutKey='';
-  $('s-aka-n').value=S.aka.n;$('s-ao-n').value=S.ao.n;
-  pubState();go('secretary');toast(`Репешаж ${branch.toUpperCase()}: ${S.aka.n} vs ${S.ao.n}`);
 }
 function recordBoutWinner(side){
   const ref=S.boutRef;if(!ref)return toast('Немає активного бою з сітки');
-  const cat=T.categories?.[ref.catKey];if(!cat)return;
-  const winnerName=side==='ao'?S.ao.n:S.aka.n;
-
-  if(ref.kind==='rep'){
-    const branch=cat.repechage?.[ref.branch];
-    const m=branch?.rounds?.[ref.rIdx]?.matches?.[ref.mIdx];if(!m)return;
-    m.winner=winnerName;m.done=true;
-    if(cat.repechage?.bronze?.[ref.branch]&&ref.rIdx===branch.rounds.length-1){
-      cat.repechage.bronze[ref.branch].winner=winnerName;
-      cat.repechage.bronze[ref.branch].done=true;
-      cat.repechage.bronze.matches=(cat.repechage.bronze.matches||[]).map(bm=>bm.id===`bronze_${ref.branch}`?Object.assign({},bm,{winner:winnerName,done:true}):bm);
-    }
-    if(T.schedule?.tatamis){
-      T.schedule.tatamis.forEach(t=>t.items.forEach(it=>{
-        if(it.kind==='rep'&&it.branch===ref.branch&&it.category===ref.catKey&&it.rIdx===ref.rIdx&&it.mIdx===ref.mIdx){it.winner=winnerName;it.done=true;}
-      }));
-    }
-  }else{
-    const m=cat?.rounds?.[ref.rIdx]?.matches?.[ref.mIdx];if(!m)return;
-    m.winner=winnerName;m.done=true;
-    if(cat.mode==='elimination'&&ref.rIdx+1<cat.rounds.length){
-      const nextMatch=cat.rounds[ref.rIdx+1].matches[Math.floor(ref.mIdx/2)];
-      if(nextMatch){
-        if(ref.mIdx%2===0)nextMatch.aka=winnerName;else nextMatch.ao=winnerName;
-        if(nextMatch.aka==='BYE'&&nextMatch.ao!=='TBD'&&nextMatch.ao!=='BYE'){nextMatch.winner=nextMatch.ao;nextMatch.done=true;}
-        if(nextMatch.ao==='BYE'&&nextMatch.aka!=='TBD'&&nextMatch.aka!=='BYE'){nextMatch.winner=nextMatch.aka;nextMatch.done=true;}
-      }
-    }
-    if(cat.mode==='elimination')syncRepechageFromMainBracket(cat);
-    if(T.schedule?.tatamis){
-      T.schedule.tatamis.forEach(t=>t.items.forEach(it=>{
-        if((it.kind||'main')==='main'&&it.category===ref.catKey&&it.rIdx===ref.rIdx&&it.mIdx===ref.mIdx){it.winner=winnerName;it.done=true;}
-      }));
-    }
-  }
-  saveT();
-  if(role==='brackets')renderBrackets();
-  if(role==='winners')renderWinnersBoard();
+  const cat=T.categories?.[ref.catKey],m=cat?.rounds?.[ref.rIdx]?.matches?.[ref.mIdx];if(!m)return;
+  const winnerName=side==='ao'?S.ao.n:S.aka.n;m.winner=winnerName;m.done=true;
+  if(cat.mode==='elimination'&&ref.rIdx+1<cat.rounds.length){const nextMatch=cat.rounds[ref.rIdx+1].matches[Math.floor(ref.mIdx/2)];if(nextMatch){if(ref.mIdx%2===0)nextMatch.aka=winnerName;else nextMatch.ao=winnerName;}}
+  saveT();renderBrackets();toast(`Записано переможця: ${winnerName}`);
 }
-function autoRecordBoutWinnerFromState(){
-  const ref=S.boutRef;if(!ref||!S.win)return;
-  const side=String(S.win).startsWith('AO')?'ao':'aka';
-  const winnerName=side==='ao'?S.ao.n:S.aka.n;
-  const key=`${ref.kind||'main'}:${ref.catKey}:${ref.branch||''}:${ref.rIdx}:${ref.mIdx}:${winnerName}`;
-  if(lastAutoRecordedBoutKey===key)return;
-  const cat=T.categories?.[ref.catKey];if(!cat)return;
-  const m=ref.kind==='rep'?cat?.repechage?.[ref.branch]?.rounds?.[ref.rIdx]?.matches?.[ref.mIdx]:cat?.rounds?.[ref.rIdx]?.matches?.[ref.mIdx];
-  if(!m)return;
-  lastAutoRecordedBoutKey=key;
-  recordBoutWinner(side);
-}
-function recordBoutFromScore(){if(!S.win)return toast('Спочатку зафіксуйте перемогу на пульті');recordBoutWinner(String(S.win).startsWith('AO')?'ao':'aka');toast('Записано в сітку');}
+function recordBoutFromScore(){if(!S.win)return toast('Спочатку зафіксуйте перемогу на пульті');recordBoutWinner(String(S.win).startsWith('AO')?'ao':'aka');}
 function renderBrackets(){
   ensureInitialTournament();const curTour=getActiveTournament();
   if($('b-tour-select'))$('b-tour-select').innerHTML=REG.list.map(x=>`<option value="${x.id}" ${x.id===REG.activeId?'selected':''}>${escAttr(x.name)} (${x.date||''})</option>`).join('');
@@ -1529,23 +1246,26 @@ function renderBrackets(){
   $('a-tbody').innerHTML=T.athletes.map(a=>{const meta=catMetaOf(a);return `<tr><td><b>${escAttr(a.name)}</b></td><td>${a.sex}</td><td>${meta.discipline.toUpperCase()}</td><td>${a.age}</td><td>${a.kg}</td><td>${escAttr(a.club)}</td><td><span class="badge">${escAttr(meta.label)}</span></td><td><button class="btn" style="padding:4px 8px;font-size:11px" onclick="delAthlete('${a.id}')">✕</button></td></tr>`;
   }).join('')||'<tr><td colspan="8" style="color:#94a3b8">Учасників ще немає</td></tr>';
   const ref=S.boutRef,bar=$('b-active-bar');
-  if(ref&&T.categories?.[ref.catKey]){bar.classList.remove('hidden');$('b-active-txt').textContent=`${ref.kind==='rep'?'РЕПЕШАЖ '+ref.branch.toUpperCase()+' · ':''}${ref.catKey} · ${S.aka.n} VS ${S.ao.n}`;}else bar.classList.add('hidden');
+  if(ref&&T.categories?.[ref.catKey]){bar.classList.remove('hidden');$('b-active-txt').textContent=`${ref.catKey} · ${S.aka.n} VS ${S.ao.n}`;}else bar.classList.add('hidden');
   const filterDisc=$('cat-filter-disc')?.value||'all';
   const allKeys=Object.keys(T.categories||{});
   const keys=allKeys.filter(k=>filterDisc==='all'||(T.categories[k]?.discipline||'kumite')===filterDisc);
   if($('cat-summary'))$('cat-summary').textContent=`${keys.length} / ${allKeys.length} кат.`;
   if(keys.length&&!keys.includes(T.activeCat))T.activeCat=keys[0];
   if($('cat-select'))$('cat-select').innerHTML=keys.length?keys.map(k=>`<option value="${escAttr(k)}" ${T.activeCat===k?'selected':''}>${escAttr(k)} (${(T.categories[k]?.athletes||[]).length})</option>`).join(''):'<option value="">Немає категорій</option>';
-  const tabsEl=$('cat-tabs');tabsEl.innerHTML='';
+  const tabsEl=$('cat-tabs');
+  tabsEl.innerHTML='';
   keys.forEach(k=>{
-    const el=document.createElement('button');el.className='btn '+(T.activeCat===k?'btn-p':'');
-    el.style.cssText='padding:6px 10px;font-size:11px';el.textContent=`${k} (${(T.categories[k]?.athletes||[]).length})`;
-    el.onclick=()=>{T.activeCat=k;saveT();renderBrackets();};tabsEl.appendChild(el);
+    const el=document.createElement('button');
+    el.className='btn '+(T.activeCat===k?'btn-p':'');
+    el.style.cssText='padding:6px 10px;font-size:11px';
+    el.textContent=`${k} (${(T.categories[k]?.athletes||[]).length})`;
+    el.onclick=()=>{T.activeCat=k;saveT();renderBrackets();};
+    tabsEl.appendChild(el);
   });
   const cat=keys.length?T.categories[T.activeCat]:null;
-  if(!cat){$('cat-view').innerHTML='<div style="color:#94a3b8;font-size:13px">Додайте учасників і натисніть «Сітка + Репешаж» або «Round-Robin (Колова)».</div>';return;}
-  if(cat.mode==='elimination')syncRepechageFromMainBracket(cat);
-  let html=`<div class="row" style="margin-bottom:10px"><span class="badge">${escAttr(cat.key)}</span><span class="badge">Учасників: ${(cat.athletes||[]).length}</span><span class="badge">Дисципліна: ${(cat.discipline||'kumite').toUpperCase()}</span><span class="badge">Формат: ${cat.mode==='round-robin'?'Round-Robin (колова)':'Олімпійська сітка + Репешаж WKF'}</span></div>`;
+  if(!cat){$('cat-view').innerHTML='<div style="color:#94a3b8;font-size:13px">Додайте учасників і натисніть «Сітка (Elimination)» або «Round-Robin (Колова)».</div>';return;}
+  let html=`<div class="row" style="margin-bottom:10px"><span class="badge">${escAttr(cat.key)}</span><span class="badge">Учасників: ${(cat.athletes||[]).length}</span><span class="badge">Дисципліна: ${(cat.discipline||'kumite').toUpperCase()}</span><span class="badge">Формат: ${cat.mode==='round-robin'?'Round-Robin (колова)':'Олімпійська сітка'}</span></div>`;
   if(cat.mode==='round-robin'){
     const stats={};cat.athletes.forEach(a=>stats[a.name]={name:a.name,w:0,m:0});
     cat.rounds.forEach(r=>r.matches.forEach(m=>{if(!m.done||!m.winner)return;if(stats[m.aka])stats[m.aka].m++;if(stats[m.ao])stats[m.ao].m++;if(stats[m.winner])stats[m.winner].w++;}));
@@ -1553,29 +1273,8 @@ function renderBrackets(){
     html+=`<table class="tbl" style="margin-bottom:12px"><thead><tr><th>#</th><th>Учасник</th><th>Боїв</th><th>Перемог</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td><b>${escAttr(r.name)}</b></td><td>${r.m}</td><td>${r.w}</td></tr>`).join('')}</tbody></table>`;
   }
   html+=cat.rounds.map((r,ri)=>`<div style="margin-bottom:12px"><div style="font-weight:900;font-size:13px;color:#cbd5e1;margin-bottom:6px">${escAttr(r.title)}</div><div style="display:flex;flex-direction:column;gap:6px">${r.matches.map((m,mi)=>`<div class="bout-card ${m.done?'done':''}"><div><span style="color:#f87171;font-weight:800">${escAttr(m.aka)}</span> <span style="color:#64748b">vs</span> <span style="color:#60a5fa;font-weight:800">${escAttr(m.ao)}</span>${m.winner?` · <span style="color:#34d399;font-weight:900">Переможець: ${escAttr(m.winner)}</span>`:''}</div><button class="btn btn-p" style="padding:6px 10px;font-size:11px" data-cat="${escAttr(cat.key)}" data-r="${ri}" data-m="${mi}" onclick="loadBoutFromEl(this)">▶ На татамі</button></div>`).join('')}</div></div>`).join('');
-
-  if(cat.mode==='elimination'){
-    const rep=cat.repechage;
-    html+=`<div class="glass" style="padding:12px;margin-top:14px;border-color:rgba(251,191,36,.35)">
-      <div class="row" style="justify-content:space-between;margin-bottom:8px">
-        <div style="font-weight:900;font-size:15px;color:#fde047">Репешаж WKF (2 бронзові медалі)</div>
-        <span class="badge">${rep?'Сформовано автоматично':'Очікується фінал сітки'}</span>
-      </div>`;
-    if(!rep){
-      html+=`<div style="color:#94a3b8;font-size:12px">Завершіть головний фінал категорії — система автоматично розпише гілки репешажу AKA та AO та два бронзові бої.</div>`;
-    }else{
-      ['aka','ao'].forEach(br=>{
-        const brObj=rep[br];
-        html+=`<div style="margin-top:10px"><div style="font-weight:900;font-size:13px;color:${br==='aka'?'#f87171':'#60a5fa'};margin-bottom:6px">Репешаж ${br.toUpperCase()} (фіналіст: ${escAttr(rep.finalists?.[br]||'—')})</div>`;
-        html+=(brObj?.rounds||[]).map((r,ri)=>`<div style="margin-bottom:8px"><div style="font-size:12px;font-weight:800;color:#cbd5e1;margin-bottom:4px">${escAttr(r.title)}</div><div style="display:flex;flex-direction:column;gap:5px">${(r.matches||[]).map((m,mi)=>`<div class="bout-card rep ${m.done?'done':''}"><div><span style="color:#f87171;font-weight:800">${escAttr(m.aka)}</span> <span style="color:#64748b">vs</span> <span style="color:#60a5fa;font-weight:800">${escAttr(m.ao)}</span>${m.winner?` · <span style="color:#34d399;font-weight:900">🥉/Переможець: ${escAttr(m.winner)}</span>`:''}</div><button class="btn btn-a" style="padding:5px 9px;font-size:11px" onclick="loadRepechageBoutToSecretary('${escAttr(cat.key)}','${br}',${ri},${mi})">▶ На татамі</button></div>`).join('')}</div></div>`).join('');
-        html+=`</div>`;
-      });
-    }
-    html+=`</div>`;
-  }
   $('cat-view').innerHTML=html;
 }
-function loadBoutFromEl(el){loadBoutToSecretary(el.dataset.cat,Number(el.dataset.r),Number(el.dataset.m));}
 
 function vote(side,pts){
   const j=role.toUpperCase(),now=Date.now();S.v=S.v||{};
@@ -1611,18 +1310,18 @@ function setP(side,i){
   else if(String(S.win||'').includes('HANSOKU'))S.win=null;
   checkGapWin();pubState();
 }
-function setWin(side){const sd=side==='ao'?'ao':'aka';S.t.sec=curSec();S.t.run=false;S.t.endAt=null;S.award=null;S.penAlert=null;S.senAlert=null;S.pendingWin=null;S.han={on:false,fin:false,v:{},round:(S.han?.round||0)+1};clearAllVotesRemote();S.win=`${sd.toUpperCase()} (WINNER)`;beep(1150,.28);pubState();toast(`${sd.toUpperCase()} WINNER · автозаписано в сітку`);}
+function setWin(side){const sd=side==='ao'?'ao':'aka';S.t.sec=curSec();S.t.run=false;S.t.endAt=null;S.award=null;S.penAlert=null;S.senAlert=null;S.pendingWin=null;S.han={on:false,fin:false,v:{},round:(S.han?.round||0)+1};clearAllVotesRemote();S.win=`${sd.toUpperCase()} (WINNER)`;beep(1150,.28);pubState();toast(`${sd.toUpperCase()} WINNER`);}
 function setDQ(side,type){const opp=side==='aka'?'ao':'aka';S.t.sec=curSec();S.t.run=false;S.t.endAt=null;S.award=null;S.senAlert=null;S.pendingWin=null;S.han={on:false,fin:false,v:{},round:(S.han?.round||0)+1};clearAllVotesRemote();penSeq++;S.penAlert={side,code:type,label:`${side.toUpperCase()} ${type}`,until:Date.now()+2500,seq:penSeq};S.win=`${opp.toUpperCase()} (${type} ${side.toUpperCase()})`;beep(420,.32);pubState();toast(`${side.toUpperCase()} ${type} — перемога ${opp.toUpperCase()}`);}
 function updN(){S.aka.n=$('s-aka-n').value||'AKA';S.ao.n=$('s-ao-n').value||'AO';pubState();}
 function setDur(sec){S.t.run=false;S.t.endAt=null;S.t.def=sec;S.t.sec=sec;S.win=null;S.pendingWin=null;lastBeep='';pubState();}
 function adjT(d){const rem=Math.max(0,curSec()+d);S.t.sec=rem;S.t.endAt=S.t.run&&rem>0?Date.now()+rem*1000:null;if(rem>0){S.win=null;S.pendingWin=null;lastBeep='';}pubState();}
 function setCustomT(){const m=Math.max(0,parseInt($('e-m').value,10)||0),s=Math.max(0,Math.min(59,parseInt($('e-s').value,10)||0)),tot=m*60+s;S.t.run=false;S.t.endAt=null;S.t.sec=tot;if(tot>0){S.t.def=tot;S.win=null;S.pendingWin=null;lastBeep='';}$('e-m').value='';$('e-s').value='';pubState();toast('Час: '+fmt(tot));}
 function togT(){if(S.t.run){S.t.sec=curSec();S.t.run=false;S.t.endAt=null;}else{const rem=curSec();if(rem<=0)return;S.t.sec=rem;S.t.run=true;S.t.endAt=Date.now()+rem*1000;lastBeep='';}pubState();}
-function rst(){S.aka.s=S.aka.p=S.ao.s=S.ao.p=0;S.aka.sn=S.ao.sn=false;S.t.sec=S.t.def;S.t.run=false;S.t.endAt=null;S.win=null;S.pendingWin=null;S.award=null;S.penAlert=null;S.senAlert=null;S.han={on:false,fin:false,v:{},round:(S.han?.round||0)+1};lastAutoRecordedBoutKey='';clearAllVotesRemote();lastBeep='';pubState();}
+function rst(){S.aka.s=S.aka.p=S.ao.s=S.ao.p=0;S.aka.sn=S.ao.sn=false;S.t.sec=S.t.def;S.t.run=false;S.t.endAt=null;S.win=null;S.pendingWin=null;S.award=null;S.penAlert=null;S.senAlert=null;S.han={on:false,fin:false,v:{},round:(S.han?.round||0)+1};clearAllVotesRemote();lastBeep='';pubState();}
 function startHan(){S.t.sec=curSec();S.t.run=false;S.t.endAt=null;S.pend=null;S.win=null;S.pendingWin=null;S.han={on:true,fin:false,v:{},round:(S.han?.round||0)+1};beep(740,.22);pubState();}
 function cancelHan(){S.han={on:false,fin:false,v:{},round:(S.han?.round||0)+1};pubState();}
 function trigFin(){S.han.on=true;S.han.fin=true;pubState();}
-function finWin(side){S.win=side.toUpperCase()+' (FINAL DECISION)';S.pendingWin=null;S.han={on:false,fin:false,v:{},round:(S.han?.round||0)+1};pubState();}
+function finWin(side){S.win=side.toUpperCase()+' (FINAL DECISION)';S.pendingWin=null;S.han={on:false,fin:false,v:{},round:(S.han?.round||0)+1};beep(1100,.22);pubState();}
 
 function hVote(side){
   if(!role.startsWith('j'))return;const j=role.toUpperCase(),now=Date.now();if(now-hanVoteTs<120)return;hanVoteTs=now;
@@ -1722,7 +1421,7 @@ window.addEventListener('DOMContentLoaded',()=>{
   sync();hub();render();startT();
   clearInterval(hbT);hbT=setInterval(()=>{if(role.startsWith('j'))sendPresence();},2000);
   const r=qp.get('role');
-  if(r&&['tv','secretary','brackets','winners','tournaments','event','j1','j2','j3','j4'].includes(r))go(r);
+  if(r&&['tv','secretary','brackets','tournaments','event','j1','j2','j3','j4'].includes(r))go(r);
 });
 </script>
 </body>
